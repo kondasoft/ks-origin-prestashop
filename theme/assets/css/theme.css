@@ -573,6 +573,180 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
+/* Mobile menu (_partials/mobile-menu.tpl) and the header's menu button */
+@media (max-width: 1199px) {
+  /* The menu icon turns into a close icon while the menu is open. */
+  .header-menu-button .svg-icon-menu line {
+    opacity: 1;
+    transform: rotate(0) translateY(0) translateX(0);
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 140ms ease-out;
+  }
+
+  .header-menu-button[aria-expanded="true"] .svg-icon-menu line:nth-child(1) {
+    transform: rotate(45deg) translate(6px, -12px);
+  }
+
+  .header-menu-button[aria-expanded="true"] .svg-icon-menu line:nth-child(2) {
+    opacity: 0;
+  }
+
+  .header-menu-button[aria-expanded="true"] .svg-icon-menu line:nth-child(3) {
+    transform: rotate(-45deg) translate(-12px, 0);
+  }
+}
+
+ks-mobile-menu {
+  --mobile-menu-open-duration: 300ms;
+  --mobile-menu-close-duration: 200ms;
+  --mobile-menu-open-easing: cubic-bezier(0.22, 1, 0.36, 1);
+  --mobile-menu-close-easing: cubic-bezier(0.4, 0, 1, 1);
+  display: block;
+}
+
+.mobile-menu-panel {
+  position: fixed;
+  top: var(--mobile-menu-top);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  background-color: rgb(var(--color-background));
+  border-top: 1px solid rgb(var(--color-text) / var(--border-opacity));
+  transform: translateY(100%);
+  transition: transform var(--mobile-menu-close-duration) var(--mobile-menu-close-easing);
+  will-change: transform;
+}
+
+ks-mobile-menu[data-open="true"] .mobile-menu-panel {
+  transform: none;
+  transition-duration: var(--mobile-menu-open-duration);
+  transition-timing-function: var(--mobile-menu-open-easing);
+}
+
+.mobile-menu-panel[hidden],
+.mobile-menu-backdrop[hidden] {
+  display: none;
+}
+
+.mobile-menu-backdrop {
+  position: fixed;
+  top: var(--mobile-menu-top);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  background-color: rgb(var(--color-text) / 0.5);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--mobile-menu-close-duration) ease-out;
+}
+
+ks-mobile-menu[data-open="true"] .mobile-menu-backdrop {
+  opacity: 1;
+  transition-duration: var(--mobile-menu-open-duration);
+}
+
+.mobile-menu-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 0.75rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.mobile-menu-list,
+.mobile-menu-submenu {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.mobile-menu-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+  width: 100%;
+  padding: 0.85em 0;
+  color: rgb(var(--color-text));
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgb(var(--color-text) / var(--border-opacity));
+  border-radius: 0;
+  cursor: pointer;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+}
+
+.mobile-menu-link:hover {
+  color: rgb(var(--color-text) / 0.8);
+}
+
+.mobile-menu-link.active {
+  color: rgb(var(--color-accent));
+}
+
+.mobile-menu-link:focus-visible {
+  outline-color: currentcolor;
+}
+
+/* A submenu slides in over its parent list. */
+.mobile-menu-submenu {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0.75rem;
+  overflow-y: auto;
+  background-color: rgb(var(--color-background));
+}
+
+.mobile-menu-submenu:not([hidden]) {
+  animation: mobile-menu-submenu-in 300ms var(--mobile-menu-open-easing) both;
+}
+
+.mobile-menu-submenu[hidden] {
+  display: none;
+}
+
+@keyframes mobile-menu-submenu-in {
+  from {
+    transform: translateX(100%);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+.mobile-menu-back {
+  justify-content: center;
+  margin-bottom: 0.25em;
+  background-color: rgb(var(--color-text) / 0.05);
+  border-bottom: 0;
+  border-radius: var(--border-radius);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-menu-button .svg-icon-menu line,
+  .mobile-menu-panel,
+  .mobile-menu-backdrop {
+    transition: none;
+  }
+
+  .mobile-menu-submenu:not([hidden]) {
+    animation: none;
+  }
+}
+
 /* Output of modules on the displayTop hook, such as tracking tags */
 .header-hook:empty {
   display: none;

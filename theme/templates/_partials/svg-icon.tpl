@@ -28,6 +28,14 @@
   <svg aria-hidden="true" class="svg-icon svg-icon-bag" width="{$size}" height="{$size}" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path d="M3.392 6.875h13.216v8.016c0 .567-.224 1.112-.624 1.513-.4.402-.941.627-1.506.627H5.522a2.13 2.13 0 0 1-1.506-.627 2.15 2.15 0 0 1-.624-1.513zM8.818 2.969h2.333c.618 0 1.211.247 1.649.686a2.35 2.35 0 0 1 .683 1.658v1.562H6.486V5.313c0-.622.246-1.218.683-1.658a2.33 2.33 0 0 1 1.65-.686" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
   </svg>
+{elseif $icon == 'arrow-left'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-arrow-left" width="{$size}" height="{$size}" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M16 10H5m4-4-4 4 4 4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+  </svg>
+{elseif $icon == 'arrow-right'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-arrow-right" width="{$size}" height="{$size}" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+  </svg>
 {elseif $icon == 'chevron-down'}
   <svg aria-hidden="true" class="svg-icon svg-icon-chevron-down" width="{$size}" height="{$size}" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path d="m5.5 7.5 4.5 4.5 4.5-4.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>

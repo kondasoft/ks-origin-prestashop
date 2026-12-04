@@ -1,13 +1,23 @@
 {**
- * Site header, modeled on KS Origin for Shopify: a mobile row (search, logo, account, cart) and a
- * desktop row (logo, menu, then search, account, cart). The mobile menu comes in a later step.
+ * Site header, modeled on KS Origin for Shopify: a mobile row (menu button and search, logo,
+ * account and cart) and a desktop row (logo, menu, then search, account, cart).
  *
  * The search, account, and cart links use PrestaShop's own page URLs and cart data, so they need
- * no module; the menu renders ps_mainmenu's links with the theme's markup (header-menu.tpl).
- * The modules that usually draw them (ps_searchbar, ps_customersignin, ps_shoppingcart,
- * ps_mainmenu) are excluded from the displayTop hook below;
+ * no module. The menus show ps_mainmenu's links with the theme's markup: header-menu.tpl on
+ * desktop and mobile-menu.tpl on mobile. The modules that usually draw these (ps_searchbar,
+ * ps_customersignin, ps_shoppingcart, ps_mainmenu) are excluded from the displayTop hook below;
  * other modules on that hook still run, such as pagesnotfound, which records 404 pages there.
  *}
+
+{* The menu links, from the ps_mainmenu module (Modules > Main menu), which merchants edit in the
+   back office. {widget_block} runs the module and assigns each key of the data it returns as a
+   variable inside the block, without the module's template, CSS, or JavaScript. ps_mainmenu
+   returns the root of its menu tree, so the top-level links are $children. Each link has label,
+   url, current, open_in_new_window, image_urls (category menu thumbnails), and children. *}
+{$menu_items = []}
+{widget_block name='ps_mainmenu'}
+  {$menu_items = $children}
+{/widget_block}
 {capture name='header_logo'}
   <a class="header-logo" href="{$urls.pages.index}">
     {if !empty($shop.logo_details)}
@@ -60,6 +70,19 @@
   <div class="container">
     <div class="header-inner header-inner-mobile">
       <div class="header-icons header-icons-left">
+        {if $menu_items}
+          <button
+            class="icon-button header-icon-link header-menu-button"
+            type="button"
+            data-toggle="mobile-menu-dialog"
+            aria-controls="mobile-menu-dialog"
+            aria-expanded="false"
+            aria-label="{l s='Menu' d='Shop.Theme.Global'}"
+          >
+            {include file='_partials/svg-icon.tpl' icon='menu'}
+          </button>
+        {/if}
+
         {$smarty.capture.header_search nofilter}
       </div>
 
@@ -74,7 +97,7 @@
     <div class="header-inner header-inner-desktop">
       {$smarty.capture.header_logo nofilter}
 
-      {include file='_partials/header-menu.tpl'}
+      {include file='_partials/header-menu.tpl' items=$menu_items}
 
       <div class="header-icons">
         {$smarty.capture.header_search nofilter}
@@ -83,6 +106,8 @@
       </div>
     </div>
   </div>
+
+  {include file='_partials/mobile-menu.tpl' items=$menu_items}
 
   {capture name='header_top_hook'}
     {hook h='displayTop' excl='ps_mainmenu,ps_searchbar,ps_customersignin,ps_shoppingcart'}

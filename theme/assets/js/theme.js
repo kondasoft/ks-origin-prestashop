@@ -150,3 +150,243 @@ class KsHeaderMenu extends HTMLElement {
 }
 
 customElements.define("ks-header-menu", KsHeaderMenu);
+
+
+/*
+  Mobile menu (_partials/mobile-menu.tpl), ported from KS Origin for Shopify's MobileMenuDialog.
+  The header's menu button ([data-toggle="mobile-menu-dialog"]) opens a panel that slides up
+  below the header, with a backdrop. Links with child links slide in a submenu with a back
+  button. While open, the page behind is inert and does not scroll. Escape closes the current
+  submenu, then the menu.
+*/
+class KsMobileMenu extends HTMLElement {
+  static closeDurationMs = 200;
+  static submenuOpenDurationMs = 300;
+
+  connectedCallback() {
+    this.panel = this.querySelector("[data-mobile-menu-panel]");
+    this.backdrop = this.querySelector("[data-mobile-menu-backdrop]");
+    this.trigger = document.querySelector(`[data-toggle="${this.panel?.id}"]`);
+
+    if (!this.panel || !this.backdrop || !this.trigger) return;
+
+    this.controller = new AbortController();
+    const { signal } = this.controller;
+    this.desktopQuery = window.matchMedia("(min-width: 1200px)");
+
+    this.trigger.addEventListener("click", (event) => {
+      event.preventDefault();
+      this.isOpen ? this.closeMenu(true) : this.openMenu();
+    }, { signal });
+    this.panel.addEventListener("click", (event) => this.onPanelClick(event), { signal });
+    this.panel.addEventListener("keydown", (event) => this.onPanelKeydown(event), { signal });
+    this.panel.addEventListener("transitionend", (event) => {
+      if (event.propertyName === "transform" && !this.isOpen) this.hidePanel();
+    }, { signal });
+    this.backdrop.addEventListener("click", (event) => {
+      event.stopPropagation();
+      this.closeMenu(true);
+    }, { signal });
+    document.addEventListener("click", (event) => {
+      if (!this.isOpen || event.target.closest("dialog")) return;
+      if (this.panel.contains(event.target) || this.trigger.contains(event.target)) return;
+      this.closeMenu(false);
+    }, { signal });
+    window.addEventListener("resize", () => this.updatePanelTop(), { signal });
+    this.desktopQuery.addEventListener("change", (event) => {
+      if (event.matches) this.closeMenu(false, true);
+    }, { signal });
+  }
+
+  disconnectedCallback() {
+    if (!this.controller) return;
+
+    this.closeMenu(false, true);
+    this.controller.abort();
+    window.clearTimeout(this.closeTimer);
+  }
+
+  get isOpen() {
+    return this.dataset.open === "true";
+  }
+
+  openMenu() {
+    if (this.isOpen) return;
+
+    window.clearTimeout(this.closeTimer);
+    this.updatePanelTop();
+    this.panel.hidden = false;
+    this.backdrop.hidden = false;
+    this.setPageInteractive(false);
+    this.lockPageScroll();
+    // Apply the hidden state's layout first, so the panel slides in instead of appearing.
+    this.panel.getBoundingClientRect();
+    this.dataset.open = "true";
+    this.trigger.setAttribute("aria-expanded", "true");
+  }
+
+  closeMenu(returnFocus = false, immediate = false) {
+    if (!this.isOpen && this.panel.hidden) return;
+
+    delete this.dataset.open;
+    this.trigger.setAttribute("aria-expanded", "false");
+    this.resetSubmenus();
+    this.setPageInteractive(true);
+    this.unlockPageScroll();
+
+    if (returnFocus) this.trigger.focus();
+
+    if (immediate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      this.hidePanel();
+      return;
+    }
+
+    // Hide after the slide-out; transitionend usually does it first.
+    window.clearTimeout(this.closeTimer);
+    this.closeTimer = window.setTimeout(() => this.hidePanel(), KsMobileMenu.closeDurationMs);
+  }
+
+  hidePanel() {
+    if (this.isOpen) return;
+
+    window.clearTimeout(this.closeTimer);
+    this.panel.hidden = true;
+    this.backdrop.hidden = true;
+  }
+
+  // The panel starts at the header's bottom edge.
+  updatePanelTop() {
+    const header = this.closest(".header");
+    const headerBottom = Math.max(header?.getBoundingClientRect().bottom || 0, 0);
+
+    this.style.setProperty("--mobile-menu-top", `${headerBottom}px`);
+  }
+
+  // Makes the page behind the menu inert, except the menu button, so focus stays in the menu.
+  setPageInteractive(isInteractive) {
+    document.querySelectorAll("#main, .footer").forEach((element) => {
+      element.inert = !isInteractive;
+    });
+
+    if (!isInteractive) {
+      const controls = document.querySelectorAll(
+        ".header a, .header button, .header input, .header select, .header textarea, " +
+          ".header [tabindex], body > .skip-link",
+      );
+
+      this.backgroundControls = [...controls]
+        .filter((control) => control !== this.trigger && !this.panel.contains(control))
+        .map((control) => ({ control, wasInert: control.inert }));
+      this.backgroundControls.forEach(({ control }) => {
+        control.inert = true;
+      });
+      return;
+    }
+
+    this.backgroundControls?.forEach(({ control, wasInert }) => {
+      if (control.isConnected) control.inert = wasInert;
+    });
+    this.backgroundControls = [];
+  }
+
+  lockPageScroll() {
+    document.body.style.overflow = "hidden";
+  }
+
+  unlockPageScroll() {
+    document.body.style.overflow = "";
+  }
+
+  onPanelClick(event) {
+    const toggle = event.target.closest("[data-submenu-toggle]");
+
+    if (toggle) {
+      const submenu = document.getElementById(toggle.getAttribute("aria-controls"));
+      const isExpanded = toggle.getAttribute("aria-expanded") === "true";
+
+      if (!submenu) return;
+
+      toggle.setAttribute("aria-expanded", String(!isExpanded));
+      submenu.hidden = isExpanded;
+      this.setMenuLayerInteractive(toggle, isExpanded);
+
+      if (!isExpanded) {
+        // From the keyboard (detail 0), move focus into the submenu once it has slid in.
+        if (event.detail === 0) {
+          window.setTimeout(() => {
+            if (!submenu.hidden) submenu.querySelector("a, button")?.focus();
+          }, KsMobileMenu.submenuOpenDurationMs);
+        } else {
+          toggle.blur();
+        }
+      }
+      return;
+    }
+
+    const backButton = event.target.closest("[data-submenu-back]");
+
+    if (backButton) this.closeSubmenu(backButton.closest(".mobile-menu-submenu"));
+  }
+
+  onPanelKeydown(event) {
+    if (event.key !== "Escape") return;
+
+    event.preventDefault();
+    const submenu = event.target.closest(".mobile-menu-submenu");
+
+    if (submenu) {
+      event.stopPropagation();
+      this.closeSubmenu(submenu);
+    } else {
+      this.closeMenu(true);
+    }
+  }
+
+  closeSubmenu(submenu) {
+    const toggle = submenu?.previousElementSibling;
+
+    if (!toggle?.matches("[data-submenu-toggle]")) return;
+
+    this.setMenuLayerInteractive(toggle, true);
+    toggle.setAttribute("aria-expanded", "false");
+    submenu.hidden = true;
+    toggle.focus();
+  }
+
+  // While a submenu is open, the links beside its toggle are inert and the toggle is hidden from
+  // assistive technology, so focus and reading stay in the submenu that covers them.
+  setMenuLayerInteractive(toggle, isInteractive) {
+    const item = toggle.closest("li");
+    const list = item?.parentElement;
+
+    if (!item || !list) return;
+
+    [...list.children].forEach((listItem) => {
+      if (listItem !== item) listItem.inert = !isInteractive;
+    });
+
+    if (isInteractive) {
+      toggle.removeAttribute("aria-hidden");
+      toggle.removeAttribute("tabindex");
+    } else {
+      toggle.setAttribute("aria-hidden", "true");
+      toggle.setAttribute("tabindex", "-1");
+    }
+  }
+
+  resetSubmenus() {
+    this.panel.querySelectorAll("[data-submenu-toggle]").forEach((toggle) => {
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.removeAttribute("aria-hidden");
+      toggle.removeAttribute("tabindex");
+    });
+    this.panel.querySelectorAll(".mobile-menu-submenu").forEach((submenu) => {
+      submenu.hidden = true;
+    });
+    this.panel.querySelectorAll("[inert]").forEach((element) => {
+      element.inert = false;
+    });
+  }
+}
+
+customElements.define("ks-mobile-menu", KsMobileMenu);
