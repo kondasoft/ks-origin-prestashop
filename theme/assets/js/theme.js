@@ -264,7 +264,7 @@ class KsMobileMenu extends HTMLElement {
 
   // Makes the page behind the menu inert, except the menu button, so focus stays in the menu.
   setPageInteractive(isInteractive) {
-    document.querySelectorAll("#main, .footer").forEach((element) => {
+    document.querySelectorAll(".header-banner, #main, .footer").forEach((element) => {
       element.inert = !isInteractive;
     });
 

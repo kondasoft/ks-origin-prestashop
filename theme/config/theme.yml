@@ -18,8 +18,22 @@ meta:
       name: Full width
       description: One column, without side columns.
 
+# Modules that ship with the theme, in dependencies/modules/. Installing the theme from its zip
+# copies them to modules/; switching to another theme disables them.
+dependencies:
+  modules:
+    - ks_origin
+
 # Applied when the theme is enabled.
 global_settings:
+  hooks:
+    # Installs, enables, and hooks these modules. Each listed hook gets exactly these modules,
+    # and a listed module is removed from the display hooks not listed here.
+    modules_to_hook:
+      # Above the header: the announcement bar (ks_origin).
+      displayBanner:
+        - ks_origin
+
   # Product, category, and other image sizes PrestaShop generates. Enabling the theme replaces
   # the shop's image types with this list. The six below are required by PrestaShop.
   image_types:

@@ -26,6 +26,11 @@ step.
 - Modules (header search, menus, footer links, and so on) render their own templates into
   **hooks**, named places in the page such as `displayTop` or `displayFooter`. A theme can
   override a module's template in `modules/<module>/...`.
+- A theme has no settings that merchants can edit; modules store those. KS Origin ships its own
+  module, `ks_origin` (in `theme/dependencies/modules/`), for the settings that KS Origin for
+  Shopify keeps in its sections, such as the announcement bar (**Modules → KS Origin →
+  Configure**). Installing the theme from its zip copies the module to `modules/`, and enabling
+  the theme installs it.
 - PrestaShop always loads `assets/css/theme.css` and `assets/js/theme.js`, after its own
   `themes/core.js` (jQuery and the `prestashop` object with its events).
 - When a theme is enabled, PrestaShop validates it and saves a copy of `theme.yml` in
@@ -35,11 +40,20 @@ step.
 ## Local development
 
 The theme lives in [`theme/`](theme/). To work on it, link that folder into the `themes/` folder of
-any PrestaShop 9.2 install, then enable it in **Design → Theme & Logo** (or with
-`php bin/console prestashop:theme:enable ks-origin`):
+any PrestaShop 9.2 install, and the theme's module into `modules/`, then enable the theme in
+**Design → Theme & Logo**:
 
 ```sh
 ln -s "$PWD/theme" /path/to/prestashop/themes/ks-origin
+ln -s ../themes/ks-origin/dependencies/modules/ks_origin /path/to/prestashop/modules/ks_origin
+```
+
+From the command line, install the module before enabling the theme: enabling installs missing
+modules, which fails in the console.
+
+```sh
+php bin/console prestashop:module install ks_origin
+php bin/console prestashop:theme:enable ks-origin
 ```
 
 For theme work, set **Advanced Parameters → Performance** to recompile templates when files change,

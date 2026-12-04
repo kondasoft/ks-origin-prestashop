@@ -66,6 +66,15 @@
   {/if}
 {/capture}
 
+{* Above the header: the displayBanner hook, where the ks_origin module shows the announcement bar
+   (Modules > KS Origin > Configure). The mobile menu makes .header-banner inert while it is open. *}
+{capture name='header_banner'}{hook h='displayBanner'}{/capture}
+{if $smarty.capture.header_banner|trim}
+  <div class="header-banner">
+    {$smarty.capture.header_banner nofilter}
+  </div>
+{/if}
+
 <header class="header">
   <div class="container">
     <div class="header-inner header-inner-mobile">

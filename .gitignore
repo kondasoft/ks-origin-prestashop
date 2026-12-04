@@ -5,3 +5,5 @@
 /.agents.local.md
 /.dev-server.log
 .DS_Store
+# Written by PrestaShop into module folders (module list cache)
+/theme/dependencies/modules/*/config*.xml

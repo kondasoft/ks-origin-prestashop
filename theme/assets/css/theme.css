@@ -45,6 +45,19 @@
   --heading-line-height: 1.15;
   --font-body-family: Assistant, system-ui, sans-serif;
   --font-body-weight: 400;
+
+  /* Font sizes, relative to the surrounding text */
+  --fs-xs: 0.75em;
+  --fs-sm: 0.875em;
+  --fs-md: 1em;
+  --fs-lg: 1.125em;
+  --fs-xl: 1.25em;
+  --fs-2xl: 1.5em;
+
+  /* Letter spacing */
+  --ls-tight: -0.03em;
+  --ls-normal: 0;
+  --ls-loose: 0.05em;
 }
 
 *,
@@ -187,10 +200,63 @@ h1, h2, h3, h4, h5, h6 {
   line-height: var(--heading-line-height);
 }
 
+/* Letter spacing, chosen in settings (for example the announcement bar's) */
+.ls-tight { letter-spacing: var(--ls-tight); }
+.ls-normal { letter-spacing: var(--ls-normal); }
+.ls-loose { letter-spacing: var(--ls-loose); }
+
 
 /*
   3. Layout
 */
+
+/* Vertical padding from a block's spacing settings (--pt, --pb), three quarters of it on phones */
+.section-spacing {
+  --spacing-scale: 0.75;
+  padding-top: calc(var(--pt, 0) * var(--spacing-scale));
+  padding-bottom: calc(var(--pb, 0) * var(--spacing-scale));
+}
+
+@media (min-width: 600px) {
+  .section-spacing {
+    --spacing-scale: 1;
+  }
+}
+
+/* Announcement bar, from the ks_origin module in the displayBanner hook (header.tpl). Its
+   colors, font sizes, and spacing come from the module's settings as custom properties. */
+.announcement-bar {
+  color: rgb(var(--text-color));
+  font-size: var(--fs-mobile);
+  text-align: center;
+  background-color: rgb(var(--background-color));
+}
+
+.announcement-bar-text {
+  margin: 0;
+  /* Condensed so announcements that wrap to two lines on mobile don't take extra space. */
+  line-height: 1.2;
+}
+
+.announcement-bar-link {
+  display: block;
+  color: rgb(var(--text-color));
+  text-decoration: none;
+}
+
+.announcement-bar-link:hover {
+  color: rgb(var(--text-color) / 0.8);
+}
+
+.announcement-bar-link:active {
+  color: rgb(var(--text-color) / 0.6);
+}
+
+@media (min-width: 600px) {
+  .announcement-bar {
+    font-size: var(--fs-desktop);
+  }
+}
 
 /* Header (_partials/header.tpl) */
 .header {
