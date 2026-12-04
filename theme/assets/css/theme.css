@@ -1,0 +1,232 @@
+/*
+  KS Origin base stylesheet
+
+  PrestaShop loads assets/css/theme.css on every storefront page. This file holds the design
+  tokens, element defaults, and the shared layout: container, header, footer, page title, and
+  notifications. Values match KS Origin for Shopify and WooCommerce.
+*/
+
+
+/*
+  1. Foundations
+*/
+
+@font-face {
+  font-family: Assistant;
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../fonts/assistant/assistant-latin-wght.woff2") format("woff2");
+}
+
+:root {
+  /* Colors (space-separated RGB, used as rgb(var(--color-text))) */
+  --color-background: 255 255 255;
+  --color-text: 10 10 10;
+  --color-surface: 246 246 246;
+  --color-accent: 0 105 169;
+
+  /* Alerts */
+  --alert-error-color: 158 8 18;
+  --alert-warning-color: 102 77 3;
+  --alert-success-color: 15 81 50;
+  --alert-info-color: 5 81 96;
+
+  /* Layout */
+  --container-width: 1440px;
+
+  /* Borders */
+  --border-opacity: 20%;
+  --border-radius: 0;
+
+  /* Fonts */
+  --font-heading-family: Assistant, system-ui, sans-serif;
+  --font-heading-weight: 700;
+  --heading-line-height: 1.15;
+  --font-body-family: Assistant, system-ui, sans-serif;
+  --font-body-weight: 400;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  margin: 0;
+  color: rgb(var(--color-text));
+  background-color: rgb(var(--color-background));
+  font-family: var(--font-body-family);
+  font-weight: var(--font-body-weight);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.main {
+  flex-grow: 1;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+
+/* Container */
+.container {
+  width: 100%;
+  max-width: 800px;
+  padding-right: 1rem;
+  padding-left: 1rem;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+@media (min-width: 1200px) {
+  .container {
+    max-width: var(--container-width);
+    padding-right: 2rem;
+    padding-left: 2rem;
+  }
+}
+
+
+/* Skip link */
+.skip-link {
+  position: fixed;
+  top: 0;
+  left: 1rem;
+  z-index: 1000;
+  padding: 0.75em 1em;
+  color: CanvasText;
+  background-color: Canvas;
+  border: 1px solid currentcolor;
+  border-radius: var(--border-radius);
+  transform: translateY(-100%);
+}
+
+.skip-link:focus {
+  top: 1rem;
+  transform: translateY(0);
+}
+
+
+/*
+  2. Typography
+*/
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+  font-family: var(--font-heading-family);
+  font-weight: var(--font-heading-weight);
+  line-height: var(--heading-line-height);
+}
+
+
+/*
+  3. Layout
+*/
+
+/* Header */
+.header {
+  border-bottom: 1px solid rgb(var(--color-text) / var(--border-opacity));
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  min-height: 4rem;
+}
+
+.header-logo {
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.header-logo img {
+  display: block;
+  max-height: 2.5rem;
+  width: auto;
+}
+
+
+/* Page */
+.page {
+  padding-top: 2.5rem;
+  padding-bottom: 2.5rem;
+}
+
+.page-title {
+  margin-bottom: 1rem;
+  font-size: 2.1rem;
+}
+
+@media (min-width: 600px) {
+  .page-title {
+    font-size: 2.5rem;
+  }
+}
+
+
+/* Footer */
+.footer {
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+  background-color: rgb(var(--color-surface));
+}
+
+.footer-copyright {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+
+/* Notifications */
+.notifications {
+  padding-top: 1rem;
+}
+
+.alert {
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.5rem;
+  border: 1px solid currentcolor;
+  border-radius: var(--border-radius);
+}
+
+.alert ul {
+  padding-left: 1.25rem;
+  margin: 0;
+}
+
+.alert-error { color: rgb(var(--alert-error-color)); }
+.alert-warning { color: rgb(var(--alert-warning-color)); }
+.alert-success { color: rgb(var(--alert-success-color)); }
+.alert-info { color: rgb(var(--alert-info-color)); }
+
+
+/* Maintenance, restricted country, and forbidden pages */
+.error-page {
+  padding-top: 4rem;
+  padding-bottom: 4rem;
+  text-align: center;
+}
+
+.error-page-logo {
+  display: block;
+  max-height: 3rem;
+  width: auto;
+  margin: 0 auto 2rem;
+}

@@ -2,11 +2,13 @@
 
 KS Origin is KondaSoft's free starter theme. This repository is its PrestaShop version, the
 counterpart of [KS Origin for Shopify](https://github.com/kondasoft/ks-origin) and
-[KS Origin for WooCommerce](https://github.com/kondasoft/ks-origin-woocommerce).
+[KS Origin for WooCommerce](https://github.com/kondasoft/ks-origin-woocommerce). It is a
+standalone theme written in plain Smarty, CSS, and JavaScript, with no CSS framework and no build
+step.
 
 > [!NOTE]
-> **Status: early development (0.1.0).** For now KS Origin is a child theme of Hummingbird,
-> PrestaShop's default theme: it adds nothing of its own yet and is not ready for a store.
+> **Status: early development (0.1.0).** The theme has its layout, header, footer, and error
+> pages. The other pages show only their title for now, and it is not ready for a store.
 
 ## Requirements
 
@@ -17,13 +19,18 @@ counterpart of [KS Origin for Shopify](https://github.com/kondasoft/ks-origin) a
 
 - A theme is a folder in `themes/` with a `config/theme.yml` that names it. The folder name must
   match the `name` in `theme.yml`.
-- Pages are [Smarty](https://www.smarty.net/) templates (`.tpl`) in `templates/`. Modules (header
-  search, menus, footer links, and so on) render their own templates into **hooks**, named places
-  in the page such as `displayTop` or `displayFooter`. A theme can override a module's template in
-  `modules/<module>/...`.
-- A **child theme** sets `parent:` in `theme.yml`. Any template, asset, or setting it doesn't have
-  comes from the parent, so a child theme can start with a single file and take over templates one
-  at a time.
+- Pages are [Smarty](https://www.smarty.net/) templates (`.tpl`) in `templates/`. Each page
+  controller renders one template, such as `catalog/product.tpl`. Page templates extend
+  `page.tpl`, which extends a layout in `templates/layouts/`, so the head, header, and footer are
+  written once.
+- Modules (header search, menus, footer links, and so on) render their own templates into
+  **hooks**, named places in the page such as `displayTop` or `displayFooter`. A theme can
+  override a module's template in `modules/<module>/...`.
+- PrestaShop always loads `assets/css/theme.css` and `assets/js/theme.js`, after its own
+  `themes/core.js` (jQuery and the `prestashop` object with its events).
+- When a theme is enabled, PrestaShop validates it and saves a copy of `theme.yml` in
+  `config/themes/<theme>/`. Changes to `theme.yml` take effect only after enabling the theme
+  again.
 
 ## Local development
 
@@ -45,3 +52,8 @@ That last setting writes bundled files into the active theme's `assets/cache/` f
 Git-ignored `ps/` folder, served by PHP's built-in server on port 8084 with Homebrew's `php@8.5`,
 with MySQL on `127.0.0.1:3307`. Errors are written to `.dev-server.log`. PHP's built-in server has
 no URL rewriting, so the shop's friendly URLs are turned off.
+
+## License
+
+The bundled [Assistant](https://github.com/hafontia/Assistant) font is licensed under the
+[SIL Open Font License 1.1](theme/assets/fonts/assistant/OFL.txt).

@@ -1,4 +1,5 @@
 /ps/
+/theme/assets/cache/
 /node_modules/
 /build/
 /.agents.local.md

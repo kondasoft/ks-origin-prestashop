@@ -9,13 +9,19 @@ KS Origin is KondaSoft's free PrestaShop theme. It must work as a standalone sto
 ## References
 
 - Use Shopify KS Origin as the reference for storefront behavior, merchant customization, responsive design, and coding conventions, and KS Origin for WooCommerce as an example of adapting it to another platform. Adapt features to PrestaShop's own templates, modules, and hooks; Shopify feature parity is a case-by-case decision.
-- Hummingbird, PrestaShop's default theme (`themes/hummingbird/` in a PrestaShop install), shows how PrestaShop expects each template and module override to work.
+- Hummingbird, PrestaShop's default theme (`themes/hummingbird/` in a PrestaShop install), is a reference for what PrestaShop provides: the variables each template receives, the hooks it calls, the Smarty block names, and how module overrides work. Do not copy its markup, Bootstrap classes, or assets.
 
 ## PrestaShop
 
 - Put distributable theme files under `theme/`. The theme's folder name and the `name` in `theme/config/theme.yml` are both `ks-origin`.
-- KS Origin is currently a child theme of Hummingbird (`parent: hummingbird`). Templates, assets, and settings missing from `theme/` come from Hummingbird. Top-level keys in `theme.yml` replace Hummingbird's key as a whole.
+- KS Origin is a standalone theme with no parent and no CSS framework. Write plain, mobile-first CSS and JavaScript without a build step, and use the `600px` and `1200px` breakpoints of the Shopify reference.
+- Page templates extend `page.tpl` (or `customer/page.tpl` in My account), which extends `layouts/layout-full-width.tpl`. Keep the block names `page_title` and `page_content`: module front pages extend these templates and fill those blocks.
+- PrestaShop needs more templates than its validator checks: page controllers also load `customer/password-*.tpl`, `customer/discount.tpl`, `catalog/manufacturers.tpl`, `catalog/suppliers.tpl`, `errors/410.tpl`, `errors/maintenance.tpl`, and `errors/restricted-country.tpl`, and core uses `layouts/layout-error.tpl`, `layouts/layout-content-only.tpl`, and `_partials/notifications.tpl`. A missing template is a 500 error. Before removing or renaming a template, search `controllers/front` and the installed modules for it.
+- PrestaShop's `themes/core.js` finds elements by `js-` classes (for example `.js-product-add-to-cart`, `.js-cart-detailed-totals`). Use those classes where core behavior is needed.
+- Module default templates were written for the Classic theme and use Bootstrap 4 classes. Override the templates of the modules the theme uses in `theme/modules/<module>/`, with the module's file path.
+- Changes to `config/theme.yml` take effect only after enabling the theme again (`bin/console prestashop:theme:enable ks-origin`): PrestaShop keeps a copy in `config/themes/ks-origin/shop1.json`. Enabling replaces the shop's image types with the ones in `theme.yml`.
 - Keep catalog data, prices, stock, cart, and checkout under PrestaShop's control. Prefer core hooks and module template overrides over custom PHP.
+- Give each template, CSS, and JavaScript file a short comment describing what it owns.
 
 ## Local workflow and checks
 
