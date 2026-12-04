@@ -1,10 +1,11 @@
 {**
  * Site header, modeled on KS Origin for Shopify: a mobile row (search, logo, account, cart) and a
- * desktop row (logo, then search, account, cart). The menu comes in a later step.
+ * desktop row (logo, menu, then search, account, cart). The mobile menu comes in a later step.
  *
  * The search, account, and cart links use PrestaShop's own page URLs and cart data, so they need
- * no module. The modules that usually draw them (ps_searchbar, ps_customersignin,
- * ps_shoppingcart) and the menu (ps_mainmenu) are excluded from the displayTop hook below;
+ * no module; the menu renders ps_mainmenu's links with the theme's markup (header-menu.tpl).
+ * The modules that usually draw them (ps_searchbar, ps_customersignin, ps_shoppingcart,
+ * ps_mainmenu) are excluded from the displayTop hook below;
  * other modules on that hook still run, such as pagesnotfound, which records 404 pages there.
  *}
 {capture name='header_logo'}
@@ -73,6 +74,8 @@
     <div class="header-inner header-inner-desktop">
       {$smarty.capture.header_logo nofilter}
 
+      {include file='_partials/header-menu.tpl'}
+
       <div class="header-icons">
         {$smarty.capture.header_search nofilter}
         {$smarty.capture.header_account nofilter}
@@ -81,7 +84,10 @@
     </div>
   </div>
 
-  {capture name='header_top_hook'}{hook h='displayTop' excl='ps_mainmenu,ps_searchbar,ps_customersignin,ps_shoppingcart'}{/capture}
+  {capture name='header_top_hook'}
+    {hook h='displayTop' excl='ps_mainmenu,ps_searchbar,ps_customersignin,ps_shoppingcart'}
+  {/capture}
+  
   {if $smarty.capture.header_top_hook|trim}
     <div class="container header-hook">
       {$smarty.capture.header_top_hook nofilter}

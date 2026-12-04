@@ -40,6 +40,12 @@
 
 <link rel="icon" href="{$shop.favicon}?{$shop.favicon_update_time}">
 
+{* Without a preload, the browser requests the font only after it has parsed theme.css and laid
+   out text. One variable file covers every weight. Keep the path in step with @font-face in theme.css. *}
+{block name='head_preload'}
+  <link rel="preload" href="{$urls.theme_assets}fonts/assistant/assistant-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+{/block}
+
 {block name='stylesheets'}
   {include file='_partials/stylesheets.tpl' stylesheets=$stylesheets}
 {/block}

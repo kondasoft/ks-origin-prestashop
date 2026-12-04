@@ -307,6 +307,272 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
+/* Desktop menu (_partials/header-menu.tpl), with dropdowns and mega menus */
+.header-nav {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  .header {
+    /* Above the backdrop shown while a menu is open */
+    z-index: 100;
+  }
+
+  .header-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .header-menu-list,
+  .header-dropdown-menu,
+  .header-megamenu-grid,
+  .header-megamenu-links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .header-menu-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .header-nav-item:not(.header-nav-item-mega) {
+    position: relative;
+  }
+
+  .header-nav-item:has(> .header-nav-trigger) {
+    border-radius: var(--border-radius);
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+  }
+
+  .header-nav-trigger {
+    display: inline-flex;
+    align-items: center;
+    padding-right: 0.25em;
+  }
+
+  .header-nav-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3em 0.8em;
+    color: rgb(var(--color-text));
+    font-weight: 500;
+    text-decoration: none;
+    border-radius: var(--border-radius);
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    transition: color 200ms ease-out;
+  }
+
+  .header-nav-trigger .header-nav-link {
+    padding-right: 0.2em;
+  }
+
+  /* A 24px box meets the WCAG 2.2 target size; negative margins keep the chevron's 1em footprint. */
+  .header-nav-toggle {
+    display: inline-grid;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    margin: calc((1em - 24px) / 2);
+    margin-bottom: calc((1em - 24px) / 2 - 0.15em);
+    padding: 0;
+    color: inherit;
+    place-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    transition: color 200ms ease-out;
+  }
+
+  .header-nav-link:focus-visible,
+  .header-nav-toggle:focus-visible {
+    outline-color: currentcolor;
+  }
+
+  .header-nav-item:has(> .header-nav-trigger > .header-nav-link:focus-visible) {
+    outline-color: currentcolor;
+  }
+
+  .header-nav-trigger > .header-nav-link:focus-visible {
+    outline-color: transparent;
+  }
+
+  .header-nav-link.active {
+    color: rgb(var(--color-accent));
+  }
+
+  .header-nav-toggle .svg-icon {
+    transition: transform 150ms ease;
+  }
+
+  .header-nav-toggle[aria-expanded="true"] .svg-icon {
+    transform: rotate(180deg);
+  }
+
+  .header-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 0.25em);
+    left: 0;
+    z-index: 3;
+    min-width: 200px;
+    padding: 0.5em;
+    background-color: rgb(var(--color-background));
+    border: 1px solid rgb(var(--color-text) / var(--border-opacity));
+    border-radius: var(--border-radius);
+    box-shadow: 0 0.25rem 0.5rem rgb(var(--color-text) / 0.1);
+  }
+
+  .header-dropdown-link {
+    display: block;
+    padding: 0.5em 0.75em;
+    color: rgb(var(--color-text));
+    font-size: 0.925em;
+    text-decoration: none;
+    border-radius: var(--border-radius);
+  }
+
+  .header-megamenu {
+    position: absolute;
+    top: calc(100% - 1px);
+    right: 0;
+    left: 0;
+    z-index: 2;
+    padding: 2.25em 0;
+    background-color: rgb(var(--color-background));
+    border-bottom: 1px solid rgb(var(--color-text) / var(--border-opacity));
+    box-shadow: 0 0.5rem 0.5rem -0.5rem rgb(var(--color-text) / 0.1);
+  }
+
+  .header-dropdown-menu:not([hidden]),
+  .header-megamenu:not([hidden]) {
+    animation: header-menu-enter 180ms ease-out both;
+  }
+
+  @keyframes header-menu-enter {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  .header-megamenu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1.5em;
+  }
+
+  .header-megamenu-heading {
+    display: block;
+    margin-bottom: 0.6em;
+    color: rgb(var(--color-text));
+    font-family: var(--font-heading-family);
+    font-weight: var(--font-heading-weight);
+    text-decoration: none;
+  }
+
+  .header-megamenu-links {
+    display: grid;
+    gap: 0.125em;
+  }
+
+  .header-megamenu-link {
+    display: block;
+    padding: 0.375em 0;
+    font-size: 0.925em;
+    text-decoration: none;
+  }
+
+  .header-megamenu-heading:focus-visible,
+  .header-megamenu-link:focus-visible {
+    padding-right: 0.375em;
+    padding-left: 0.375em;
+  }
+
+  .header-megamenu-image-link {
+    display: grid;
+    gap: 0.75em;
+    color: rgb(var(--color-text));
+    font-family: var(--font-heading-family);
+    font-weight: var(--font-heading-weight);
+    text-decoration: none;
+  }
+
+  .header-megamenu-image {
+    display: block;
+    overflow: hidden;
+    background-color: rgb(var(--color-text) / 0.05);
+    border-radius: var(--border-radius);
+  }
+
+  .header-megamenu-image img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    transition: opacity 200ms ease-out;
+  }
+
+  @media (hover: hover) {
+    .header-megamenu-image-link:hover img {
+      opacity: 0.85;
+    }
+  }
+
+  .header-megamenu-image-link:active img {
+    opacity: 0.7;
+  }
+
+  /* Backdrop below the header while a menu is open; theme.js sets its top edge. */
+  body[data-header-menu-open="true"]::after {
+    content: "";
+    position: fixed;
+    top: var(--header-menu-backdrop-top, 0);
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 99;
+    background-color: rgb(var(--color-text) / 0.5);
+    cursor: pointer;
+    animation: header-menu-backdrop-enter 200ms ease-out both;
+  }
+
+  @keyframes header-menu-backdrop-enter {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+@media (min-width: 1200px) and (any-pointer: coarse) {
+  .header-nav-toggle {
+    width: 2.5em;
+    height: 2.5em;
+    margin: 0 0 -0.15em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-nav-toggle .svg-icon,
+  .header-megamenu-image img {
+    transition: none;
+  }
+
+  .header-dropdown-menu:not([hidden]),
+  .header-megamenu:not([hidden]),
+  body[data-header-menu-open="true"]::after {
+    animation: none;
+  }
+}
+
 /* Output of modules on the displayTop hook, such as tracking tags */
 .header-hook:empty {
   display: none;
