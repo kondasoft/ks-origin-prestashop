@@ -1,0 +1,7 @@
+{
+  "name": "ks-origin-prestashop",
+  "private": true,
+  "scripts": {
+    "dev": "./start.sh"
+  }
+}

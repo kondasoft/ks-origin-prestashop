@@ -1,0 +1,17 @@
+# KS Origin theme settings. PrestaShop reads this file to find and install the theme.
+#
+# For now KS Origin is a child of Hummingbird, PrestaShop's default theme: every template,
+# asset, and setting not defined here comes from themes/hummingbird/. Top-level keys added
+# here replace Hummingbird's key as a whole, so copy the full block when overriding one.
+name: ks-origin
+display_name: KS Origin
+version: 0.1.0
+author:
+  name: KondaSoft
+  url: https://www.kondasoft.com
+
+parent: hummingbird
+
+assets:
+  # Load Hummingbird's CSS and JavaScript, as the theme has none of its own yet.
+  use_parent_assets: true
