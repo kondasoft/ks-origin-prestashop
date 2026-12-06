@@ -69,3 +69,27 @@ global_settings:
 
 theme_settings:
   default_layout: layout-full-width
+
+# Stylesheets besides assets/css/theme.css, which PrestaShop loads on every page. `all` is every
+# page; the other keys are page controllers. Each id must also be in the allowlist of
+# templates/_partials/stylesheets.tpl. Priority orders them: theme.css is 50, custom.css 1000.
+assets:
+  css:
+    all:
+      # Loaded without holding up the first render: media "print" keeps it out of the merged file
+      # of "Combine, compress and cache", and stylesheets.tpl switches it to all once it loads.
+      - id: theme-lazy
+        path: assets/css/lazy.css
+        media: print
+        priority: 70
+    # Product listing pages
+    category: &listing_css
+      - id: theme-listing
+        path: assets/css/listing.css
+        priority: 60
+    search: *listing_css
+    new-products: *listing_css
+    best-sales: *listing_css
+    prices-drop: *listing_css
+    manufacturer: *listing_css
+    supplier: *listing_css

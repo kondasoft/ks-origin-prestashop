@@ -1,11 +1,14 @@
 /*
   KS Origin base stylesheet
 
-  PrestaShop loads assets/css/theme.css on every storefront page. This file holds the design
-  tokens, element defaults, shared components (icons, collapsible panels, buttons, dropdowns, text
-  fields, dialogs and drawers, badges), the shared layout (container, header, footer, page title,
-  and notifications), and the catalog (listing toolbar, filters, product grid and cards, page
-  links).
+  PrestaShop loads assets/css/theme.css on every storefront page, before the page renders. This
+  file holds the design tokens, element defaults, shared components (icons, collapsible panels,
+  buttons, dropdown buttons, text fields, checkboxes, badges), the shared layout (container,
+  announcement bar, header, page title, breadcrumb, footer, and notifications), and the product
+  grid and card, which modules also show outside listing pages.
+
+  lazy.css holds what stays hidden until the shopper opens it and what sits below the first
+  screen; listing.css holds the rest of the product listing pages (config/theme.yml).
 */
 
 
@@ -361,44 +364,9 @@ ks-collapse + ks-collapse {
   transform: rotate(180deg);
 }
 
-.dropdown-content {
-  position: absolute;
-  top: calc(100% + 0.5rem);
-  left: 0;
-  z-index: 4;
-  min-width: 220px;
-  max-width: calc(100vw - 2rem);
-  max-height: 50vh;
-  padding: 0.5rem 0;
-  margin: 0;
-  overflow-y: auto;
-  color: rgb(var(--color-text));
-  background-color: rgb(var(--color-background));
-  border: 1px solid rgb(var(--color-text) / var(--border-opacity));
-  border-radius: var(--border-radius);
-  box-shadow: 0 0.25rem 0.5rem rgb(var(--color-text) / 0.1);
-  animation: dropdown-enter 200ms ease-out both;
-}
-
-.dropdown-content-end {
-  right: 0;
-  left: auto;
-}
-
-@keyframes dropdown-enter {
-  from {
-    opacity: 0;
-    transform: translateY(-0.25rem);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .dropdown-button .svg-icon-chevron-down {
     transition: none;
-  }
-
-  .dropdown-content {
-    animation: none;
   }
 }
 
@@ -520,128 +488,6 @@ input[type="radio"]:not(.visually-hidden):disabled {
 @media (prefers-reduced-motion: reduce) {
   input[type="checkbox"]:not(.visually-hidden),
   input[type="radio"]:not(.visually-hidden) {
-    transition: none;
-  }
-}
-
-
-/* Dialogs and drawers (ks-dialog in theme.js) */
-.dialog {
-  --dialog-transition-duration: 300ms;
-  --dialog-transition-easing: cubic-bezier(0.22, 1, 0.36, 1);
-  --dialog-width: 420px;
-  --drawer-width: 420px;
-  position: fixed;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-  width: min(calc(100vw - 2rem), var(--dialog-width));
-  max-width: 100%;
-  padding: 0;
-  color: rgb(var(--color-text));
-  background-color: rgb(var(--color-background));
-  border: none;
-  box-shadow: 0 0 0.75rem rgb(var(--color-text) / 0.15);
-  transition:
-    transform var(--dialog-transition-duration) var(--dialog-transition-easing),
-    opacity var(--dialog-transition-duration) var(--dialog-transition-easing);
-}
-
-.dialog:not([open]) {
-  display: none !important;
-}
-
-/* The pointer over the backdrop is the theme's close icon (svg-icon.tpl), in white: a click there
-   closes the dialog. */
-.dialog::backdrop {
-  background: rgb(var(--color-text) / 0.5);
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5 5l10 10M15 5 5 15' stroke='%23ffffff' stroke-linecap='round' stroke-width='1.75'/%3E%3C/svg%3E") 12 12, pointer;
-  opacity: 0;
-  transition: opacity var(--dialog-transition-duration) var(--dialog-transition-easing);
-}
-
-.dialog[open]::backdrop {
-  opacity: 1;
-}
-
-@starting-style {
-  .dialog[open]::backdrop {
-    opacity: 0;
-  }
-}
-
-.dialog-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.25rem 1rem;
-  border-bottom: 1px solid rgb(var(--color-text) / var(--border-opacity));
-}
-
-.dialog-title {
-  margin: 0;
-  font-size: var(--fs-xl);
-}
-
-.dialog-close {
-  flex: 0 0 auto;
-  margin-right: -0.5rem;
-}
-
-.dialog-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  padding: 1rem;
-  overflow-y: auto;
-}
-
-.dialog-footer {
-  flex: 0 0 auto;
-  padding: 1rem;
-  border-top: 1px solid rgb(var(--color-text) / var(--border-opacity));
-}
-
-.drawer {
-  --dialog-width: var(--drawer-width);
-  width: min(90vw, var(--drawer-width));
-  height: 100dvh;
-  max-height: none;
-}
-
-.drawer.is-closing {
-  --dialog-transition-duration: 180ms;
-  --dialog-transition-easing: cubic-bezier(0.4, 0, 1, 1);
-}
-
-.drawer[open].is-closing::backdrop {
-  opacity: 0;
-}
-
-/* Pinned with insets rather than the default dialog placement, which Chrome on iOS can move. */
-.drawer-right {
-  inset: 0 0 auto auto;
-  margin: 0;
-  transform: translateX(100%);
-}
-
-.drawer-right[open] {
-  transform: none;
-}
-
-@starting-style {
-  .drawer-right[open] {
-    transform: translateX(100%);
-  }
-}
-
-.drawer-right[open].is-closing {
-  transform: translateX(100%);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dialog,
-  .dialog::backdrop {
     transition: none;
   }
 }
@@ -901,7 +747,7 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* Desktop menu (_partials/header-menu.tpl), with dropdowns and mega menus */
+/* Desktop menu (_partials/header-menu.tpl): its links and toggles (the panels are in lazy.css) */
 .header-nav {
   display: none;
 }
@@ -1011,139 +857,6 @@ h1, h2, h3, h4, h5, h6 {
   .header-nav-toggle[aria-expanded="true"] .svg-icon {
     transform: rotate(180deg);
   }
-
-  .header-dropdown-menu {
-    position: absolute;
-    top: calc(100% + 0.25em);
-    left: 0;
-    z-index: 3;
-    min-width: 200px;
-    padding: 0.5em;
-    background-color: rgb(var(--color-background));
-    border: 1px solid rgb(var(--color-text) / var(--border-opacity));
-    border-radius: var(--border-radius);
-    box-shadow: 0 0.25rem 0.5rem rgb(var(--color-text) / 0.1);
-  }
-
-  .header-dropdown-link {
-    display: block;
-    padding: 0.5em 0.75em;
-    color: rgb(var(--color-text));
-    font-size: 0.925em;
-    text-decoration: none;
-    border-radius: var(--border-radius);
-  }
-
-  .header-megamenu {
-    position: absolute;
-    top: calc(100% - 1px);
-    right: 0;
-    left: 0;
-    z-index: 2;
-    padding: 2.25em 0;
-    background-color: rgb(var(--color-background));
-    border-bottom: 1px solid rgb(var(--color-text) / var(--border-opacity));
-    box-shadow: 0 0.5rem 0.5rem -0.5rem rgb(var(--color-text) / 0.1);
-  }
-
-  .header-dropdown-menu:not([hidden]),
-  .header-megamenu:not([hidden]) {
-    animation: header-menu-enter 180ms ease-out both;
-  }
-
-  @keyframes header-menu-enter {
-    from {
-      opacity: 0;
-      transform: translateY(-6px);
-    }
-  }
-
-  .header-megamenu-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 1.5em;
-  }
-
-  .header-megamenu-heading {
-    display: block;
-    margin-bottom: 0.6em;
-    color: rgb(var(--color-text));
-    font-family: var(--font-heading-family);
-    font-weight: var(--font-heading-weight);
-    text-decoration: none;
-  }
-
-  .header-megamenu-links {
-    display: grid;
-    gap: 0.125em;
-  }
-
-  .header-megamenu-link {
-    display: block;
-    padding: 0.375em 0;
-    font-size: 0.925em;
-    text-decoration: none;
-  }
-
-  .header-megamenu-heading:focus-visible,
-  .header-megamenu-link:focus-visible {
-    padding-right: 0.375em;
-    padding-left: 0.375em;
-  }
-
-  .header-megamenu-image-link {
-    display: grid;
-    gap: 0.75em;
-    color: rgb(var(--color-text));
-    font-family: var(--font-heading-family);
-    font-weight: var(--font-heading-weight);
-    text-decoration: none;
-  }
-
-  .header-megamenu-image {
-    display: block;
-    overflow: hidden;
-    background-color: rgb(var(--color-text) / 0.05);
-    border-radius: var(--border-radius);
-  }
-
-  .header-megamenu-image img {
-    display: block;
-    width: 100%;
-    height: auto;
-    object-fit: cover;
-    transition: opacity 200ms ease-out;
-  }
-
-  @media (hover: hover) {
-    .header-megamenu-image-link:hover img {
-      opacity: 0.85;
-    }
-  }
-
-  .header-megamenu-image-link:active img {
-    opacity: 0.7;
-  }
-
-  /* Backdrop below the header while a menu is open; theme.js sets its top edge. */
-  body[data-header-menu-open="true"]::after {
-    content: "";
-    position: fixed;
-    top: var(--header-menu-backdrop-top, 0);
-    right: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 99;
-    background-color: rgb(var(--color-text) / 0.5);
-    cursor: pointer;
-    animation: header-menu-backdrop-enter 200ms ease-out both;
-  }
-
-  @keyframes header-menu-backdrop-enter {
-    from {
-      opacity: 0;
-    }
-  }
 }
 
 @media (min-width: 1200px) and (any-pointer: coarse) {
@@ -1155,19 +868,12 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .header-nav-toggle .svg-icon,
-  .header-megamenu-image img {
+  .header-nav-toggle .svg-icon {
     transition: none;
-  }
-
-  .header-dropdown-menu:not([hidden]),
-  .header-megamenu:not([hidden]),
-  body[data-header-menu-open="true"]::after {
-    animation: none;
   }
 }
 
-/* Mobile menu (_partials/mobile-menu.tpl) and the header's menu button */
+/* The header's menu button below 1200px (the mobile menu itself is in lazy.css) */
 @media (max-width: 1199px) {
   /* The menu icon turns into a close icon while the menu is open. */
   .header-menu-button .svg-icon-menu line {
@@ -1191,153 +897,9 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-ks-mobile-menu {
-  --mobile-menu-open-duration: 300ms;
-  --mobile-menu-close-duration: 200ms;
-  --mobile-menu-open-easing: cubic-bezier(0.22, 1, 0.36, 1);
-  --mobile-menu-close-easing: cubic-bezier(0.4, 0, 1, 1);
-  display: block;
-}
-
-.mobile-menu-panel {
-  position: fixed;
-  top: var(--mobile-menu-top);
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  background-color: rgb(var(--color-background));
-  border-top: 1px solid rgb(var(--color-text) / var(--border-opacity));
-  transform: translateY(100%);
-  transition: transform var(--mobile-menu-close-duration) var(--mobile-menu-close-easing);
-  will-change: transform;
-}
-
-ks-mobile-menu[data-open="true"] .mobile-menu-panel {
-  transform: none;
-  transition-duration: var(--mobile-menu-open-duration);
-  transition-timing-function: var(--mobile-menu-open-easing);
-}
-
-.mobile-menu-panel[hidden],
-.mobile-menu-backdrop[hidden] {
-  display: none;
-}
-
-.mobile-menu-backdrop {
-  position: fixed;
-  top: var(--mobile-menu-top);
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 1;
-  background-color: rgb(var(--color-text) / 0.5);
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity var(--mobile-menu-close-duration) ease-out;
-}
-
-ks-mobile-menu[data-open="true"] .mobile-menu-backdrop {
-  opacity: 1;
-  transition-duration: var(--mobile-menu-open-duration);
-}
-
-.mobile-menu-body {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  padding: 0.75rem;
-  overflow-x: hidden;
-  overflow-y: auto;
-}
-
-.mobile-menu-list,
-.mobile-menu-submenu {
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.mobile-menu-link {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5em;
-  width: 100%;
-  padding: 0.85em 0;
-  color: rgb(var(--color-text));
-  font: inherit;
-  text-align: left;
-  text-decoration: none;
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid rgb(var(--color-text) / var(--border-opacity));
-  border-radius: 0;
-  cursor: pointer;
-  outline: 2px solid transparent;
-  outline-offset: -2px;
-}
-
-.mobile-menu-link:hover {
-  color: rgb(var(--color-text) / 0.8);
-}
-
-.mobile-menu-link.active {
-  color: rgb(var(--color-accent));
-}
-
-.mobile-menu-link:focus-visible {
-  outline-color: currentcolor;
-}
-
-/* A submenu slides in over its parent list. */
-.mobile-menu-submenu {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  padding: 0.75rem;
-  overflow-y: auto;
-  background-color: rgb(var(--color-background));
-}
-
-.mobile-menu-submenu:not([hidden]) {
-  animation: mobile-menu-submenu-in 300ms var(--mobile-menu-open-easing) both;
-}
-
-.mobile-menu-submenu[hidden] {
-  display: none;
-}
-
-@keyframes mobile-menu-submenu-in {
-  from {
-    transform: translateX(100%);
-  }
-
-  to {
-    transform: none;
-  }
-}
-
-.mobile-menu-back {
-  justify-content: center;
-  margin-bottom: 0.25em;
-  background-color: rgb(var(--color-text) / 0.05);
-  border-bottom: 0;
-  border-radius: var(--border-radius);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .header-menu-button .svg-icon-menu line,
-  .mobile-menu-panel,
-  .mobile-menu-backdrop {
+  .header-menu-button .svg-icon-menu line {
     transition: none;
-  }
-
-  .mobile-menu-submenu:not([hidden]) {
-    animation: none;
   }
 }
 
@@ -1418,70 +980,6 @@ ks-mobile-menu[data-open="true"] .mobile-menu-backdrop {
 }
 
 
-/* Category page header (catalog/_partials/category-header.tpl): a band in the surface color, with
-   the image above the text, or beside it in the right half from 1200px */
-.category-header-band {
-  padding-top: 1.875rem;
-  padding-bottom: 1.875rem;
-  background-color: rgb(var(--color-surface));
-}
-
-.category-header {
-  display: grid;
-  gap: 1.5rem;
-}
-
-.category-header-image {
-  border-radius: var(--border-radius);
-}
-
-.category-header-content {
-  display: grid;
-  gap: 0.5rem;
-  align-content: center;
-}
-
-.category-header-title {
-  font-size: 2.1rem;
-}
-
-.category-header-description {
-  max-width: 720px;
-}
-
-/* Spacing above the additional description, below the products */
-.category-additional-description {
-  margin-top: 2.5rem;
-}
-
-@media (min-width: 600px) {
-  .category-header-band {
-    padding-top: 2.5rem;
-    padding-bottom: 2.5rem;
-  }
-
-  .category-header-title {
-    font-size: 2.5rem;
-  }
-}
-
-@media (min-width: 1200px) {
-  .category-header-content {
-    gap: 0.75rem;
-  }
-
-  .category-header-with-image {
-    grid-template-columns: 1fr 1fr;
-    gap: 3rem;
-    align-items: center;
-  }
-
-  .category-header-with-image .category-header-image {
-    grid-column: 2;
-    grid-row: 1;
-  }
-}
-
 /* Footer (_partials/footer.tpl). Its colors replace the page colors inside it, so everything in the
    footer uses them. */
 .footer {
@@ -1555,55 +1053,6 @@ ks-mobile-menu[data-open="true"] .mobile-menu-backdrop {
 
 .footer-brand-contact a:hover {
   color: rgb(var(--color-text));
-}
-
-/* The 16px icons sit in 44px targets, which overhang the column edge by the difference, so the
-   icons line up with the text. Two classes, to win over .social-icons' margin below. */
-.footer-brand .footer-social {
-  margin: 1rem 0 0 calc((44px - 16px) / -2);
-}
-
-/* Social icon links (_partials/social-icons.tpl) */
-.social-icons {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 0.25rem;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.social-icons a {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  color: inherit;
-  text-decoration: none;
-  border-radius: var(--border-radius);
-  outline: 2px solid transparent;
-  outline-offset: -2px;
-  transition: opacity 200ms ease-out;
-}
-
-.social-icons a:hover {
-  opacity: 0.7;
-}
-
-.social-icons a:focus-visible {
-  outline-color: currentcolor;
-}
-
-.social-icons svg {
-  display: block;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .social-icons a {
-    transition: none;
-  }
 }
 
 /* Adjacent columns share one border. */
@@ -1688,45 +1137,6 @@ ks-mobile-menu[data-open="true"] .mobile-menu-backdrop {
 
 .footer-policy-list a:hover {
   color: rgb(var(--color-text));
-}
-
-/* Payment icons, 18px high, and the message below them (ks_origin settings) */
-.footer-payment {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.375rem;
-  margin-top: 0.75rem;
-}
-
-.footer-payment-icons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.375rem;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.footer-payment-icons li {
-  display: flex;
-}
-
-.footer-payment-icons img {
-  display: block;
-  width: auto;
-  height: 1.125rem;
-  aspect-ratio: 38 / 24;
-  object-fit: cover;
-  border-radius: 3px;
-}
-
-.footer-payment-message {
-  margin: 0;
-  color: rgb(var(--color-text) / 0.65);
-  font-size: 0.75rem;
-  line-height: 1.4;
 }
 
 .footer-credits {
@@ -1855,317 +1265,6 @@ ks-mobile-menu[data-open="true"] .mobile-menu-backdrop {
   4. Catalog
 */
 
-/* Toolbar above the product grid (catalog/_partials/products-top.tpl) */
-.listing-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-.listing-toolbar-count {
-  margin: 0;
-  font-size: var(--fs-sm);
-}
-
-.listing-toolbar-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  margin-left: auto;
-}
-
-.listing-sort-list {
-  list-style: none;
-}
-
-.listing-sort-option {
-  display: block;
-  padding: 0.5em 1em;
-  text-decoration: none;
-  white-space: nowrap;
-  outline: 2px solid transparent;
-  outline-offset: -2px;
-}
-
-.listing-sort-option:hover {
-  color: rgb(var(--color-text) / 0.8);
-}
-
-.listing-sort-option[aria-current="true"] {
-  color: rgb(var(--color-accent));
-}
-
-.listing-sort-option:focus-visible {
-  outline-color: currentcolor;
-}
-
-/* Active filters above the grid (the theme's ps_facetedsearch active-filters.tpl) */
-.active-filters {
-  margin-bottom: 1.5rem;
-}
-
-.active-filters-list {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.active-filter {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-  padding: 0.4em 0.85em;
-  font-size: var(--fs-sm);
-  text-decoration: none;
-  background-color: rgb(var(--color-surface));
-  border-radius: 999px;
-  outline: 2px solid transparent;
-  outline-offset: 2px;
-  transition: background-color 200ms ease-out;
-}
-
-.active-filter:hover {
-  background-color: rgb(var(--color-text) / 0.08);
-}
-
-.active-filters-clear {
-  padding: 0.4em 0.5em;
-  font-size: var(--fs-sm);
-}
-
-.active-filter:focus-visible,
-.active-filters-clear:focus-visible {
-  outline-color: currentcolor;
-}
-
-/* While <ks-facets> loads a new page of results */
-.listing-products {
-  scroll-margin-top: 1rem;
-  outline: none;
-  transition: opacity 200ms ease-out;
-}
-
-.listing-products[aria-busy="true"] {
-  pointer-events: none;
-  opacity: 0.2;
-}
-
-/* Filters drawer (catalog/_partials/facets-dialog.tpl and the theme's ps_facetedsearch facets.tpl) */
-.facets-body {
-  background-color: rgb(var(--color-surface));
-}
-
-.facets-groups {
-  display: grid;
-  gap: 1rem;
-}
-
-.facets-clear {
-  justify-self: end;
-  font-size: var(--fs-sm);
-}
-
-ks-collapse.facet {
-  background-color: rgb(var(--color-background));
-  border: none;
-  border-radius: var(--border-radius);
-}
-
-.facet-summary {
-  padding-right: 1em;
-  padding-left: 1em;
-  font-weight: 600;
-}
-
-.facet-content {
-  padding: 1em;
-  border-top: 1px dotted rgb(var(--color-text) / var(--border-opacity));
-}
-
-/* The price group needs its script; without it the group would be empty. */
-.facet:has(ks-price-filter:not(:defined)) {
-  display: none;
-}
-
-.facets-list {
-  display: grid;
-  gap: 0.75rem;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.facets-option {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  cursor: pointer;
-}
-
-.facets-swatch {
-  flex: 0 0 auto;
-  width: 14px;
-  height: 14px;
-  background-color: var(--swatch-color);
-  background-position: center;
-  background-size: cover;
-  border: 1px solid rgb(var(--color-text) / 0.1);
-  border-radius: 50%;
-}
-
-.facets-count {
-  margin-left: auto;
-  color: rgb(var(--color-text) / 0.65);
-  font-size: var(--fs-sm);
-  font-variant-numeric: tabular-nums;
-}
-
-.facets-price-form {
-  display: grid;
-  gap: 1rem;
-  margin: 0;
-}
-
-.facets-price-range {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1rem;
-}
-
-.facets-price-range label {
-  display: grid;
-  min-width: 0;
-  gap: 0.5em;
-}
-
-.facets-price-input {
-  position: relative;
-  display: block;
-}
-
-.facets-price-input > span {
-  position: absolute;
-  top: 50%;
-  left: 1em;
-  z-index: 1;
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-
-.facets-price-input .input {
-  padding-left: 2em;
-}
-
-.facets-price-apply {
-  justify-self: start;
-}
-
-.facets-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.facets-actions .btn {
-  width: 100%;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .active-filter,
-  .listing-products {
-    transition: none;
-  }
-}
-
-/* Page links (_partials/pagination.tpl) */
-.pagination {
-  margin-top: 2.25rem;
-}
-
-.pagination-list {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5em;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.pagination-link,
-.pagination-current,
-.pagination-spacer {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.25em;
-  min-width: 44px;
-  min-height: 36px;
-  padding: 0.5em 0.75em;
-  white-space: nowrap;
-  border-radius: var(--border-radius);
-}
-
-.pagination-link {
-  text-decoration: none;
-  border: 1px solid rgb(var(--color-text) / var(--border-opacity));
-  outline: 2px solid transparent;
-  outline-offset: 2px;
-  transition: color 200ms ease-out;
-}
-
-.pagination-link:hover {
-  color: rgb(var(--color-accent));
-}
-
-.pagination-link:focus-visible {
-  outline-color: currentcolor;
-}
-
-.pagination-current {
-  color: rgb(var(--color-accent));
-  font-weight: 500;
-  background-color: rgb(var(--color-accent) / 0.1);
-  border: 1px solid rgb(var(--color-accent) / var(--border-opacity));
-}
-
-.pagination-spacer {
-  color: rgb(var(--color-text) / 0.6);
-}
-
-/* On phones, previous and next show only their arrows. */
-@media (max-width: 599px) {
-  .pagination-previous span,
-  .pagination-next span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
-
-@media (min-width: 600px) {
-  .pagination {
-    margin-top: 3rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pagination-link {
-    transition: none;
-  }
-}
-
 /* Product grid (catalog/_partials/productlist.tpl): 2 columns, 4 from 1200px */
 .product-grid {
   display: grid;
@@ -2185,12 +1284,6 @@ ks-collapse.facet {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 2.5rem 1.5rem;
   }
-}
-
-.listing-empty {
-  margin: 0;
-  padding: 5rem 0;
-  text-align: center;
 }
 
 /* Product card (catalog/_partials/miniatures/product.tpl) */

@@ -5,22 +5,40 @@
  * content shows there. KS Origin prints only the stylesheets in the allowlist below and writes the
  * rest of the styles itself. When the theme uses a module and keeps its CSS, add the stylesheet's
  * id here with the reason (find ids with {$stylesheets|@print_r}).
+ *
+ * The ks_origin module applies the allowlist before PrestaShop merges the files: with "Combine,
+ * compress and cache" on (Advanced Parameters > Performance), it puts them in one file, theme-ccc,
+ * which then holds only the allowed ones. Without the module's files, the list is PrestaShop's.
  *}
 {* theme-main: assets/css/theme.css
+   theme-listing: assets/css/listing.css, on product listing pages (config/theme.yml)
+   theme-lazy: assets/css/lazy.css, on every page, deferred (below)
    theme-custom: assets/css/custom.css, a merchant's own additions (only if the file exists)
    theme-rtl: assets/css/rtl.css, for right-to-left languages (only if the file exists) *}
-{$allowed_stylesheets = ['theme-main', 'theme-custom', 'theme-rtl']}
+{$allowed_stylesheets = ['theme-main', 'theme-listing', 'theme-lazy', 'theme-custom', 'theme-rtl']}
 
-{foreach $stylesheets.external as $stylesheet}
-  {if $stylesheet.id|in_array:$allowed_stylesheets}
-    <link rel="stylesheet" href="{$stylesheet.uri}" media="{$stylesheet.media}">
-  {/if}
-{/foreach}
+{* Loaded without holding up the first render: registered with media "print" (config/theme.yml),
+   which the browser fetches at low priority, then switched to all once loaded. Without
+   JavaScript, the <noscript> copy loads it normally. *}
+{$deferred_stylesheets = ['theme-lazy']}
 
-{foreach $stylesheets.inline as $stylesheet}
-  {if $stylesheet.id|in_array:$allowed_stylesheets}
-    <style>
-      {$stylesheet.content nofilter}
-    </style>
-  {/if}
-{/foreach}
+{widget_block name='ks_origin' hook='ksOriginAssets' allowed_stylesheets=$allowed_stylesheets}
+  {$page_stylesheets = $ks_origin_stylesheets|default:$stylesheets}
+
+  {foreach $page_stylesheets.external as $stylesheet}
+    {if $stylesheet.id|in_array:$deferred_stylesheets}
+      <link rel="stylesheet" href="{$stylesheet.uri}" media="print" onload="this.media='all'">
+      <noscript><link rel="stylesheet" href="{$stylesheet.uri}"></noscript>
+    {elseif $stylesheet.id|in_array:$allowed_stylesheets || $stylesheet.id == 'theme-ccc'}
+      <link rel="stylesheet" href="{$stylesheet.uri}" media="{$stylesheet.media}">
+    {/if}
+  {/foreach}
+
+  {foreach $page_stylesheets.inline as $stylesheet}
+    {if $stylesheet.id|in_array:$allowed_stylesheets}
+      <style>
+        {$stylesheet.content nofilter}
+      </style>
+    {/if}
+  {/foreach}
+{/widget_block}

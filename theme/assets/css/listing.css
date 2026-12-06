@@ -1,0 +1,192 @@
+/*
+  KS Origin listing stylesheet
+
+  The product listing pages: category, search, new products, best sellers, prices drop, brand,
+  and supplier (config/theme.yml loads it there, before the page renders). The category header,
+  the toolbar with its sort menu, the active filters, and the loading and empty states. The
+  product grid and card are in theme.css, as modules show them on other pages too; the Filters
+  drawer and the page links are in lazy.css.
+*/
+
+
+/* Category page header (catalog/_partials/category-header.tpl): a band in the surface color, with
+   the image above the text, or beside it in the right half from 1200px */
+.category-header-band {
+  padding-top: 1.875rem;
+  padding-bottom: 1.875rem;
+  background-color: rgb(var(--color-surface));
+}
+
+.category-header {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.category-header-image {
+  border-radius: var(--border-radius);
+}
+
+.category-header-content {
+  display: grid;
+  gap: 0.5rem;
+  align-content: center;
+}
+
+.category-header-title {
+  font-size: 2.1rem;
+}
+
+.category-header-description {
+  max-width: 720px;
+}
+
+/* Spacing above the additional description, below the products */
+.category-additional-description {
+  margin-top: 2.5rem;
+}
+
+@media (min-width: 600px) {
+  .category-header-band {
+    padding-top: 2.5rem;
+    padding-bottom: 2.5rem;
+  }
+
+  .category-header-title {
+    font-size: 2.5rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .category-header-content {
+    gap: 0.75rem;
+  }
+
+  .category-header-with-image {
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .category-header-with-image .category-header-image {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+
+/* Toolbar above the product grid (catalog/_partials/products-top.tpl) */
+.listing-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.listing-toolbar-count {
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
+.listing-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.listing-sort-list {
+  list-style: none;
+}
+
+.listing-sort-option {
+  display: block;
+  padding: 0.5em 1em;
+  text-decoration: none;
+  white-space: nowrap;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+}
+
+.listing-sort-option:hover {
+  color: rgb(var(--color-text) / 0.8);
+}
+
+.listing-sort-option[aria-current="true"] {
+  color: rgb(var(--color-accent));
+}
+
+.listing-sort-option:focus-visible {
+  outline-color: currentcolor;
+}
+
+/* Active filters above the grid (the theme's ps_facetedsearch active-filters.tpl) */
+.active-filters {
+  margin-bottom: 1.5rem;
+}
+
+.active-filters-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.active-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.4em 0.85em;
+  font-size: var(--fs-sm);
+  text-decoration: none;
+  background-color: rgb(var(--color-surface));
+  border-radius: 999px;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: background-color 200ms ease-out;
+}
+
+.active-filter:hover {
+  background-color: rgb(var(--color-text) / 0.08);
+}
+
+.active-filters-clear {
+  padding: 0.4em 0.5em;
+  font-size: var(--fs-sm);
+}
+
+.active-filter:focus-visible,
+.active-filters-clear:focus-visible {
+  outline-color: currentcolor;
+}
+
+/* While <ks-facets> loads a new page of results */
+.listing-products {
+  scroll-margin-top: 1rem;
+  outline: none;
+  transition: opacity 200ms ease-out;
+}
+
+.listing-products[aria-busy="true"] {
+  pointer-events: none;
+  opacity: 0.2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .active-filter,
+  .listing-products {
+    transition: none;
+  }
+}
+
+
+/* No products */
+.listing-empty {
+  margin: 0;
+  padding: 5rem 0;
+  text-align: center;
+}

@@ -10,6 +10,9 @@
  * Settings so far: the announcement bar, shown in the displayBanner hook above the header, and the
  * footer's description, payment icons, and credits, which the theme's footer reads with
  * {widget_block name='ks_origin'}.
+ *
+ * It also gives the theme's _partials/stylesheets.tpl and _partials/javascript.tpl the page's
+ * assets reduced to their allowlists (see getThemeAssets()).
  */
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -20,6 +23,12 @@ use PrestaShop\PrestaShop\Core\Module\WidgetInterface;
 class Ks_Origin extends Module implements WidgetInterface
 {
     private const ANNOUNCEMENT_TEMPLATE = 'module:ks_origin/views/templates/hook/announcement-bar.tpl';
+
+    /**
+     * The widget hook name the theme's asset templates use: {widget_block name='ks_origin'
+     * hook='ksOriginAssets' allowed_stylesheets=[...]} or allowed_scripts=[...].
+     */
+    private const ASSETS_WIDGET_HOOK = 'ksOriginAssets';
 
     private const FONT_SIZES = ['fs-xs', 'fs-sm', 'fs-md', 'fs-lg', 'fs-xl', 'fs-2xl'];
 
@@ -282,6 +291,10 @@ class Ks_Origin extends Module implements WidgetInterface
      */
     public function getWidgetVariables($hookName, array $configuration)
     {
+        if ($hookName === self::ASSETS_WIDGET_HOOK) {
+            return $this->getThemeAssets($configuration);
+        }
+
         $idLang = (int) $this->context->language->id;
 
         return [
@@ -294,6 +307,70 @@ class Ks_Origin extends Module implements WidgetInterface
                 'show_powered_by' => (bool) Configuration::get('KS_ORIGIN_FOOTER_SHOW_POWERED_BY'),
             ],
         ];
+    }
+
+    /**
+     * The page's stylesheets (ks_origin_stylesheets, with allowed_stylesheets) or scripts
+     * (ks_origin_javascript, with allowed_scripts), with only the allowed ids, in the form
+     * PrestaShop gives the templates $stylesheets and $javascript.
+     *
+     * The templates can't filter PrestaShop's lists themselves: with "Combine, compress and cache"
+     * on (Advanced Parameters > Performance), PrestaShop merges every registered file into one
+     * (theme-ccc, head-js-ccc, bottom-js-ccc), modules' files included. So this removes the other
+     * ids from the controller and asks for the list again, which then merges only the allowed
+     * files. It runs while the templates render, after every module has registered its files.
+     * The controller keeps its full lists in protected properties, read here by reflection.
+     */
+    private function getThemeAssets(array $configuration): array
+    {
+        $controller = $this->context->controller;
+
+        if (!$controller instanceof FrontController) {
+            return [];
+        }
+
+        $variables = [];
+
+        if (isset($configuration['allowed_stylesheets'])) {
+            $allowed = (array) $configuration['allowed_stylesheets'];
+
+            foreach ($this->getAssetList($controller, 'stylesheetManager') as $items) {
+                foreach (array_keys($items) as $id) {
+                    if (!in_array($id, $allowed, true)) {
+                        $controller->unregisterStylesheet($id);
+                    }
+                }
+            }
+
+            $variables['ks_origin_stylesheets'] = $controller->getStylesheets();
+        }
+
+        if (isset($configuration['allowed_scripts'])) {
+            $allowed = (array) $configuration['allowed_scripts'];
+
+            foreach ($this->getAssetList($controller, 'javascriptManager') as $types) {
+                foreach ($types as $items) {
+                    foreach (array_keys($items) as $id) {
+                        if (!in_array($id, $allowed, true)) {
+                            $controller->unregisterJavascript($id);
+                        }
+                    }
+                }
+            }
+
+            $variables['ks_origin_javascript'] = $controller->getJavascript();
+        }
+
+        return $variables;
+    }
+
+    /**
+     * The full, unmerged list of a FrontController asset manager (stylesheetManager or
+     * javascriptManager).
+     */
+    private function getAssetList(FrontController $controller, string $manager): array
+    {
+        return (array) (new ReflectionProperty(FrontController::class, $manager))->getValue($controller)->getList();
     }
 
     /**
