@@ -1,9 +1,10 @@
 {**
  * Filters drawer: the filter groups from ps_facetedsearch ($listing.rendered_facets, see the
- * theme's modules/ps_facetedsearch/views/templates/front/catalog/facets.tpl) and a button that
- * closes the drawer on the results. The toolbar's Filters button ([data-toggle="facets-dialog"])
- * opens it; <ks-dialog> in theme.js runs it, and <ks-facets> replaces the groups and the button's
- * count after each change.
+ * theme's modules/ps_facetedsearch/views/templates/front/catalog/facets.tpl), a button that closes
+ * the drawer on the results, and a Clear all link shown while any filter is active. The toolbar's
+ * Filters button ([data-toggle="facets-dialog"]) opens it; <ks-dialog> in theme.js runs it, and
+ * <ks-facets> replaces the groups and updates the button's count and Clear all link after each
+ * change.
  *
  * Usage: {include file='catalog/_partials/facets-dialog.tpl' listing=$listing}
  *}
@@ -35,6 +36,10 @@
           {l s='Show %count% products' d='Shop.Theme.Catalog' sprintf=['%count%' => $listing.pagination.total_items]}
         {/if}
       </button>
+
+      <a class="btn btn-light" href="" rel="nofollow" data-facets-link data-facets-clear hidden>
+        {l s='Clear all' d='Shop.Theme.Actions'}
+      </a>
     </div>
   </dialog>
 </ks-dialog>

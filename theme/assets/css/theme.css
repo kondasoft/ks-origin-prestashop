@@ -347,6 +347,15 @@ ks-collapse + ks-collapse {
   --button-focus-color: rgb(var(--color-text));
 }
 
+.btn-light {
+  --button-color: rgb(var(--color-text));
+  --button-background: rgb(var(--color-surface));
+  --button-hover-background: color-mix(in srgb, rgb(var(--color-surface)), rgb(var(--color-text)) 6%);
+  --button-active-background: color-mix(in srgb, rgb(var(--color-surface)), rgb(var(--color-text)) 12%);
+  --button-border-color: transparent;
+  --button-focus-color: rgb(var(--color-text));
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn {
     transition: none;
@@ -502,6 +511,42 @@ input[type="radio"]:not(.visually-hidden):disabled {
   input[type="radio"]:not(.visually-hidden) {
     transition: none;
   }
+}
+
+/* Range inputs */
+input[type="range"] {
+  width: 100%;
+  height: 8px;
+  padding: 0;
+  margin: 0;
+  appearance: none;
+  color: rgb(var(--color-text));
+  background-color: rgb(var(--color-text) / 0.1);
+  border-radius: 999px;
+  cursor: pointer;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+input[type="range"]:focus-visible {
+  outline-color: currentcolor;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  appearance: none;
+  background-color: currentcolor;
+  border: 0;
+  border-radius: 50%;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background-color: currentcolor;
+  border: 0;
+  border-radius: 50%;
 }
 
 

@@ -68,6 +68,8 @@ class KsFacets extends HTMLElement {
     window.addEventListener("popstate", (event) => {
       if (event.state?.ksFacets) this.load(window.location.href, { push: false });
     }, { signal });
+
+    this.syncClearLink();
   }
 
   disconnectedCallback() {
@@ -145,13 +147,15 @@ class KsFacets extends HTMLElement {
     });
 
     // PrestaShop builds the new URLs from the request URL, so they carry from-xhr too.
-    ["href", "data-url", "data-facets-url"].forEach((attribute) => {
+    ["href", "data-url", "data-facets-url", "data-clear-url"].forEach((attribute) => {
       this.querySelectorAll(`[${attribute}*='from-xhr']`).forEach((element) => {
         const cleanUrl = new URL(element.getAttribute(attribute), window.location.href);
         cleanUrl.searchParams.delete("from-xhr");
         element.setAttribute(attribute, cleanUrl.href);
       });
     });
+
+    this.syncClearLink();
 
     const total = Number(data.pagination?.total_items ?? 0);
     const showButton = this.querySelector("[data-facets-show]");
@@ -167,6 +171,16 @@ class KsFacets extends HTMLElement {
     const status = this.querySelector("[data-facets-status]");
 
     if (status) status.textContent = this.querySelector("[data-facets-count]")?.textContent.trim() ?? "";
+  }
+
+  syncClearLink() {
+    const clearLink = this.querySelector("[data-facets-clear]");
+    const clearUrl = this.querySelector("[data-clear-url]")?.dataset.clearUrl ?? "";
+
+    if (!clearLink) return;
+
+    clearLink.hidden = !clearUrl;
+    if (clearUrl) clearLink.href = clearUrl;
   }
 
   fill(selector, html) {
@@ -186,35 +200,103 @@ customElements.define("ks-facets", KsFacets);
 /*
   Price filter in the Filters drawer (the theme's ps_facetedsearch facets.tpl). ps_facetedsearch
   filters prices through the q parameter: the URL without a price filter (data-url) plus
-  "<label>-<unit>-<min>-<max>", such as "Price-$-20-40". On submit this builds that URL from the
-  From and To fields (kept within data-min and data-max; the whole range removes the filter) and
-  loads it through <ks-facets>.
+  "<label>-<unit>-<min>-<max>", such as "Price-$-20-40". Keeps the From/To number inputs and
+  paired range sliders in step (never letting the thumbs cross), and loads the updated URL through
+  <ks-facets> when a field or slider commits its change.
 */
 class KsPriceFilter extends HTMLElement {
   connectedCallback() {
     this.form = this.querySelector("form");
+    this.minInput = this.querySelector('[data-price-input="min"]');
+    this.maxInput = this.querySelector('[data-price-input="max"]');
+    this.minRange = this.querySelector('[data-price-range="min"]');
+    this.maxRange = this.querySelector('[data-price-range="max"]');
 
     if (!this.form) return;
 
     this.controller = new AbortController();
+    const { signal } = this.controller;
+
+    this.form.addEventListener("input", (event) => {
+      if (event.target.type !== "number" && event.target.type !== "range") return;
+
+      this.sync(event.target.dataset.priceRange || null, event.target.type === "range");
+    }, { signal });
+
+    this.form.addEventListener("change", (event) => {
+      if (event.target.type !== "number" && event.target.type !== "range") return;
+
+      this.sync(event.target.dataset.priceRange || null, event.target.type === "range");
+      this.apply(event.target);
+    }, { signal });
+
     this.form.addEventListener("submit", (event) => {
       event.preventDefault();
-      this.apply();
-    }, { signal: this.controller.signal });
+      this.sync();
+      this.apply(document.activeElement);
+    }, { signal });
+
+    this.sync();
   }
 
   disconnectedCallback() {
     this.controller?.abort();
   }
 
-  readNumber(name, fallback) {
-    const value = this.form.elements[name]?.value.trim().replace(",", ".") ?? "";
+  readNumber(input, fallback) {
+    const value = input?.value.trim().replace(",", ".") ?? "";
     const number = Number(value);
 
     return value === "" || !Number.isFinite(number) ? fallback : number;
   }
 
-  apply() {
+  // Clamps both bounds to data-min..data-max, keeps the sliders from crossing, and copies a
+  // dragged slider's value to its number field (empty at the range's edge).
+  sync(activeRange = null, updateNumberInputs = false) {
+    const rangeMin = Number(this.dataset.min);
+    const rangeMax = Number(this.dataset.max);
+
+    if (!Number.isFinite(rangeMin) || !Number.isFinite(rangeMax) || rangeMax <= rangeMin) return;
+
+    const clamp = (value) => Math.min(rangeMax, Math.max(rangeMin, value));
+    let min = clamp(Math.floor(this.readNumber(activeRange === "min" ? this.minRange : this.minInput, rangeMin)));
+    let max = clamp(Math.ceil(this.readNumber(activeRange === "max" ? this.maxRange : this.maxInput, rangeMax)));
+
+    if (min > max) {
+      if (activeRange === "min") {
+        max = min;
+      } else {
+        min = max;
+      }
+    }
+
+    if (this.minRange && this.maxRange) {
+      this.minRange.min = String(rangeMin);
+      this.minRange.max = String(max);
+      this.minRange.value = String(min);
+
+      this.maxRange.min = String(min);
+      this.maxRange.max = String(rangeMax);
+      this.maxRange.value = String(max);
+    }
+
+    if (updateNumberInputs && activeRange === "min" && this.minInput) {
+      this.minInput.value = min <= rangeMin ? "" : String(min);
+    }
+
+    if (updateNumberInputs && activeRange === "max" && this.maxInput) {
+      this.maxInput.value = max >= rangeMax ? "" : String(max);
+    }
+  }
+
+  focusSelector(target) {
+    if (target?.dataset?.priceRange) return `ks-price-filter [data-price-range="${target.dataset.priceRange}"]`;
+    if (target?.dataset?.priceInput) return `ks-price-filter [data-price-input="${target.dataset.priceInput}"]`;
+
+    return "ks-price-filter [data-price-input=\"min\"]";
+  }
+
+  apply(target = null) {
     const facets = this.closest("ks-facets");
 
     // Its URL comes from the results on screen, like the other filters (see <ks-facets>).
@@ -223,8 +305,8 @@ class KsPriceFilter extends HTMLElement {
     const rangeMin = Number(this.dataset.min);
     const rangeMax = Number(this.dataset.max);
     const clamp = (value) => Math.min(rangeMax, Math.max(rangeMin, value));
-    let min = clamp(Math.floor(this.readNumber("min", rangeMin)));
-    let max = clamp(Math.ceil(this.readNumber("max", rangeMax)));
+    let min = clamp(Math.floor(this.readNumber(this.minInput, rangeMin)));
+    let max = clamp(Math.ceil(this.readNumber(this.maxInput, rangeMax)));
 
     if (min > max) [min, max] = [max, min];
 
@@ -237,12 +319,15 @@ class KsPriceFilter extends HTMLElement {
 
     url.searchParams.delete("page");
 
+    if (url.href === window.location.href) return;
+
     if (!facets) {
       window.location.assign(url);
       return;
     }
 
-    facets.load(url.href, { focus: (root) => root.querySelector("ks-price-filter .facets-price-apply") });
+    const selector = this.focusSelector(target);
+    facets.load(url.href, { focus: (root) => root.querySelector(selector) });
   }
 }
 

@@ -9,18 +9,14 @@
  * filter in one q parameter (q=Color-Blue/Size-Small), which a form can't build, so each option is
  * a checkbox (a radio for single-choice facets) that carries its URL in data-facets-url, and
  * <ks-facets> in listing.js loads that URL when it changes. The price facet (widgetType slider) has
- * from and to fields that <ks-price-filter> turns into the module's URL format.
+ * From/To fields and paired range sliders that <ks-price-filter> syncs and turns into the module's
+ * URL format. The Clear all URL rides on data-clear-url so <ks-facets> shows it in the drawer
+ * footer.
  *
  * The groups are found again after an update by data-facet, to keep closed groups closed.
  *}
 {if $displayedFacets|count}
-  <div class="facets-groups">
-    {if $activeFilters|count}
-      <a class="facets-clear" href="{$clear_all_link}" rel="nofollow" data-facets-link>
-        {l s='Clear all' d='Shop.Theme.Actions'}
-      </a>
-    {/if}
-
+  <div class="facets-groups" data-clear-url="{if $activeFilters|count}{$clear_all_link}{/if}">
     {foreach $displayedFacets as $facet}
       {$active_count = 0}
       {foreach $facet.filters as $filter}
@@ -77,6 +73,7 @@
                             step="1"
                             value="{$value_min}"
                             placeholder="{$range_min}"
+                            data-price-input="min"
                           >
                         </span>
                       </label>
@@ -95,14 +92,34 @@
                             step="1"
                             value="{$value_max}"
                             placeholder="{$range_max}"
+                            data-price-input="max"
                           >
                         </span>
                       </label>
                     </div>
 
-                    <button class="btn btn-sm btn-text-outline facets-price-apply" type="submit">
-                      {l s='Apply' d='Shop.Theme.Actions'}
-                    </button>
+                    {if $range_max > $range_min}
+                      <div class="facets-price-range-slider">
+                        <input
+                          type="range"
+                          min="{$range_min}"
+                          max="{if $value_max !== ''}{$value_max}{else}{$range_max}{/if}"
+                          step="1"
+                          value="{if $value_min !== ''}{$value_min}{else}{$range_min}{/if}"
+                          data-price-range="min"
+                          aria-label="{l s='From' d='Shop.Theme.Global'}"
+                        >
+                        <input
+                          type="range"
+                          min="{if $value_min !== ''}{$value_min}{else}{$range_min}{/if}"
+                          max="{$range_max}"
+                          step="1"
+                          value="{if $value_max !== ''}{$value_max}{else}{$range_max}{/if}"
+                          data-price-range="max"
+                          aria-label="{l s='To' d='Shop.Theme.Global'}"
+                        >
+                      </div>
+                    {/if}
                   </form>
                 </ks-price-filter>
               {/foreach}

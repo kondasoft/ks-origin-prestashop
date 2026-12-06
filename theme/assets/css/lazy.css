@@ -487,11 +487,6 @@ ks-mobile-menu[data-open="true"] .mobile-menu-backdrop {
   gap: 1rem;
 }
 
-.facets-clear {
-  justify-self: end;
-  font-size: var(--fs-sm);
-}
-
 ks-collapse.facet {
   background-color: rgb(var(--color-background));
   border: none;
@@ -583,8 +578,16 @@ ks-collapse.facet {
   padding-left: 2em;
 }
 
-.facets-price-apply {
-  justify-self: start;
+.facets-price-range-slider {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.facets-price-range-slider input {
+  width: 50%;
+  min-width: 0;
 }
 
 .facets-actions {
