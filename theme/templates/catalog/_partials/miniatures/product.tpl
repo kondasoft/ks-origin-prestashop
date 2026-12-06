@@ -1,6 +1,6 @@
 {**
- * Product card ("product miniature"): the image with badges, the title, the price, and color
- * swatches. Listing pages render it through catalog/_partials/productlist.tpl, and product modules
+ * Product card ("product miniature"): the image with a badge, the title, the rating, the price,
+ * color swatches, and a button. Listing pages render it through catalog/_partials/productlist.tpl, and product modules
  * (ps_featuredproducts, ps_newproducts, ps_categoryproducts, ...) include this file directly, so it
  * must work on its own.
  *
@@ -8,12 +8,25 @@
  * read only the product name; the swatches sit above it and keep their own links.
  *
  * $product is PrestaShop's product data for listings: name, url, cover (images by size: url,
- * width, height), flags (badges such as new, on sale, discount, out of stock), show_price (false
- * in catalog mode), price, regular_price, has_discount, and main_variants (color swatches, each
- * with name, url, html_color_code, and texture).
+ * width, height), show_price (false in catalog mode), price, regular_price, has_discount,
+ * main_variants (color swatches, each with name, url, html_color_code, and texture),
+ * id_product_attribute (the default combination, 0 without combinations), add_to_cart_url (empty
+ * when the product can't be added from a listing), available_for_order, and minimal_quantity. The
+ * ks_origin module adds ks_origin: sold_out, and from_price for products whose combinations cost
+ * different amounts (see Ks_Origin::hookActionPresentProductListing()).
+ *
+ * The badge is "Sold out" or "Sale" only, not PrestaShop's other flags (New, Pack, Online only).
+ *
+ * The button: "Sold out", disabled; "Choose options", a link to the product page, for products
+ * with combinations or required customization; or "Add to cart", a form that posts to the cart
+ * page, which adds the product and shows the cart. None in catalog mode, without prices, or when
+ * the product isn't available for order.
  *
  * Usage: {include file='catalog/_partials/miniatures/product.tpl' product=$product}
  *}
+{$card = $product.ks_origin|default:[]}
+{$from_price = $card.from_price|default:null}
+
 <article
   class="product-card js-product-miniature"
   data-id-product="{$product.id_product}"
@@ -41,18 +54,19 @@
       >
     {/if}
 
-    {if $product.flags}
-      <ul class="product-card-badges" role="list">
-        {foreach $product.flags as $flag}
-          <li class="badge product-card-badge product-card-badge-{$flag.type}">{$flag.label}</li>
-        {/foreach}
-      </ul>
+    {if !empty($card.sold_out)}
+      <span class="badge product-card-badge">{l s='Sold out' d='Shop.Theme.Catalog'}</span>
+    {elseif $product.show_price && ($product.has_discount || !empty($from_price.regular_price))}
+      <span class="badge product-card-badge">{l s='Sale' d='Shop.Theme.Catalog'}</span>
     {/if}
   </div>
 
   <h3 class="product-card-title">
     <a class="product-card-title-link" href="{$product.url}">{$product.name}</a>
   </h3>
+
+  {* The Product Comments module's stars (theme template: modules/productcomments/). *}
+  {hook h='displayProductListReviews' product=$product}
 
   {if $product.show_price}
     {* displayProductPriceBlock lets modules change or add to the price (custom_price replaces it;
@@ -64,6 +78,17 @@
         {capture name='custom_price'}{hook h='displayProductPriceBlock' product=$product type='custom_price' hook_origin='products_list'}{/capture}
         {if $smarty.capture.custom_price|trim}
           {$smarty.capture.custom_price nofilter}
+        {elseif $from_price}
+          {capture assign='from_price_text'}{l s='From %price%' d='Shop.Theme.Catalog' sprintf=['%price%' => $from_price.price]}{/capture}
+          {if $from_price.regular_price}
+            <span class="visually-hidden">{l s='Sale price' d='Shop.Theme.Catalog'}</span>
+            <span class="product-card-price-current product-card-price-sale">{$from_price_text}</span>
+            <span class="visually-hidden">{l s='Regular price' d='Shop.Theme.Catalog'}</span>
+            <s class="product-card-price-compare">{$from_price.regular_price}</s>
+          {else}
+            <span class="visually-hidden">{l s='Price' d='Shop.Theme.Catalog'}</span>
+            <span class="product-card-price-current">{$from_price_text}</span>
+          {/if}
         {elseif $product.has_discount}
           <span class="visually-hidden">{l s='Sale price' d='Shop.Theme.Catalog'}</span>
           <span class="product-card-price-current product-card-price-sale">{$product.price}</span>
@@ -100,5 +125,33 @@
         </li>
       {/foreach}
     </ul>
+  {/if}
+
+  {if $product.show_price && !$configuration.is_catalog && $product.available_for_order}
+    <div class="product-card-form-block">
+      {if !empty($card.sold_out)}
+        <button class="btn btn-sm btn-accent-solid" type="button" disabled>
+          {l s='Sold out' d='Shop.Theme.Catalog'}
+        </button>
+      {elseif $product.id_product_attribute || !$product.add_to_cart_url}
+        <a
+          class="btn btn-sm btn-accent-solid"
+          href="{$product.url}"
+          aria-label="{l s='Choose options for %product%' d='Shop.Theme.Catalog' sprintf=['%product%' => $product.name]}"
+        >
+          {l s='Choose options' d='Shop.Theme.Catalog'}
+        </a>
+      {else}
+        <form class="product-card-form" action="{$urls.pages.cart}" method="post">
+          <input type="hidden" name="token" value="{$static_token}">
+          <input type="hidden" name="id_product" value="{$product.id_product}">
+          <input type="hidden" name="qty" value="{$product.minimal_quantity|default:1}">
+          <input type="hidden" name="add" value="1">
+          <button class="btn btn-sm btn-accent-solid" type="submit">
+            {l s='Add to cart' d='Shop.Theme.Actions'}
+          </button>
+        </form>
+      {/if}
+    </div>
   {/if}
 </article>

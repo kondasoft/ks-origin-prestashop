@@ -5,7 +5,7 @@
   file holds what the other stylesheets build on: the design tokens, element defaults,
   typography, utilities (container, visually hidden, aspect ratios, skip link), the shared
   components (icons, collapsible panels, buttons, dropdown buttons, text fields, checkboxes,
-  badges, breadcrumb, notifications), and the page's spacing and title.
+  badges, star rating, breadcrumb, notifications), and the page's spacing and title.
 
   The other stylesheets (config/theme.yml): header.css, footer.css, and product-card.css on every
   page; listing.css on product listing pages; lazy.css on every page, deferred, for what stays
@@ -507,6 +507,52 @@ input[type="radio"]:not(.visually-hidden):disabled {
   line-height: 1;
   letter-spacing: var(--ls-loose);
   border-radius: var(--border-radius);
+}
+
+
+/* Star rating (_partials/product-rating.tpl): text-colored stars over gray ones, cut to the
+   rating's width */
+.product-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  width: fit-content;
+  line-height: 1;
+}
+
+.product-rating-stars {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.product-rating-stars-background,
+.product-rating-stars-foreground {
+  display: flex;
+}
+
+.product-rating-stars-background {
+  color: rgb(var(--color-text) / 0.2);
+}
+
+.product-rating-stars-foreground {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--product-rating-percentage);
+  overflow: hidden;
+  color: rgb(var(--color-text));
+}
+
+.product-rating-stars .svg-icon {
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+}
+
+.product-rating-count {
+  color: rgb(var(--color-text) / 0.7);
+  white-space: nowrap;
 }
 
 

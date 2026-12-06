@@ -51,17 +51,11 @@
   transition: opacity 200ms ease-out;
 }
 
-.product-card-badges {
+/* "Sold out" or "Sale" */
+.product-card-badge {
   position: absolute;
   top: 0.75em;
   right: 0.75em;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.25em;
-  padding: 0;
-  margin: 0;
-  list-style: none;
 }
 
 .product-card-title {
@@ -87,6 +81,12 @@
 
 .product-card-title-link:focus-visible::after {
   outline-color: currentcolor;
+}
+
+/* Stars from the Product Comments module (_partials/product-rating.tpl) */
+.product-card-rating {
+  padding-bottom: 0.5rem;
+  font-size: var(--fs-sm);
 }
 
 .product-card-price-block {
@@ -121,6 +121,24 @@
   padding: 0 0 1.375rem;
   margin: 0;
   list-style: none;
+}
+
+/* The button sits at the bottom of the card, so buttons line up across a row. It sits above the
+   card's title link. */
+.product-card-form-block {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+}
+
+.product-card-form-block .btn {
+  width: 100%;
+}
+
+/* Each part spaces itself from the next; the last one (swatches, or the price when the product has
+   no colors, or the button) ends the card without space below. */
+.product-card > :last-child {
+  padding-bottom: 0;
 }
 
 .product-card-swatch {

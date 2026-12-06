@@ -12,7 +12,9 @@
  * {widget_block name='ks_origin'}.
  *
  * It also gives the theme's _partials/stylesheets.tpl and _partials/javascript.tpl the page's
- * assets reduced to their allowlists (see getThemeAssets()).
+ * assets reduced to their allowlists (see getThemeAssets()), and adds to each product in a
+ * listing what the product card needs and PrestaShop doesn't give it (see
+ * hookActionPresentProductListing()).
  */
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -137,7 +139,7 @@ class Ks_Origin extends Module implements WidgetInterface
 
     public function install()
     {
-        if (!parent::install() || !$this->registerHook('displayBanner')) {
+        if (!parent::install() || !$this->registerHook(['displayBanner', 'actionPresentProductListing'])) {
             return false;
         }
 
@@ -307,6 +309,98 @@ class Ks_Origin extends Module implements WidgetInterface
                 'show_powered_by' => (bool) Configuration::get('KS_ORIGIN_FOOTER_SHOW_POWERED_BY'),
             ],
         ];
+    }
+
+    /**
+     * Adds ks_origin to each product PrestaShop presents in a listing (product grids and the
+     * product modules), for catalog/_partials/miniatures/product.tpl:
+     *
+     * - sold_out: no combination can be ordered: stock management is on, the product's stock (the
+     *   sum of its combinations') is 0 or less, and it can't be ordered when out of stock.
+     * - from_price: for a product whose combinations don't all cost the same, the lowest final
+     *   price (price, formatted) and, when it is reduced, its price before the reduction
+     *   (regular_price, formatted, otherwise null). Null for the other products: the card shows
+     *   PrestaShop's price of the default combination.
+     */
+    public function hookActionPresentProductListing(array $params): void
+    {
+        $product = $params['presentedProduct'] ?? null;
+
+        if (!$product instanceof ArrayAccess || empty($product['id_product'])) {
+            return;
+        }
+
+        $product->appendArray([
+            'ks_origin' => [
+                'sold_out' => Configuration::get('PS_STOCK_MANAGEMENT')
+                    && (int) $product['quantity_all_versions'] <= 0
+                    && !$product['allow_oosp'],
+                'from_price' => $product['id_product_attribute'] ? $this->getFromPrice((int) $product['id_product']) : null,
+            ],
+        ]);
+    }
+
+    /**
+     * The lowest final price among a product's combinations, see hookActionPresentProductListing().
+     * Prices include tax when the shop shows them with tax.
+     *
+     * Working out each combination's price is slow, so it first checks whether they can differ at
+     * all: only through their price or ecotax impacts, or a specific price (or catalog price rule)
+     * for one combination. Most products have neither.
+     */
+    private function getFromPrice(int $idProduct): ?array
+    {
+        if (!$this->canCombinationPricesDiffer($idProduct)) {
+            return null;
+        }
+
+        $useTax = !Product::getTaxCalculationMethod((int) $this->context->cookie->id_customer)
+            && Configuration::get('PS_TAX');
+        $lowest = null;
+        $highest = null;
+
+        foreach (Product::getProductAttributesIds($idProduct) as $combination) {
+            $idCombination = (int) $combination['id_product_attribute'];
+            $price = Product::getPriceStatic($idProduct, $useTax, $idCombination);
+
+            if ($lowest === null || $price < $lowest['price']) {
+                $lowest = [
+                    'price' => $price,
+                    'regular_price' => Product::getPriceStatic($idProduct, $useTax, $idCombination, 6, null, false, false),
+                ];
+            }
+
+            $highest = max($highest ?? $price, $price);
+        }
+
+        if ($lowest === null || $lowest['price'] == $highest) {
+            return null;
+        }
+
+        $locale = Tools::getContextLocale($this->context);
+        $currency = $this->context->currency->iso_code;
+
+        return [
+            'price' => $locale->formatPrice($lowest['price'], $currency),
+            'regular_price' => $lowest['regular_price'] > $lowest['price']
+                ? $locale->formatPrice($lowest['regular_price'], $currency)
+                : null,
+        ];
+    }
+
+    private function canCombinationPricesDiffer(int $idProduct): bool
+    {
+        $idShop = (int) $this->context->shop->id;
+
+        return (bool) Db::getInstance()->getValue(
+            'SELECT (MIN(price) <> MAX(price) OR MIN(ecotax) <> MAX(ecotax))
+                OR EXISTS (
+                    SELECT 1 FROM `' . _DB_PREFIX_ . 'specific_price`
+                    WHERE id_product = ' . $idProduct . ' AND id_product_attribute > 0 AND id_shop IN (0, ' . $idShop . ')
+                )
+            FROM `' . _DB_PREFIX_ . 'product_attribute_shop`
+            WHERE id_product = ' . $idProduct . ' AND id_shop = ' . $idShop
+        );
     }
 
     /**
