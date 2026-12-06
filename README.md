@@ -36,6 +36,10 @@ step.
 - The footer's link columns are the ps_linklist link blocks on the `displayFooter` hook, and the
   links in its bottom row are those on `displayFooterAfter` (**Design → Link List**). Its first
   column shows the store details from **Shop Parameters → Contact → Stores**.
+- Product listings get their filters from the Faceted search module (ps_facetedsearch). Its
+  filter templates set which filters show on which categories and pages (**Modules → Faceted
+  search → Configure**); a category without a template shows no Filters button. The theme draws
+  the filters in a Filters drawer and loads filtered, sorted, and other pages without reloading.
 - PrestaShop always loads `assets/css/theme.css` and `assets/js/theme.js`, after its own
   `themes/core.js` (jQuery and the `prestashop` object with its events).
 - When a theme is enabled, PrestaShop validates it and saves a copy of `theme.yml` in

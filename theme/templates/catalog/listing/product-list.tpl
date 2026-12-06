@@ -7,18 +7,37 @@
  * (total_items, pages, ...), rendered_facets (the ps_facetedsearch filters), and
  * rendered_active_filters.
  *
- * So far: the title, the toolbar (product count and sort menu), the product grid, and the page
- * links. Filters come next.
+ * The toolbar (product count, Filters, and Sort), the active filters, the product grid with its
+ * page links, and the Filters drawer. <ks-facets> in theme.js loads filters, sort orders, and pages
+ * without reloading: PrestaShop returns each part rendered again (see products-top.tpl,
+ * products.tpl, and the theme's ps_facetedsearch templates), and the [data-facets-*] containers
+ * receive them.
  *}
 {extends file='page.tpl'}
 
 {block name='page_title'}{$listing.label}{/block}
 
 {block name='page_content'}
-  {if $listing.products}
-    {include file='catalog/_partials/products-top.tpl' listing=$listing}
-    {include file='catalog/_partials/productlist.tpl' products=$listing.products}
-    {include file='_partials/pagination.tpl' pagination=$listing.pagination}
+  {if $listing.products || $listing.rendered_active_filters|trim}
+    <ks-facets class="listing">
+      <div data-facets-top>
+        {include file='catalog/_partials/products-top.tpl' listing=$listing}
+      </div>
+
+      <div data-facets-active>
+        {$listing.rendered_active_filters nofilter}
+      </div>
+
+      <div class="listing-products" data-facets-products tabindex="-1">
+        {include file='catalog/_partials/products.tpl' listing=$listing}
+      </div>
+
+      {if $listing.rendered_facets|trim}
+        {include file='catalog/_partials/facets-dialog.tpl' listing=$listing}
+      {/if}
+
+      <p class="visually-hidden" role="status" data-facets-status></p>
+    </ks-facets>
   {else}
     <p class="listing-empty">{l s='No products available at the moment' d='Shop.Theme.Catalog'}</p>
   {/if}

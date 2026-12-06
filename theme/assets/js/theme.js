@@ -520,3 +520,350 @@ class KsDropdown extends HTMLElement {
 }
 
 customElements.define("ks-dropdown", KsDropdown);
+
+
+/*
+  Dialog, ported from KS Origin for Shopify's ThemeDialog. Wraps a <dialog class="dialog"> with an
+  id and opens it as a modal from any button with data-toggle="<that id>". Buttons are found when
+  clicked, so a button rendered again later (as <ks-facets> does with the toolbar) still works.
+  Buttons with data-dialog-close, a click on the backdrop, and Escape close it; a drawer (.drawer)
+  slides out first. Focus returns to the button that opened it, and the page does not scroll
+  while it is open.
+*/
+class KsDialog extends HTMLElement {
+  static closeDurationMs = 300;
+
+  connectedCallback() {
+    this.dialog = this.querySelector("dialog");
+
+    if (!this.dialog?.id) return;
+
+    this.controller = new AbortController();
+    const { signal } = this.controller;
+
+    document.addEventListener("click", (event) => {
+      const trigger = event.target.closest(`[data-toggle="${this.dialog.id}"]`);
+
+      if (!trigger) return;
+
+      event.preventDefault();
+      this.dialog.open && !this.isClosing ? this.close() : this.open(trigger);
+    }, { signal });
+    this.addEventListener("click", (event) => {
+      if (event.target.closest("[data-dialog-close]")) this.close();
+    }, { signal });
+    // A click on the dialog element itself, outside its box, is a click on the backdrop.
+    this.dialog.addEventListener("click", (event) => {
+      if (event.target !== this.dialog) return;
+
+      const rect = this.dialog.getBoundingClientRect();
+      const isOutside = event.clientX < rect.left || event.clientX > rect.right
+        || event.clientY < rect.top || event.clientY > rect.bottom;
+
+      if (isOutside) this.close();
+    }, { signal });
+    this.dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      this.close();
+    }, { signal });
+    this.dialog.addEventListener("close", () => this.onClose(), { signal });
+    this.syncTriggers();
+  }
+
+  disconnectedCallback() {
+    this.controller?.abort();
+    window.clearTimeout(this.closeTimer);
+
+    if (!document.querySelector("dialog:modal")) document.documentElement.style.overflow = "";
+  }
+
+  open(trigger) {
+    if (this.dialog.open) {
+      // Opening again during the close animation keeps the dialog open.
+      if (this.isClosing) this.cancelClose();
+      return;
+    }
+
+    this.trigger = trigger;
+    this.dialog.showModal();
+    this.syncTriggers();
+    document.documentElement.style.overflow = "hidden";
+  }
+
+  close() {
+    if (!this.dialog.open || this.isClosing) return;
+
+    const durationMs = this.getCloseDurationMs();
+
+    if (!durationMs) {
+      this.dialog.close();
+      return;
+    }
+
+    this.isClosing = true;
+    this.dialog.classList.add("is-closing");
+    this.closeTimer = window.setTimeout(() => this.dialog.close(), durationMs);
+  }
+
+  cancelClose() {
+    window.clearTimeout(this.closeTimer);
+    this.isClosing = false;
+    this.dialog.classList.remove("is-closing");
+  }
+
+  onClose() {
+    this.cancelClose();
+    this.syncTriggers();
+
+    if (!document.querySelector("dialog:modal")) document.documentElement.style.overflow = "";
+
+    // The button may have been rendered again while the dialog was open.
+    const trigger = this.trigger?.isConnected
+      ? this.trigger
+      : document.querySelector(`[data-toggle="${this.dialog.id}"]`);
+
+    this.trigger = null;
+    trigger?.focus({ preventScroll: true });
+  }
+
+  // Sets the ARIA state of every button that opens this dialog, including new ones.
+  syncTriggers() {
+    document.querySelectorAll(`[data-toggle="${this.dialog.id}"]`).forEach((trigger) => {
+      trigger.setAttribute("aria-controls", this.dialog.id);
+      trigger.setAttribute("aria-haspopup", "dialog");
+      trigger.setAttribute("aria-expanded", String(this.dialog.open));
+    });
+  }
+
+  getCloseDurationMs() {
+    if (!this.dialog.classList.contains("drawer")) return 0;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
+
+    const duration = window.getComputedStyle(this.dialog).getPropertyValue("--dialog-transition-duration").trim();
+    const value = Number.parseFloat(duration);
+
+    if (!Number.isFinite(value) || value < 0) return KsDialog.closeDurationMs;
+
+    return duration.endsWith("ms") ? value : value * 1000;
+  }
+}
+
+customElements.define("ks-dialog", KsDialog);
+
+
+/*
+  Listing filters, sort orders, and pages without reloading (catalog/listing/product-list.tpl),
+  like KS Origin for Shopify's FacetedResults. Filter checkboxes (data-facets-url), links with
+  data-facets-link (active filter chips, Clear all, sort options, page links), and the price
+  filter load their URL with PrestaShop's from-xhr parameter. PrestaShop then answers with JSON
+  holding each part of the listing rendered again, and this element puts them in its containers:
+    rendered_products_top   -> [data-facets-top]       (catalog/_partials/products-top.tpl)
+    rendered_active_filters -> [data-facets-active]    (ps_facetedsearch active-filters.tpl)
+    rendered_products       -> [data-facets-products]  (catalog/_partials/products.tpl)
+    rendered_facets         -> [data-facets-groups]    (ps_facetedsearch facets.tpl)
+  The Filters drawer stays open while filtering, and closed filter groups stay closed. The address
+  bar follows each change, so Back and Forward work. When a request fails, the page loads normally.
+*/
+class KsFacets extends HTMLElement {
+  connectedCallback() {
+    this.controller = new AbortController();
+    const { signal } = this.controller;
+
+    this.addEventListener("click", (event) => {
+      const link = event.target.closest("a[data-facets-link]");
+
+      if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+      event.preventDefault();
+      const inDialog = Boolean(link.closest("dialog"));
+
+      this.load(link.href, {
+        scroll: !inDialog,
+        focus: (root) => (inDialog ? root.querySelector("[data-facets-groups] .facet-summary") : null),
+      });
+    }, { signal });
+
+    // Filter options are checkboxes (or radios) carrying the URL that turns them on or off.
+    this.addEventListener("change", (event) => {
+      const input = event.target.closest("input[data-facets-url]");
+
+      if (!input) return;
+
+      const option = input.dataset.facetsOption;
+
+      this.load(input.dataset.facetsUrl, {
+        focus: (root) => [...root.querySelectorAll("input[data-facets-option]")]
+          .find((element) => element.dataset.facetsOption === option),
+      });
+    }, { signal });
+
+    // Marks this page's history entry, so Back to it loads it in place too.
+    window.history.replaceState({ ...window.history.state, ksFacets: true }, "");
+    window.addEventListener("popstate", (event) => {
+      if (event.state?.ksFacets) this.load(window.location.href, { push: false });
+    }, { signal });
+  }
+
+  disconnectedCallback() {
+    this.controller?.abort();
+    this.request?.abort();
+  }
+
+  /*
+    Loads a listing URL in place. Options: push (add a history entry, default true), scroll (bring
+    the top of the listing into view), and focus (a function that receives this element and
+    returns the element to focus once the new content is in).
+  */
+  async load(url, { push = true, scroll = false, focus = null } = {}) {
+    const pageUrl = new URL(url, window.location.href);
+    pageUrl.searchParams.delete("from-xhr");
+    const requestUrl = new URL(pageUrl);
+    requestUrl.searchParams.set("from-xhr", "1");
+
+    this.request?.abort();
+    const request = new AbortController();
+    this.request = request;
+    this.setBusy(true);
+
+    try {
+      const response = await fetch(requestUrl, {
+        headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" },
+        signal: request.signal,
+      });
+
+      if (!response.ok) throw new Error(`Listing request failed: ${response.status}`);
+
+      this.render(await response.json());
+
+      if (push) window.history.pushState({ ksFacets: true }, "", pageUrl);
+      if (scroll && this.getBoundingClientRect().top < 0) {
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        this.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      }
+
+      const focusTarget = focus?.(this) || (scroll ? this.querySelector("[data-facets-products]") : null);
+      focusTarget?.focus({ preventScroll: !scroll });
+    } catch (error) {
+      if (error.name === "AbortError") return;
+
+      window.location.assign(pageUrl);
+    } finally {
+      if (this.request === request) {
+        this.request = null;
+        this.setBusy(false);
+      }
+    }
+  }
+
+  render(data) {
+    const closedGroups = [...this.querySelectorAll("ks-collapse.facet")]
+      .filter((group) => !group.querySelector("details")?.open)
+      .map((group) => group.dataset.facet);
+
+    this.fill("[data-facets-top]", data.rendered_products_top);
+    this.fill("[data-facets-active]", data.rendered_active_filters);
+    this.fill("[data-facets-products]", data.rendered_products);
+    this.fill("[data-facets-groups]", data.rendered_facets);
+
+    this.querySelectorAll("ks-collapse.facet").forEach((group) => {
+      if (closedGroups.includes(group.dataset.facet)) group.querySelector("details").open = false;
+    });
+
+    // PrestaShop builds the new URLs from the request URL, so they carry from-xhr too.
+    ["href", "data-url", "data-facets-url"].forEach((attribute) => {
+      this.querySelectorAll(`[${attribute}*='from-xhr']`).forEach((element) => {
+        const cleanUrl = new URL(element.getAttribute(attribute), window.location.href);
+        cleanUrl.searchParams.delete("from-xhr");
+        element.setAttribute(attribute, cleanUrl.href);
+      });
+    });
+
+    const total = Number(data.pagination?.total_items ?? 0);
+    const showButton = this.querySelector("[data-facets-show]");
+
+    if (showButton) {
+      showButton.textContent = total === 1
+        ? showButton.dataset.labelOne
+        : showButton.dataset.labelOther.replace("%count%", total);
+    }
+
+    this.querySelector("ks-dialog")?.syncTriggers();
+
+    const status = this.querySelector("[data-facets-status]");
+
+    if (status) status.textContent = this.querySelector("[data-facets-count]")?.textContent.trim() ?? "";
+  }
+
+  fill(selector, html) {
+    const container = this.querySelector(selector);
+
+    if (container && typeof html === "string") container.innerHTML = html;
+  }
+
+  setBusy(isBusy) {
+    this.querySelector("[data-facets-products]")?.setAttribute("aria-busy", String(isBusy));
+  }
+}
+
+customElements.define("ks-facets", KsFacets);
+
+
+/*
+  Price filter in the Filters drawer (the theme's ps_facetedsearch facets.tpl). ps_facetedsearch
+  filters prices through the q parameter: the URL without a price filter (data-url) plus
+  "<label>-<unit>-<min>-<max>", such as "Price-$-20-40". On submit this builds that URL from the
+  From and To fields (kept within data-min and data-max; the whole range removes the filter) and
+  loads it through <ks-facets>.
+*/
+class KsPriceFilter extends HTMLElement {
+  connectedCallback() {
+    this.form = this.querySelector("form");
+
+    if (!this.form) return;
+
+    this.controller = new AbortController();
+    this.form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      this.apply();
+    }, { signal: this.controller.signal });
+  }
+
+  disconnectedCallback() {
+    this.controller?.abort();
+  }
+
+  readNumber(name, fallback) {
+    const value = this.form.elements[name]?.value.trim().replace(",", ".") ?? "";
+    const number = Number(value);
+
+    return value === "" || !Number.isFinite(number) ? fallback : number;
+  }
+
+  apply() {
+    const rangeMin = Number(this.dataset.min);
+    const rangeMax = Number(this.dataset.max);
+    let min = Math.max(rangeMin, Math.floor(this.readNumber("min", rangeMin)));
+    let max = Math.min(rangeMax, Math.ceil(this.readNumber("max", rangeMax)));
+
+    if (min > max) [min, max] = [max, min];
+
+    const url = new URL(this.dataset.url, window.location.href);
+
+    if (min > rangeMin || max < rangeMax) {
+      const filter = `${this.dataset.label}-${this.dataset.unit}-${min}-${max}`;
+      url.searchParams.set("q", [url.searchParams.get("q"), filter].filter(Boolean).join("/"));
+    }
+
+    url.searchParams.delete("page");
+    const facets = this.closest("ks-facets");
+
+    if (!facets) {
+      window.location.assign(url);
+      return;
+    }
+
+    facets.load(url.href, { focus: (root) => root.querySelector("ks-price-filter .facets-price-apply") });
+  }
+}
+
+customElements.define("ks-price-filter", KsPriceFilter);

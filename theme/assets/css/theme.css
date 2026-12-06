@@ -2,9 +2,10 @@
   KS Origin base stylesheet
 
   PrestaShop loads assets/css/theme.css on every storefront page. This file holds the design
-  tokens, element defaults, shared components (icons, collapsible panels, badges), the shared
-  layout (container, header, footer, page title, and notifications), and the catalog (product
-  grid and cards). Values match KS Origin for Shopify and WooCommerce.
+  tokens, element defaults, shared components (icons, collapsible panels, buttons, dropdowns, text
+  fields, dialogs and drawers, badges), the shared layout (container, header, footer, page title,
+  and notifications), and the catalog (listing toolbar, filters, product grid and cards, page
+  links). Values match KS Origin for Shopify and WooCommerce.
 */
 
 
@@ -91,6 +92,11 @@ img {
 
 a {
   color: inherit;
+}
+
+/* The current page's link, in menus and lists (ps_mainmenu marks it "current") */
+a.active {
+  color: rgb(var(--link-active-color, var(--color-accent)));
 }
 
 [hidden] {
@@ -393,6 +399,248 @@ ks-collapse + ks-collapse {
 
   .dropdown-content {
     animation: none;
+  }
+}
+
+
+/* Text fields, from KS Origin for Shopify */
+.input {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0.6em 1em;
+  color: rgb(var(--color-text));
+  background-color: rgb(var(--color-background));
+  border: 1px solid rgb(var(--color-text) / var(--border-opacity));
+  border-radius: var(--border-radius);
+  font: inherit;
+  line-height: normal;
+  outline: 1px solid transparent;
+  outline-offset: 0;
+  transition: border-color 200ms ease-out, outline-color 200ms ease-out;
+}
+
+.input:hover {
+  border-color: rgb(var(--color-text) / calc(var(--border-opacity) * 2));
+}
+
+.input::placeholder {
+  color: rgb(var(--color-text) / 0.45);
+  opacity: 1;
+}
+
+.input:focus-visible {
+  border-color: rgb(var(--color-text));
+  outline-color: rgb(var(--color-text));
+}
+
+/* Checkboxes and radio buttons, as in KS Origin for WooCommerce and Shopify: filled with the
+   accent color when checked. A whole-pixel size (18px) keeps the check mark centered. */
+input[type="checkbox"]:not(.visually-hidden),
+input[type="radio"]:not(.visually-hidden) {
+  position: relative;
+  box-sizing: border-box;
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+  padding: 0;
+  margin: 0;
+  appearance: none;
+  color: inherit;
+  background-color: transparent;
+  border: 1px solid rgb(var(--color-text) / calc(var(--border-opacity) * 2));
+  border-radius: 3px;
+  cursor: pointer;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  vertical-align: middle;
+  transition: background-color 200ms ease-out, border-color 200ms ease-out;
+}
+
+input[type="radio"]:not(.visually-hidden) {
+  border-radius: 50%;
+}
+
+input[type="checkbox"]:not(.visually-hidden):hover,
+input[type="radio"]:not(.visually-hidden):hover {
+  border-color: rgb(var(--color-text) / 0.75);
+}
+
+input[type="checkbox"]:not(.visually-hidden):focus-visible,
+input[type="radio"]:not(.visually-hidden):focus-visible {
+  border-color: rgb(var(--color-accent));
+  outline-color: rgb(var(--color-accent));
+}
+
+input[type="checkbox"]:not(.visually-hidden):checked {
+  background-color: rgb(var(--color-accent));
+  border-color: rgb(var(--color-accent));
+}
+
+input[type="checkbox"]:not(.visually-hidden):checked::after {
+  position: absolute;
+  top: 8%;
+  left: 33%;
+  width: 25%;
+  height: 55%;
+  content: "";
+  border: solid rgb(var(--color-background));
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* A black or white check mark, whichever reads better on the accent color */
+@supports (color: lch(from red l c h)) {
+  input[type="checkbox"]:not(.visually-hidden):checked::after {
+    border-color: lch(from rgb(var(--color-accent)) calc((49.44 - l) * infinity) 0 0);
+  }
+}
+
+input[type="radio"]:not(.visually-hidden):checked {
+  border-color: rgb(var(--color-accent));
+}
+
+input[type="radio"]:not(.visually-hidden):checked::after {
+  position: absolute;
+  top: 15%;
+  left: 15%;
+  width: 70%;
+  height: 70%;
+  content: "";
+  background-color: rgb(var(--color-accent));
+  border-radius: 50%;
+}
+
+input[type="checkbox"]:not(.visually-hidden):disabled,
+input[type="radio"]:not(.visually-hidden):disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  input[type="checkbox"]:not(.visually-hidden),
+  input[type="radio"]:not(.visually-hidden) {
+    transition: none;
+  }
+}
+
+
+/* Dialogs and drawers (ks-dialog in theme.js), from KS Origin for Shopify */
+.dialog {
+  --dialog-transition-duration: 300ms;
+  --dialog-transition-easing: cubic-bezier(0.22, 1, 0.36, 1);
+  --dialog-width: 420px;
+  --drawer-width: 420px;
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(calc(100vw - 2rem), var(--dialog-width));
+  max-width: 100%;
+  padding: 0;
+  color: rgb(var(--color-text));
+  background-color: rgb(var(--color-background));
+  border: none;
+  box-shadow: 0 0 0.75rem rgb(var(--color-text) / 0.15);
+  transition:
+    transform var(--dialog-transition-duration) var(--dialog-transition-easing),
+    opacity var(--dialog-transition-duration) var(--dialog-transition-easing);
+}
+
+.dialog:not([open]) {
+  display: none !important;
+}
+
+.dialog::backdrop {
+  background: rgb(var(--color-text) / 0.5);
+  opacity: 0;
+  transition: opacity var(--dialog-transition-duration) var(--dialog-transition-easing);
+}
+
+.dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.25rem 1rem;
+  border-bottom: 1px solid rgb(var(--color-text) / var(--border-opacity));
+}
+
+.dialog-title {
+  margin: 0;
+  font-size: var(--fs-xl);
+}
+
+.dialog-close {
+  flex: 0 0 auto;
+  margin-right: -0.5rem;
+}
+
+.dialog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+.dialog-footer {
+  flex: 0 0 auto;
+  padding: 1rem;
+  border-top: 1px solid rgb(var(--color-text) / var(--border-opacity));
+}
+
+.drawer {
+  --dialog-width: var(--drawer-width);
+  width: min(90vw, var(--drawer-width));
+  height: 100dvh;
+  max-height: none;
+}
+
+.drawer.is-closing {
+  --dialog-transition-duration: 180ms;
+  --dialog-transition-easing: cubic-bezier(0.4, 0, 1, 1);
+}
+
+.drawer[open].is-closing::backdrop {
+  opacity: 0;
+}
+
+/* Pinned with insets rather than the default dialog placement, which Chrome on iOS can move. */
+.drawer-right {
+  inset: 0 0 auto auto;
+  margin: 0;
+  transform: translateX(100%);
+}
+
+.drawer-right[open] {
+  transform: none;
+}
+
+@starting-style {
+  .drawer-right[open] {
+    transform: translateX(100%);
+  }
+}
+
+.drawer-right[open].is-closing {
+  transform: translateX(100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog,
+  .dialog::backdrop {
+    transition: none;
   }
 }
 
@@ -1504,7 +1752,11 @@ ks-mobile-menu[data-open="true"] .mobile-menu-backdrop {
   font-size: var(--fs-sm);
 }
 
-.listing-sort {
+.listing-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
   margin-left: auto;
 }
 
@@ -1531,6 +1783,188 @@ ks-mobile-menu[data-open="true"] .mobile-menu-backdrop {
 
 .listing-sort-option:focus-visible {
   outline-color: currentcolor;
+}
+
+/* Active filters above the grid (the theme's ps_facetedsearch active-filters.tpl) */
+.active-filters {
+  margin-bottom: 1.5rem;
+}
+
+.active-filters-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.active-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.4em 0.85em;
+  font-size: var(--fs-sm);
+  text-decoration: none;
+  background-color: rgb(var(--color-surface));
+  border-radius: 999px;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: background-color 200ms ease-out;
+}
+
+.active-filter:hover {
+  background-color: rgb(var(--color-text) / 0.08);
+}
+
+.active-filters-clear {
+  padding: 0.4em 0.5em;
+  font-size: var(--fs-sm);
+}
+
+.active-filter:focus-visible,
+.active-filters-clear:focus-visible {
+  outline-color: currentcolor;
+}
+
+/* While <ks-facets> loads a new page of results */
+.listing-products {
+  scroll-margin-top: 1rem;
+  outline: none;
+  transition: opacity 200ms ease-out;
+}
+
+.listing-products[aria-busy="true"] {
+  pointer-events: none;
+  opacity: 0.2;
+}
+
+/* Filters drawer (catalog/_partials/facets-dialog.tpl and the theme's ps_facetedsearch facets.tpl) */
+.facets-body {
+  background-color: rgb(var(--color-surface));
+}
+
+.facets-groups {
+  display: grid;
+  gap: 1rem;
+}
+
+.facets-clear {
+  justify-self: end;
+  font-size: var(--fs-sm);
+}
+
+ks-collapse.facet {
+  background-color: rgb(var(--color-background));
+  border: none;
+  border-radius: var(--border-radius);
+}
+
+.facet-summary {
+  padding-right: 1em;
+  padding-left: 1em;
+  font-weight: 700;
+}
+
+.facet-content {
+  padding: 1em;
+  border-top: 1px dotted rgb(var(--color-text) / var(--border-opacity));
+}
+
+/* The price group needs its script; without it the group would be empty. */
+.facet:has(ks-price-filter:not(:defined)) {
+  display: none;
+}
+
+.facets-list {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.facets-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+}
+
+.facets-swatch {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  background-color: var(--swatch-color);
+  background-position: center;
+  background-size: cover;
+  border: 1px solid rgb(var(--color-text) / 0.1);
+  border-radius: 50%;
+}
+
+.facets-count {
+  margin-left: auto;
+  color: rgb(var(--color-text) / 0.65);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.facets-price-form {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+}
+
+.facets-price-range {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.facets-price-range label {
+  display: grid;
+  min-width: 0;
+  gap: 0.5em;
+}
+
+.facets-price-input {
+  position: relative;
+  display: block;
+}
+
+.facets-price-input > span {
+  position: absolute;
+  top: 50%;
+  left: 1em;
+  z-index: 1;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.facets-price-input .input {
+  padding-left: 2em;
+}
+
+.facets-price-apply {
+  justify-self: start;
+}
+
+.facets-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.facets-actions .btn {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .active-filter,
+  .listing-products {
+    transition: none;
+  }
 }
 
 /* Page links (_partials/pagination.tpl) */
