@@ -240,6 +240,163 @@ ks-collapse + ks-collapse {
 }
 
 
+/* Buttons, from KS Origin for Shopify. A style class (btn-text-outline, ...) sets the colors. */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  gap: 0.5em;
+  padding: 0.6em 1.25em;
+  color: var(--button-color);
+  font: inherit;
+  font-weight: 500;
+  line-height: normal;
+  text-align: center;
+  text-decoration: none;
+  background-color: var(--button-background);
+  border: 1px solid var(--button-border-color);
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition:
+    background-color 200ms ease-out,
+    border-color 200ms ease-out,
+    color 200ms ease-out;
+}
+
+.btn:hover:not(:disabled):not([aria-disabled="true"]) {
+  color: var(--button-hover-color, var(--button-color));
+  background-color: var(--button-hover-background);
+}
+
+.btn:active:not(:disabled):not([aria-disabled="true"]) {
+  color: var(--button-active-color, var(--button-color));
+  background-color: var(--button-active-background);
+}
+
+.btn:focus-visible {
+  outline-color: var(--button-focus-color);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.btn-sm {
+  padding: 0.5em 1em;
+  font-size: var(--fs-sm);
+}
+
+.btn-lg {
+  padding: 0.7em 1.25em;
+  font-size: var(--fs-lg);
+}
+
+.btn-accent-solid {
+  --button-color: rgb(var(--color-background));
+  --button-background: rgb(var(--color-accent));
+  --button-hover-background: rgb(var(--color-accent) / 0.85);
+  --button-active-background: rgb(var(--color-accent) / 0.7);
+  --button-border-color: rgb(var(--color-accent));
+  --button-focus-color: rgb(var(--color-accent));
+}
+
+.btn-text-solid {
+  --button-color: rgb(var(--color-background));
+  --button-background: rgb(var(--color-text));
+  --button-hover-background: rgb(var(--color-text) / 0.85);
+  --button-active-background: rgb(var(--color-text) / 0.7);
+  --button-border-color: rgb(var(--color-text));
+  --button-focus-color: rgb(var(--color-text));
+}
+
+.btn-text-outline {
+  --button-color: rgb(var(--color-text));
+  --button-background: transparent;
+  --button-hover-color: rgb(var(--color-text) / 0.8);
+  --button-hover-background: transparent;
+  --button-active-color: rgb(var(--color-text) / 0.6);
+  --button-active-background: transparent;
+  --button-border-color: rgb(var(--color-text));
+  --button-focus-color: rgb(var(--color-text));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+}
+
+
+/* Dropdowns (ks-dropdown in theme.js): a <details> whose summary is the button */
+.dropdown {
+  position: relative;
+  display: inline-flex;
+}
+
+.dropdown-button {
+  list-style: none;
+}
+
+.dropdown-button::-webkit-details-marker {
+  display: none;
+}
+
+.dropdown-button .svg-icon-chevron-down {
+  transition: transform 200ms ease-out;
+}
+
+.dropdown-details[open] .dropdown-button .svg-icon-chevron-down {
+  transform: rotate(180deg);
+}
+
+.dropdown-content {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  z-index: 4;
+  min-width: 220px;
+  max-width: calc(100vw - 2rem);
+  max-height: 50vh;
+  padding: 0.5rem 0;
+  margin: 0;
+  overflow-y: auto;
+  color: rgb(var(--color-text));
+  background-color: rgb(var(--color-background));
+  border: 1px solid rgb(var(--color-text) / var(--border-opacity));
+  border-radius: var(--border-radius);
+  box-shadow: 0 0.25rem 0.5rem rgb(var(--color-text) / 0.1);
+  animation: dropdown-enter 200ms ease-out both;
+}
+
+.dropdown-content-end {
+  right: 0;
+  left: auto;
+}
+
+@keyframes dropdown-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dropdown-button .svg-icon-chevron-down {
+    transition: none;
+  }
+
+  .dropdown-content {
+    animation: none;
+  }
+}
+
+
 /* Badges, such as the product card's flags */
 .badge {
   display: inline-flex;
@@ -1332,6 +1489,131 @@ ks-mobile-menu[data-open="true"] .mobile-menu-backdrop {
 /*
   4. Catalog
 */
+
+/* Toolbar above the product grid (catalog/_partials/products-top.tpl) */
+.listing-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.listing-toolbar-count {
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
+.listing-sort {
+  margin-left: auto;
+}
+
+.listing-sort-list {
+  list-style: none;
+}
+
+.listing-sort-option {
+  display: block;
+  padding: 0.5em 1em;
+  text-decoration: none;
+  white-space: nowrap;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+}
+
+.listing-sort-option:hover {
+  color: rgb(var(--color-text) / 0.8);
+}
+
+.listing-sort-option[aria-current="true"] {
+  color: rgb(var(--color-accent));
+}
+
+.listing-sort-option:focus-visible {
+  outline-color: currentcolor;
+}
+
+/* Page links (_partials/pagination.tpl) */
+.pagination {
+  margin-top: 2.25rem;
+}
+
+.pagination-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.pagination-link,
+.pagination-current,
+.pagination-spacer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25em;
+  min-width: 44px;
+  min-height: 36px;
+  padding: 0.5em 0.75em;
+  white-space: nowrap;
+  border-radius: var(--border-radius);
+}
+
+.pagination-link {
+  text-decoration: none;
+  border: 1px solid rgb(var(--color-text) / var(--border-opacity));
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: color 200ms ease-out;
+}
+
+.pagination-link:hover {
+  color: rgb(var(--color-accent));
+}
+
+.pagination-link:focus-visible {
+  outline-color: currentcolor;
+}
+
+.pagination-current {
+  color: rgb(var(--color-accent));
+  font-weight: 500;
+  background-color: rgb(var(--color-accent) / 0.1);
+  border: 1px solid rgb(var(--color-accent) / var(--border-opacity));
+}
+
+.pagination-spacer {
+  color: rgb(var(--color-text) / 0.6);
+}
+
+/* On phones, previous and next show only their arrows. */
+@media (max-width: 599px) {
+  .pagination-previous span,
+  .pagination-next span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 600px) {
+  .pagination {
+    margin-top: 3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pagination-link {
+    transition: none;
+  }
+}
 
 /* Product grid (catalog/_partials/productlist.tpl): 2 columns, 4 from 1200px */
 .product-grid {

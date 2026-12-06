@@ -479,3 +479,44 @@ class KsCollapse extends HTMLElement {
 }
 
 customElements.define("ks-collapse", KsCollapse);
+
+
+/*
+  Dropdown, such as the sort menu on listing pages (catalog/_partials/products-top.tpl). Wraps a
+  <details class="dropdown-details">, which opens and closes on its own, even without this script.
+  The script closes it on a click outside, on Escape (returning focus to its button), and when
+  focus moves out of it.
+*/
+class KsDropdown extends HTMLElement {
+  connectedCallback() {
+    this.details = this.querySelector(".dropdown-details");
+    this.summary = this.details?.querySelector("summary");
+
+    if (!this.details || !this.summary) return;
+
+    this.controller = new AbortController();
+    const { signal } = this.controller;
+
+    document.addEventListener("click", (event) => {
+      if (this.details.open && !this.contains(event.target)) this.details.open = false;
+    }, { signal });
+
+    this.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !this.details.open) return;
+
+      event.preventDefault();
+      this.details.open = false;
+      this.summary.focus();
+    }, { signal });
+
+    this.addEventListener("focusout", (event) => {
+      if (event.relatedTarget && !this.contains(event.relatedTarget)) this.details.open = false;
+    }, { signal });
+  }
+
+  disconnectedCallback() {
+    this.controller?.abort();
+  }
+}
+
+customElements.define("ks-dropdown", KsDropdown);
