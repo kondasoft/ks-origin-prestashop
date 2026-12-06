@@ -121,7 +121,7 @@
   {capture name='header_top_hook'}
     {hook h='displayTop' excl='ps_mainmenu,ps_searchbar,ps_customersignin,ps_shoppingcart'}
   {/capture}
-  
+
   {if $smarty.capture.header_top_hook|trim}
     <div class="container header-hook">
       {$smarty.capture.header_top_hook nofilter}
