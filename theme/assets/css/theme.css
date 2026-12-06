@@ -1140,14 +1140,22 @@ ks-mobile-menu[data-open="true"] .mobile-menu-backdrop {
   color: rgb(var(--color-text));
 }
 
-/* Payment icons (ks_origin settings), 18px high */
+/* Payment icons, 18px high, and the message below them (ks_origin settings) */
+.footer-payment {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.75rem;
+}
+
 .footer-payment-icons {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.375rem;
   padding: 0;
-  margin: 0.5em 0 0;
+  margin: 0;
   list-style: none;
 }
 
@@ -1162,6 +1170,13 @@ ks-mobile-menu[data-open="true"] .mobile-menu-backdrop {
   aspect-ratio: 38 / 24;
   object-fit: cover;
   border-radius: 3px;
+}
+
+.footer-payment-message {
+  margin: 0;
+  color: rgb(var(--color-text) / 0.65);
+  font-size: 0.75rem;
+  line-height: 1.4;
 }
 
 .footer-credits {

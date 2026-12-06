@@ -1,6 +1,6 @@
 {**
  * Site footer, laid out like KS Origin for WooCommerce: a brand column, the link columns, then a
- * bottom row with the copyright, policy links, payment icons, and credits.
+ * bottom row with the copyright, policy links, credits, and payment icons, in that order.
  *
  * The brand column comes first and does not collapse. It shows the shop name, the description of
  * the theme's ks_origin module, the store details of the ps_contactinfo module (Shop Parameters >
@@ -19,7 +19,8 @@
  *
  * The bottom row's policy links are the ps_linklist link blocks on the displayFooterAfter hook
  * (Design > Link List; ks_origin adds a "Legal" block there on install), shown as one row of links.
- * The payment icons and the credits are ks_origin settings (Modules > KS Origin > Configure).
+ * The credits and the payment icons and message are ks_origin settings (Modules > KS Origin >
+ * Configure).
  *}
 
 {* ps_contactinfo: company, address (address1, address2, postcode, city, state, country), phone,
@@ -33,8 +34,8 @@
 
 {* ks_origin: the footer settings (Modules > KS Origin > Configure > Footer): description (plain
    text), payment_icons (each with name, the file in assets/img/payment-icons/, and label),
-   show_credits, and show_powered_by. *}
-{$footer_settings = ['description' => '', 'payment_icons' => [], 'show_credits' => false, 'show_powered_by' => false]}
+   payment_message (plain text), show_credits, and show_powered_by. *}
+{$footer_settings = ['description' => '', 'payment_icons' => [], 'payment_message' => '', 'show_credits' => false, 'show_powered_by' => false]}
 {widget_block name='ks_origin'}
   {$footer_settings = $footer}
 {/widget_block}
@@ -125,23 +126,6 @@
         {/if}
       {/foreach}
 
-      {if $footer_settings.payment_icons}
-        <ul class="footer-payment-icons" role="list" aria-label="{l s='Payment methods' d='Shop.Theme.Global'}">
-          {foreach $footer_settings.payment_icons as $icon}
-            <li>
-              <img
-                src="{$urls.theme_assets}img/payment-icons/{$icon.name}.svg"
-                alt="{$icon.label}"
-                width="38"
-                height="24"
-                loading="lazy"
-                decoding="async"
-              >
-            </li>
-          {/foreach}
-        </ul>
-      {/if}
-
       {if $footer_settings.show_credits || $footer_settings.show_powered_by}
         <p class="footer-credits">
           {if $footer_settings.show_credits}
@@ -175,6 +159,30 @@
             </span>
           {/if}
         </p>
+      {/if}
+
+      {if $footer_settings.payment_icons || $footer_settings.payment_message}
+        <div class="footer-payment">
+          {if $footer_settings.payment_icons}
+            <ul class="footer-payment-icons" role="list" aria-label="{l s='Payment methods' d='Shop.Theme.Global'}">
+              {foreach $footer_settings.payment_icons as $icon}
+                <li>
+                  <img
+                    src="{$urls.theme_assets}img/payment-icons/{$icon.name}.svg"
+                    alt="{$icon.label}"
+                    width="38"
+                    height="24"
+                    loading="lazy"
+                    decoding="async"
+                  >
+                </li>
+              {/foreach}
+            </ul>
+          {/if}
+          {if $footer_settings.payment_message}
+            <p class="footer-payment-message">{$footer_settings.payment_message}</p>
+          {/if}
+        </div>
       {/if}
     </div>
   </div>

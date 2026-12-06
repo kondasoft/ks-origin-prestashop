@@ -45,12 +45,14 @@ class Ks_Origin extends Module implements WidgetInterface
         'KS_ORIGIN_ANNOUNCEMENT_PADDING_BOTTOM' => 10,
         'KS_ORIGIN_FOOTER_DESCRIPTION' => 'Share store details, brand story, or customer care info with your shoppers.',
         'KS_ORIGIN_FOOTER_PAYMENT_ICONS' => 'visa,mastercard,amex,paypal,applepay,googlepay',
+        'KS_ORIGIN_FOOTER_PAYMENT_MESSAGE' => 'Pay securely with trusted payment methods',
         'KS_ORIGIN_FOOTER_SHOW_CREDITS' => 1,
         'KS_ORIGIN_FOOTER_SHOW_POWERED_BY' => 1,
     ];
 
     /**
-     * Payment icons the footer can show, by file name in the theme's assets/img/payment-icons/
+     * Payment icons the footer can show, with a message below them (KS_ORIGIN_FOOTER_PAYMENT_MESSAGE,
+     * the default of KS Origin for WooCommerce), by file name in the theme's assets/img/payment-icons/
      * (the icons of KS Origin for WooCommerce). KS_ORIGIN_FOOTER_PAYMENT_ICONS stores the chosen
      * ones, comma-separated, in this order.
      */
@@ -71,9 +73,12 @@ class Ks_Origin extends Module implements WidgetInterface
         'KS_ORIGIN_ANNOUNCEMENT_TEXT',
         'KS_ORIGIN_ANNOUNCEMENT_LINK',
         'KS_ORIGIN_FOOTER_DESCRIPTION',
+        'KS_ORIGIN_FOOTER_PAYMENT_MESSAGE',
     ];
 
     private const MAX_FOOTER_DESCRIPTION_LENGTH = 500;
+
+    private const MAX_PAYMENT_MESSAGE_LENGTH = 200;
 
     /**
      * Placeholder social links for the footer, stored in the ps_socialfollow module's settings:
@@ -275,8 +280,8 @@ class Ks_Origin extends Module implements WidgetInterface
 
     /**
      * Returns the settings for the current language: announcement_bar, null when it is turned off
-     * or has no text, and footer (description, plain text and empty to hide it; payment_icons;
-     * show_credits; show_powered_by). Colors are space-separated RGB, as the theme's CSS uses them.
+     * or has no text, and footer (description and payment_message, plain text and empty to hide
+     * them; payment_icons; show_credits; show_powered_by). Colors are space-separated RGB, as the theme's CSS uses them.
      */
     public function getWidgetVariables($hookName, array $configuration)
     {
@@ -287,6 +292,7 @@ class Ks_Origin extends Module implements WidgetInterface
             'footer' => [
                 'description' => trim((string) Configuration::get('KS_ORIGIN_FOOTER_DESCRIPTION', $idLang)),
                 'payment_icons' => $this->getPaymentIcons(),
+                'payment_message' => trim((string) Configuration::get('KS_ORIGIN_FOOTER_PAYMENT_MESSAGE', $idLang)),
                 'show_credits' => (bool) Configuration::get('KS_ORIGIN_FOOTER_SHOW_CREDITS'),
                 'show_powered_by' => (bool) Configuration::get('KS_ORIGIN_FOOTER_SHOW_POWERED_BY'),
             ],
@@ -403,13 +409,24 @@ class Ks_Origin extends Module implements WidgetInterface
     private function saveFooterSettings(): array
     {
         $descriptions = [];
+        $paymentMessages = [];
+        $errors = [];
 
         foreach (Language::getIDs(false) as $idLang) {
             $descriptions[$idLang] = trim((string) Tools::getValue('KS_ORIGIN_FOOTER_DESCRIPTION_' . $idLang));
+            $paymentMessages[$idLang] = trim((string) Tools::getValue('KS_ORIGIN_FOOTER_PAYMENT_MESSAGE_' . $idLang));
 
             if (mb_strlen($descriptions[$idLang]) > self::MAX_FOOTER_DESCRIPTION_LENGTH) {
-                return [$this->trans('Keep the description under %max% characters.', ['%max%' => self::MAX_FOOTER_DESCRIPTION_LENGTH], 'Modules.Ksorigin.Admin')];
+                $errors['description'] = $this->trans('Keep the description under %max% characters.', ['%max%' => self::MAX_FOOTER_DESCRIPTION_LENGTH], 'Modules.Ksorigin.Admin');
             }
+
+            if (mb_strlen($paymentMessages[$idLang]) > self::MAX_PAYMENT_MESSAGE_LENGTH) {
+                $errors['payment_message'] = $this->trans('Keep the payment message under %max% characters.', ['%max%' => self::MAX_PAYMENT_MESSAGE_LENGTH], 'Modules.Ksorigin.Admin');
+            }
+        }
+
+        if ($errors) {
+            return array_values($errors);
         }
 
         $paymentIcons = array_filter(
@@ -419,6 +436,7 @@ class Ks_Origin extends Module implements WidgetInterface
 
         Configuration::updateValue('KS_ORIGIN_FOOTER_DESCRIPTION', $descriptions);
         Configuration::updateValue('KS_ORIGIN_FOOTER_PAYMENT_ICONS', implode(',', $paymentIcons));
+        Configuration::updateValue('KS_ORIGIN_FOOTER_PAYMENT_MESSAGE', $paymentMessages);
         Configuration::updateValue('KS_ORIGIN_FOOTER_SHOW_CREDITS', (int) (bool) Tools::getValue('KS_ORIGIN_FOOTER_SHOW_CREDITS'));
         Configuration::updateValue('KS_ORIGIN_FOOTER_SHOW_POWERED_BY', (int) (bool) Tools::getValue('KS_ORIGIN_FOOTER_SHOW_POWERED_BY'));
 
@@ -559,6 +577,13 @@ class Ks_Origin extends Module implements WidgetInterface
                         'name' => 'KS_ORIGIN_FOOTER_PAYMENT_ICONS',
                         'values' => ['query' => $paymentIcons, 'id' => 'id', 'name' => 'name'],
                         'desc' => $this->trans('Shown at the bottom of the footer. Choose the payment methods your shop accepts.', [], 'Modules.Ksorigin.Admin'),
+                    ],
+                    [
+                        'type' => 'text',
+                        'label' => $this->trans('Payment message', [], 'Modules.Ksorigin.Admin'),
+                        'name' => 'KS_ORIGIN_FOOTER_PAYMENT_MESSAGE',
+                        'lang' => true,
+                        'desc' => $this->trans('A line below the payment icons. Leave empty to hide it.', [], 'Modules.Ksorigin.Admin'),
                     ],
                     [
                         'type' => 'switch',
