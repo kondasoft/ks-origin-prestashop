@@ -281,6 +281,21 @@
     transition: opacity 200ms ease-out;
   }
 
+  .header[data-megamenu-image-ratio="square"] .header-megamenu-image img {
+    aspect-ratio: 1 / 1;
+    height: 100%;
+  }
+
+  .header[data-megamenu-image-ratio="landscape"] .header-megamenu-image img {
+    aspect-ratio: 4 / 3;
+    height: 100%;
+  }
+
+  .header[data-megamenu-image-ratio="portrait"] .header-megamenu-image img {
+    aspect-ratio: 3 / 4;
+    height: 100%;
+  }
+
   @media (hover: hover) {
     .header-megamenu-image-link:hover img {
       opacity: 0.85;

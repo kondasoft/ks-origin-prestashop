@@ -135,14 +135,19 @@ abstract class KsOriginSettings
     private function getFormValues(): array
     {
         $values = [];
+        $submitted = Tools::isSubmit(static::SUBMIT_ACTION);
 
-        foreach (array_keys(static::DEFAULTS) as $key) {
+        foreach (static::DEFAULTS as $key => $default) {
             if (in_array($key, static::MULTILANG_KEYS, true)) {
                 foreach (Language::getIDs(false) as $idLang) {
-                    $values[$key][$idLang] = Tools::getValue($key . '_' . $idLang, Configuration::get($key, $idLang));
+                    $saved = Configuration::get($key, $idLang);
+                    $fallback = $saved === false ? $default : $saved;
+                    $values[$key][$idLang] = $submitted ? Tools::getValue($key . '_' . $idLang, $fallback) : $fallback;
                 }
             } else {
-                $values[$key] = Tools::getValue($key, Configuration::get($key));
+                $saved = Configuration::get($key);
+                $fallback = $saved === false ? $default : $saved;
+                $values[$key] = $submitted ? Tools::getValue($key, $fallback) : $fallback;
             }
         }
 

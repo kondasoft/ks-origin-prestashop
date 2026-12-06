@@ -75,7 +75,19 @@
   </div>
 {/if}
 
-<header class="header">
+{$header = $modules.ks_origin.header|default:[]}
+{$header_behavior = $header.behavior|default:'sticky'}
+{$header_decoration = $header.bottom_decoration|default:'box-shadow'}
+{$header_megamenu_ratio = $header.megamenu_image_ratio|default:'adapt'}
+
+<header
+  class="header header-decoration-{$header_decoration} section-spacing"
+  data-header-behavior="{$header_behavior}"
+  data-megamenu-image-ratio="{$header_megamenu_ratio}"
+  {if !empty($header.css_vars)}
+    style="{foreach from=$header.css_vars item=val key=prop}{$prop}: {$val}; {/foreach}"
+  {/if}
+>
   <div class="container">
     <div class="header-inner header-inner-mobile">
       <div class="header-icons header-icons-left">

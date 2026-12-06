@@ -386,3 +386,72 @@ class KsMobileMenu extends HTMLElement {
 }
 
 customElements.define("ks-mobile-menu", KsMobileMenu);
+
+
+/*
+  Sticky and reveal header behavior (_partials/header.tpl).
+  Keeps --header-height updated on <html> for sticky elements below the header. When
+  data-header-behavior is "reveal", hides the header while scrolling down past its height and
+  reveals it on scroll up (staying visible while a menu or keyboard focus is inside the header).
+*/
+(() => {
+  const header = document.querySelector(".header[data-header-behavior]");
+
+  if (!header) return;
+
+  const behavior = header.dataset.headerBehavior;
+
+  if (behavior !== "sticky" && behavior !== "reveal") return;
+
+  const updateHeight = () => {
+    document.documentElement.style.setProperty("--header-height", `${header.offsetHeight}px`);
+  };
+
+  updateHeight();
+
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(updateHeight).observe(header);
+  } else {
+    window.addEventListener("resize", updateHeight, { passive: true });
+  }
+
+  if (behavior !== "reveal") return;
+
+  let previousScrollY = window.scrollY;
+  let frame = null;
+
+  const updateVisibility = () => {
+    frame = null;
+    const currentScrollY = window.scrollY;
+
+    if (currentScrollY <= 0) {
+      header.classList.remove("header-hidden");
+      previousScrollY = 0;
+      return;
+    }
+
+    const delta = currentScrollY - previousScrollY;
+
+    if (Math.abs(delta) < 6) return;
+
+    const menuOpen = document.body.getAttribute("data-header-menu-open") === "true"
+      || Boolean(header.querySelector('ks-mobile-menu[data-open="true"]'));
+    const hasKeyboardFocus = header.contains(document.activeElement)
+      && Boolean(document.activeElement?.matches(":focus-visible"));
+    const shouldHide = delta > 0
+      && currentScrollY > header.offsetHeight
+      && !menuOpen
+      && !hasKeyboardFocus;
+
+    header.classList.toggle("header-hidden", shouldHide);
+    previousScrollY = currentScrollY;
+  };
+
+  window.addEventListener("scroll", () => {
+    if (frame === null) frame = window.requestAnimationFrame(updateVisibility);
+  }, { passive: true });
+
+  header.addEventListener("focusin", () => {
+    header.classList.remove("header-hidden");
+  });
+})();
