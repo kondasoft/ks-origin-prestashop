@@ -8,7 +8,7 @@
 */
 
 
-/* Announcement bar, from the ks_origin module in the displayBanner hook (header.tpl). Its
+/* Announcement bar, from the ks_announcementbar module in the displayBanner hook (header.tpl). Its
    colors, font sizes, and spacing come from the module's settings as custom properties. */
 .announcement-bar {
   color: rgb(var(--text-color));

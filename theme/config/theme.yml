@@ -23,16 +23,24 @@ meta:
 dependencies:
   modules:
     - ks_origin
+    - ks_announcementbar
 
 # Applied when the theme is enabled.
 global_settings:
+  # Installs and enables these modules. Enabling the theme disables the modules in
+  # `dependencies` first, and enables again only these and those in `modules_to_hook`.
+  modules:
+    to_enable:
+      - ks_origin
+      - ks_announcementbar
+
   hooks:
     # Installs, enables, and hooks these modules. Each listed hook gets exactly these modules,
     # and a listed module is removed from the display hooks not listed here.
     modules_to_hook:
-      # Above the header: the announcement bar (ks_origin).
+      # Above the header: the announcement bar.
       displayBanner:
-        - ks_origin
+        - ks_announcementbar
 
   # Product, category, and other image sizes PrestaShop generates. Enabling the theme replaces
   # the shop's image types with this list. The six below are required by PrestaShop.

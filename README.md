@@ -27,12 +27,15 @@ step.
   **hooks**, named places in the page such as `displayTop` or `displayFooter`. A theme can
   override a module's template in `modules/<module>/...`.
 - A theme has no settings that merchants can edit; modules store those. KS Origin ships its own
-  module, `ks_origin` (in `theme/dependencies/modules/`), for the settings that KS Origin for
-  Shopify keeps in its sections, such as the announcement bar and the footer's description,
-  payment icons, and credits (**Modules → KS Origin → Configure**). Installing the theme from its
-  zip copies the module to `modules/`, and enabling the theme installs it. On install, it also
-  fills in footer defaults in other modules when the shop has none yet: placeholder social links
-  (ps_socialfollow) and a "Legal" link block (ps_linklist).
+  modules in `theme/dependencies/modules/`. Installing the theme from its zip copies them to
+  `modules/`, and enabling the theme installs them.
+  - `ks_origin` holds the theme-wide settings, such as the footer's description, payment icons,
+    and credits (**Modules → KS Origin → Configure**). On install, it also fills in footer
+    defaults in other modules when the shop has none yet: placeholder social links
+    (ps_socialfollow) and a "Legal" link block (ps_linklist).
+  - Each block that merchants place on pages is a module of its own, such as
+    `ks_announcementbar`, the announcement bar above the header (**Modules → KS Announcement
+    bar → Configure**). Merchants show, hide, and move them in **Design → Positions**.
 - The footer's link columns are the ps_linklist link blocks on the `displayFooter` hook, and the
   links in its bottom row are those on `displayFooterAfter` (**Design → Link List**). Its first
   column shows the store details from **Shop Parameters → Contact → Stores**.
@@ -51,19 +54,22 @@ step.
 ## Local development
 
 The theme lives in [`theme/`](theme/). To work on it, link that folder into the `themes/` folder of
-any PrestaShop 9.2 install, and the theme's module into `modules/`, then enable the theme in
-**Design → Theme & Logo**:
+any PrestaShop 9.2 install, and each of the theme's modules into `modules/`, then enable the
+theme in **Design → Theme & Logo**:
 
 ```sh
 ln -s "$PWD/theme" /path/to/prestashop/themes/ks-origin
-ln -s ../themes/ks-origin/dependencies/modules/ks_origin /path/to/prestashop/modules/ks_origin
+for module in ks_origin ks_announcementbar; do
+  ln -s ../themes/ks-origin/dependencies/modules/$module /path/to/prestashop/modules/$module
+done
 ```
 
-From the command line, install the module before enabling the theme: enabling installs missing
+From the command line, install the modules before enabling the theme: enabling installs missing
 modules, which fails in the console.
 
 ```sh
 php bin/console prestashop:module install ks_origin
+php bin/console prestashop:module install ks_announcementbar
 php bin/console prestashop:theme:enable ks-origin
 ```
 

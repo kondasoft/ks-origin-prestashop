@@ -1,7 +1,7 @@
 {**
  * Announcement bar. Shown in the displayBanner hook above the header; the settings come from
- * Modules > KS Origin > Configure. The theme styles it in assets/css/header.css; a theme can replace
- * this markup with modules/ks_origin/views/templates/hook/announcement-bar.tpl.
+ * Modules > KS Announcement bar > Configure. The theme styles it in assets/css/header.css; a theme
+ * can replace this markup with modules/ks_announcementbar/views/templates/hook/announcement-bar.tpl.
  *
  * $announcement_bar: text, link, font_size_mobile, font_size_desktop, letter_spacing,
  * background_color and text_color (space-separated RGB), padding_top and padding_bottom (em).
