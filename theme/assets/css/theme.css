@@ -2,8 +2,9 @@
   KS Origin base stylesheet
 
   PrestaShop loads assets/css/theme.css on every storefront page. This file holds the design
-  tokens, element defaults, and the shared layout: container, header, footer, page title, and
-  notifications. Values match KS Origin for Shopify and WooCommerce.
+  tokens, element defaults, shared components (icons, collapsible panels), and the shared layout:
+  container, header, footer, page title, and notifications. Values match KS Origin for Shopify and
+  WooCommerce.
 */
 
 
@@ -169,6 +170,76 @@ a {
 }
 
 
+/* Collapsible panels (ks-collapse in theme.js): a <details> whose height theme.js animates */
+ks-collapse {
+  display: block;
+  border-top: 1px dotted rgb(var(--color-text) / var(--border-opacity));
+  border-bottom: 1px dotted rgb(var(--color-text) / var(--border-opacity));
+}
+
+ks-collapse + ks-collapse {
+  border-top: 0;
+}
+
+.collapse-details {
+  overflow: clip;
+  transition: height 250ms ease;
+}
+
+.collapse-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85em 0;
+  margin: 0;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  transition: color 200ms ease-out;
+}
+
+.collapse-summary::-webkit-details-marker {
+  display: none;
+}
+
+.collapse-summary:hover {
+  color: rgb(var(--color-text) / 0.8);
+}
+
+.collapse-summary:focus-visible {
+  outline-color: currentcolor;
+}
+
+.collapse-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.collapse-icon .svg-icon {
+  transition: transform 200ms ease;
+}
+
+.collapse-details[open] .collapse-icon .svg-icon {
+  transform: rotate(180deg);
+}
+
+.collapse-content {
+  padding: 0.5em 0 1.5em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collapse-details,
+  .collapse-icon .svg-icon {
+    transition: none;
+  }
+}
+
+
 /* Skip link */
 .skip-link {
   position: fixed;
@@ -242,6 +313,7 @@ h1, h2, h3, h4, h5, h6 {
   display: block;
   color: rgb(var(--text-color));
   text-decoration: none;
+  transition: color 200ms ease-out;
 }
 
 .announcement-bar-link:hover {
@@ -857,16 +929,153 @@ ks-mobile-menu[data-open="true"] .mobile-menu-backdrop {
 }
 
 
-/* Footer */
+/* Footer (_partials/footer.tpl). Its colors replace the page colors inside it, so everything in the
+   footer uses them. The defaults match the footer of KS Origin for Shopify. */
 .footer {
-  padding-top: 2rem;
-  padding-bottom: 2rem;
-  background-color: rgb(var(--color-surface));
+  --color-background: 10 10 10;
+  --color-text: 255 255 255;
+  --color-accent: 102 165 203;
+  padding-top: 3.75rem;
+  padding-bottom: 3.125rem;
+  color: rgb(var(--color-text));
+  background-color: rgb(var(--color-background));
+  border-top: 1px solid rgb(var(--color-text) / var(--border-opacity));
+}
+
+.footer a {
+  text-decoration: none;
+  transition: color 200ms ease-out;
+}
+
+.footer a:hover {
+  color: rgb(var(--color-text) / 0.8);
+}
+
+.footer a:active {
+  color: rgb(var(--color-text) / 0.6);
+}
+
+/* Columns (_partials/footer-block.tpl), one below another and collapsed on phones and tablets */
+.footer-blocks {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Adjacent columns share one border. */
+.footer-block + .footer-block .footer-block-collapse {
+  border-top: 0;
+}
+
+.footer-block-collapse .collapse-summary {
+  padding: 1em 0;
+}
+
+.footer-block-title,
+.footer-block-heading {
+  font-family: var(--font-heading-family);
+  font-weight: var(--font-heading-weight);
+}
+
+.footer-block-heading {
+  display: none;
+  font-size: var(--fs-xl);
+}
+
+.footer-block-content {
+  padding-top: 0;
+  padding-bottom: 1.25em;
+}
+
+.footer-menu-list {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.footer-menu-list a {
+  display: block;
+  padding: 0.5em 0;
+}
+
+.footer-contact > p {
+  margin: 0 0 0.5em;
+}
+
+/* Output of modules on displayFooter that are not columns */
+.footer-blocks > :not(.footer-block) {
+  grid-column: 1 / -1;
+}
+
+/* Bottom row: copyright and theme credit */
+.footer-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 2.5rem;
+  font-size: var(--fs-sm);
+  text-align: center;
 }
 
 .footer-copyright {
   margin: 0;
-  font-size: 0.875rem;
+}
+
+.footer-credits {
+  padding: 0.25em 0.75em;
+  margin: 0.25em 0 0;
+  background-color: rgb(var(--color-text) / 0.1);
+  border-radius: var(--border-radius);
+}
+
+.footer-heart {
+  display: inline-flex;
+  margin: 0 0.125em;
+  color: #dc2626;
+  transform: translateY(2px) scale(1.1);
+}
+
+@media (min-width: 1200px) {
+  .footer-blocks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 2rem;
+  }
+
+  .footer-block-collapse {
+    border: 0;
+  }
+
+  .footer-block-collapse .collapse-details {
+    overflow: visible;
+  }
+
+  .footer-block-collapse .collapse-summary {
+    display: none;
+  }
+
+  .footer-block-heading {
+    display: block;
+    margin: 0 0 0.6em;
+  }
+
+  .footer-block-content {
+    padding-bottom: 0;
+  }
+
+  .footer-bottom {
+    padding-top: 3em;
+    margin-top: 3em;
+    border-top: 1px solid rgb(var(--color-text) / var(--border-opacity));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer a {
+    transition: none;
+  }
 }
 
 

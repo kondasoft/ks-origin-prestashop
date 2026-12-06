@@ -390,3 +390,92 @@ class KsMobileMenu extends HTMLElement {
 }
 
 customElements.define("ks-mobile-menu", KsMobileMenu);
+
+
+/*
+  Collapsible panel, ported from KS Origin for Shopify's ThemeCollapse. Wraps a <details> with a
+  .collapse-details class and a .collapse-summary, and animates its height when it opens and
+  closes. With data-collapse-mobile (footer columns), it is closed below 1200px and open from
+  1200px, following the screen width.
+*/
+class KsCollapse extends HTMLElement {
+  static durationMs = 250;
+
+  connectedCallback() {
+    this.details = this.querySelector(".collapse-details");
+    this.summary = this.querySelector(".collapse-summary");
+
+    if (!this.details || !this.summary) return;
+
+    this.controller = new AbortController();
+    const { signal } = this.controller;
+    this.reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    this.desktopQuery = window.matchMedia("(min-width: 1200px)");
+
+    this.summary.addEventListener("click", (event) => this.onSummaryClick(event), { signal });
+
+    if (this.hasAttribute("data-collapse-mobile")) {
+      this.desktopQuery.addEventListener("change", () => {
+        this.finishAnimation?.();
+        this.syncResponsiveState();
+      }, { signal });
+      this.syncResponsiveState();
+    }
+  }
+
+  disconnectedCallback() {
+    this.controller?.abort();
+    this.finishAnimation?.();
+  }
+
+  syncResponsiveState() {
+    this.details.open = this.desktopQuery.matches;
+  }
+
+  onSummaryClick(event) {
+    event.preventDefault();
+
+    if (this.finishAnimation) return;
+
+    const isOpen = this.details.open;
+
+    if (this.reduceMotionQuery.matches) {
+      this.details.open = !isOpen;
+      return;
+    }
+
+    const startHeight = this.details.offsetHeight;
+
+    if (!isOpen) this.details.open = true;
+
+    const endHeight = isOpen ? this.summary.offsetHeight : this.details.scrollHeight;
+
+    this.details.style.height = `${startHeight}px`;
+    this.details.style.overflow = "hidden";
+    window.requestAnimationFrame(() => {
+      this.details.style.height = `${endHeight}px`;
+    });
+
+    const onTransitionEnd = (transitionEvent) => {
+      if (transitionEvent.target === this.details && transitionEvent.propertyName === "height") {
+        this.finishAnimation();
+      }
+    };
+
+    // Runs once, on transitionend or after a timeout if the transition does not fire.
+    this.finishAnimation = () => {
+      if (isOpen) this.details.open = false;
+
+      this.details.style.height = "";
+      this.details.style.overflow = "";
+      this.details.removeEventListener("transitionend", onTransitionEnd);
+      window.clearTimeout(timer);
+      this.finishAnimation = null;
+    };
+
+    this.details.addEventListener("transitionend", onTransitionEnd);
+    const timer = window.setTimeout(this.finishAnimation, KsCollapse.durationMs + 100);
+  }
+}
+
+customElements.define("ks-collapse", KsCollapse);
