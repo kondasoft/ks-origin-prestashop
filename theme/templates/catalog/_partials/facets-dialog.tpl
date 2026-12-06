@@ -37,7 +37,7 @@
         {/if}
       </button>
 
-      <a class="btn btn-light" href="" rel="nofollow" data-facets-link data-facets-clear hidden>
+      <a class="btn btn-surface" href="" rel="nofollow" data-facets-link data-facets-clear hidden>
         {l s='Clear all' d='Shop.Theme.Actions'}
       </a>
     </div>

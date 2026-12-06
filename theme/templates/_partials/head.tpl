@@ -40,24 +40,54 @@
 
 <link rel="icon" href="{$shop.favicon}?{$shop.favicon_update_time}">
 
-{* Without a preload, the browser requests the font only after it has parsed theme.css and laid
-   out text. One variable file covers every weight. Keep the path in step with @font-face in theme.css. *}
+{* Without a preload, the browser requests a font only after it has parsed CSS and laid out text.
+   Each bundled font is one variable file covering every weight. Falls back to Assistant when
+   ks_origin is disabled. *}
 {block name='head_preload'}
-  <link rel="preload" href="{$urls.theme_assets}fonts/assistant/assistant-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  {if isset($modules.ks_origin.typography)}
+    {foreach from=$modules.ks_origin.typography.preloads item=fontFile}
+      <link rel="preload" href="{$urls.theme_assets}fonts/{$fontFile}" as="font" type="font/woff2" crossorigin>
+    {/foreach}
+  {else}
+    <link rel="preload" href="{$urls.theme_assets}fonts/assistant/assistant-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  {/if}
 {/block}
 
 {block name='stylesheets'}
   {include file='_partials/stylesheets.tpl' stylesheets=$stylesheets}
 {/block}
 
-{* Global color overrides from Modules > KS Origin > Configure > Colors. *}
-{if !empty($modules.ks_origin.colors)}
+{* Global overrides from Modules > KS Origin > Configure (Colors and Typography). *}
+{$ks_has_colors = !empty($modules.ks_origin.colors)}
+{$ks_has_font_faces = !empty($modules.ks_origin.typography.font_faces)}
+{$ks_has_typography_vars = !empty($modules.ks_origin.typography.css_vars)}
+{if $ks_has_colors || $ks_has_font_faces || $ks_has_typography_vars}
   <style>
-    :root {
-      {foreach from=$modules.ks_origin.colors item=rgb key=property}
-        {$property}: {$rgb};
+    {if $ks_has_font_faces}
+      {foreach from=$modules.ks_origin.typography.font_faces item=font}
+        @font-face {
+          font-family: {$font.name};
+          font-style: normal;
+          font-weight: {$font.weight};
+          font-display: swap;
+          src: url("{$urls.theme_assets}fonts/{$font.file}") format("woff2");
+        }
       {/foreach}
-    }
+    {/if}
+    {if $ks_has_colors || $ks_has_typography_vars}
+      :root {
+        {if $ks_has_colors}
+          {foreach from=$modules.ks_origin.colors item=rgb key=property}
+            {$property}: {$rgb};
+          {/foreach}
+        {/if}
+        {if $ks_has_typography_vars}
+          {foreach from=$modules.ks_origin.typography.css_vars item=value key=property}
+            {$property}: {$value};
+          {/foreach}
+        {/if}
+      }
+    {/if}
   </style>
 {/if}
 

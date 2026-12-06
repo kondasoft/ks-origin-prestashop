@@ -48,9 +48,11 @@
   /* Fonts */
   --font-heading-family: Assistant, system-ui, sans-serif;
   --font-heading-weight: 700;
+  --heading-size-scale: 1;
   --heading-line-height: 1.15;
   --font-body-family: Assistant, system-ui, sans-serif;
   --font-body-weight: 400;
+  --body-size-scale: 1;
 
   /* Font sizes, relative to the surrounding text */
   --fs-xs: 0.75em;
@@ -81,7 +83,7 @@ body {
   background-color: rgb(var(--color-background));
   font-family: var(--font-body-family);
   font-weight: var(--font-body-weight);
-  font-size: 1rem;
+  font-size: calc(1rem * var(--body-size-scale));
   line-height: 1.5;
 }
 
@@ -347,7 +349,7 @@ ks-collapse + ks-collapse {
   --button-focus-color: rgb(var(--color-text));
 }
 
-.btn-light {
+.btn-surface {
   --button-color: rgb(var(--color-text));
   --button-background: rgb(var(--color-surface));
   --button-hover-background: color-mix(in srgb, rgb(var(--color-surface)), rgb(var(--color-text)) 6%);
@@ -658,6 +660,31 @@ h1, h2, h3, h4, h5, h6 {
   line-height: var(--heading-line-height);
 }
 
+h1 {
+  --heading-responsive-scale: 0.7;
+  font-size: calc(3em * var(--heading-size-scale) * var(--heading-responsive-scale));
+}
+
+h2 {
+  --heading-responsive-scale: 0.8;
+  font-size: calc(2.5em * var(--heading-size-scale) * var(--heading-responsive-scale));
+}
+
+h3 {
+  --heading-responsive-scale: 0.9;
+  font-size: calc(2em * var(--heading-size-scale) * var(--heading-responsive-scale));
+}
+
+h4 { font-size: calc(1.5em * var(--heading-size-scale)); }
+h5 { font-size: calc(1.25em * var(--heading-size-scale)); }
+h6 { font-size: calc(1em * var(--heading-size-scale)); }
+
+@media (min-width: 600px) {
+  h1, h2, h3 {
+    --heading-responsive-scale: 1;
+  }
+}
+
 /* Letter spacing, chosen in settings (for example the announcement bar's) */
 .ls-tight { letter-spacing: var(--ls-tight); }
 .ls-normal { letter-spacing: var(--ls-normal); }
@@ -707,12 +734,12 @@ h1, h2, h3, h4, h5, h6 {
 
 .page-title {
   margin-bottom: 1rem;
-  font-size: 2.1rem;
+  font-size: calc(2.1rem * var(--heading-size-scale));
 }
 
 @media (min-width: 600px) {
   .page-title {
-    font-size: 2.5rem;
+    font-size: calc(2.5rem * var(--heading-size-scale));
   }
 }
 
