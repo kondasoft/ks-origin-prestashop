@@ -28,9 +28,14 @@ step.
   override a module's template in `modules/<module>/...`.
 - A theme has no settings that merchants can edit; modules store those. KS Origin ships its own
   module, `ks_origin` (in `theme/dependencies/modules/`), for the settings that KS Origin for
-  Shopify keeps in its sections, such as the announcement bar (**Modules → KS Origin →
-  Configure**). Installing the theme from its zip copies the module to `modules/`, and enabling
-  the theme installs it.
+  Shopify keeps in its sections, such as the announcement bar and the footer's description,
+  payment icons, and credits (**Modules → KS Origin → Configure**). Installing the theme from its
+  zip copies the module to `modules/`, and enabling the theme installs it. On install, it also
+  fills in footer defaults in other modules when the shop has none yet: placeholder social links
+  (ps_socialfollow) and a "Legal" link block (ps_linklist).
+- The footer's link columns are the ps_linklist link blocks on the `displayFooter` hook, and the
+  links in its bottom row are those on `displayFooterAfter` (**Design → Link List**). Its first
+  column shows the store details from **Shop Parameters → Contact → Stores**.
 - PrestaShop always loads `assets/css/theme.css` and `assets/js/theme.js`, after its own
   `themes/core.js` (jQuery and the `prestashop` object with its events).
 - When a theme is enabled, PrestaShop validates it and saves a copy of `theme.yml` in

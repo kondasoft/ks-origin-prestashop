@@ -1,7 +1,7 @@
 {**
- * One footer column, modeled on the footer blocks of KS Origin for Shopify. The module templates
- * the theme overrides for the displayFooter hook (ps_linklist, ps_customeraccountlinks,
- * ps_contactinfo) render their content through this partial, so every column has the same markup.
+ * One footer link column, modeled on the footer blocks of KS Origin for Shopify. The module
+ * templates the theme overrides for the displayFooter hook (ps_linklist, ps_customeraccountlinks)
+ * render their content through this partial, so every column has the same markup.
  *
  * Below 1200px a column is a collapsible panel (ks-collapse in theme.js) that starts closed; from
  * 1200px it is open, its summary is hidden, and the heading shows instead.

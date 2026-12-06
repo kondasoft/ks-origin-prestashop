@@ -7,7 +7,9 @@
  * keeps in section settings. It ships with the theme in dependencies/modules/; enabling the
  * theme installs it and hooks it to displayBanner (see config/theme.yml).
  *
- * Settings so far: the announcement bar, shown in the displayBanner hook above the header.
+ * Settings so far: the announcement bar, shown in the displayBanner hook above the header, and the
+ * footer's description, payment icons, and credits, which the theme's footer reads with
+ * {widget_block name='ks_origin'}.
  */
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -26,8 +28,9 @@ class Ks_Origin extends Module implements WidgetInterface
     private const MAX_SPACING = 160;
 
     /**
-     * Configuration keys and defaults. The defaults match the announcement bar of the KS Origin
-     * for Shopify demo; KS_ORIGIN_ANNOUNCEMENT_TEXT and _LINK have one value per language.
+     * Configuration keys and defaults. The announcement bar defaults match the KS Origin for
+     * Shopify demo, and the footer description the placeholder of KS Origin for WooCommerce. The
+     * keys in MULTILANG_KEYS have one value per language.
      */
     private const DEFAULTS = [
         'KS_ORIGIN_ANNOUNCEMENT_ENABLED' => 1,
@@ -40,9 +43,65 @@ class Ks_Origin extends Module implements WidgetInterface
         'KS_ORIGIN_ANNOUNCEMENT_TEXT_COLOR' => '#ffffff',
         'KS_ORIGIN_ANNOUNCEMENT_PADDING_TOP' => 10,
         'KS_ORIGIN_ANNOUNCEMENT_PADDING_BOTTOM' => 10,
+        'KS_ORIGIN_FOOTER_DESCRIPTION' => 'Share store details, brand story, or customer care info with your shoppers.',
+        'KS_ORIGIN_FOOTER_PAYMENT_ICONS' => 'visa,mastercard,amex,paypal,applepay,googlepay',
+        'KS_ORIGIN_FOOTER_SHOW_CREDITS' => 1,
+        'KS_ORIGIN_FOOTER_SHOW_POWERED_BY' => 1,
     ];
 
-    private const MULTILANG_KEYS = ['KS_ORIGIN_ANNOUNCEMENT_TEXT', 'KS_ORIGIN_ANNOUNCEMENT_LINK'];
+    /**
+     * Payment icons the footer can show, by file name in the theme's assets/img/payment-icons/
+     * (the icons of KS Origin for WooCommerce). KS_ORIGIN_FOOTER_PAYMENT_ICONS stores the chosen
+     * ones, comma-separated, in this order.
+     */
+    private const PAYMENT_ICONS = [
+        'visa' => 'Visa',
+        'mastercard' => 'Mastercard',
+        'amex' => 'American Express',
+        'paypal' => 'PayPal',
+        'applepay' => 'Apple Pay',
+        'googlepay' => 'Google Pay',
+        'discover' => 'Discover',
+        'maestro' => 'Maestro',
+        'jcb' => 'JCB',
+        'diners' => 'Diners Club',
+    ];
+
+    private const MULTILANG_KEYS = [
+        'KS_ORIGIN_ANNOUNCEMENT_TEXT',
+        'KS_ORIGIN_ANNOUNCEMENT_LINK',
+        'KS_ORIGIN_FOOTER_DESCRIPTION',
+    ];
+
+    private const MAX_FOOTER_DESCRIPTION_LENGTH = 500;
+
+    /**
+     * Placeholder social links for the footer, stored in the ps_socialfollow module's settings:
+     * the networks KS Origin for Shopify fills in by default, as plain site addresses, as KS Origin
+     * for WooCommerce does. Set on install only when ps_socialfollow has no links at all.
+     */
+    private const DEFAULT_SOCIAL_LINKS = [
+        'BLOCKSOCIAL_FACEBOOK' => 'https://www.facebook.com',
+        'BLOCKSOCIAL_INSTAGRAM' => 'https://www.instagram.com',
+        'BLOCKSOCIAL_TWITTER' => 'https://x.com',
+        'BLOCKSOCIAL_TIKTOK' => 'https://www.tiktok.com',
+        'BLOCKSOCIAL_YOUTUBE' => 'https://www.youtube.com',
+        'BLOCKSOCIAL_LINKEDIN' => 'https://www.linkedin.com',
+    ];
+
+    // Every network ps_socialfollow stores, to check that none has a link yet.
+    private const SOCIAL_LINK_KEYS = [
+        'BLOCKSOCIAL_FACEBOOK',
+        'BLOCKSOCIAL_TWITTER',
+        'BLOCKSOCIAL_RSS',
+        'BLOCKSOCIAL_YOUTUBE',
+        'BLOCKSOCIAL_PINTEREST',
+        'BLOCKSOCIAL_VIMEO',
+        'BLOCKSOCIAL_INSTAGRAM',
+        'BLOCKSOCIAL_LINKEDIN',
+        'BLOCKSOCIAL_TIKTOK',
+        'BLOCKSOCIAL_DISCORD',
+    ];
 
     public function __construct()
     {
@@ -56,7 +115,7 @@ class Ks_Origin extends Module implements WidgetInterface
         parent::__construct();
 
         $this->displayName = $this->trans('KS Origin', [], 'Modules.Ksorigin.Admin');
-        $this->description = $this->trans('Settings and storefront blocks for the KS Origin theme, such as the announcement bar.', [], 'Modules.Ksorigin.Admin');
+        $this->description = $this->trans('Settings and storefront blocks for the KS Origin theme, such as the announcement bar and the footer.', [], 'Modules.Ksorigin.Admin');
         $this->ps_versions_compliancy = ['min' => '9.2.0', 'max' => _PS_VERSION_];
     }
 
@@ -83,7 +142,85 @@ class Ks_Origin extends Module implements WidgetInterface
             Configuration::updateValue($key, $value);
         }
 
+        $this->setDefaultSocialLinks();
+        $this->addDefaultLegalLinks();
+
         return true;
+    }
+
+    /**
+     * Adds a "Legal" link block to the ps_linklist module on the displayFooterAfter hook, which the
+     * theme's footer shows as a row of links at the bottom: the Legal Notice page and the terms
+     * page that checkout links to (Shop Parameters > Order Settings). Only when ps_linklist is
+     * installed and has no block on that hook yet. Uninstalling ks_origin leaves the block: it
+     * belongs to ps_linklist, where merchants edit it (Design > Link List).
+     */
+    private function addDefaultLegalLinks(): void
+    {
+        // Loading the module also loads its classes.
+        if (!Module::isInstalled('ps_linklist') || !Module::getInstanceByName('ps_linklist')) {
+            return;
+        }
+
+        $linkBlockClass = 'PrestaShop\\Module\\LinkList\\Model\\LinkBlock';
+        $idHook = (int) Hook::getIdByName('displayFooterAfter');
+
+        if (!class_exists($linkBlockClass) || !$idHook) {
+            return;
+        }
+
+        $hasBlock = Db::getInstance()->getValue(
+            'SELECT 1 FROM `' . _DB_PREFIX_ . 'link_block` WHERE `id_hook` = ' . $idHook
+        );
+
+        if ($hasBlock) {
+            return;
+        }
+
+        // PrestaShop's installer creates the Legal Notice page with id 2.
+        $cmsIds = [];
+
+        foreach ([2, (int) Configuration::get('PS_CONDITIONS_CMS_ID')] as $idCms) {
+            if ($idCms && !in_array((string) $idCms, $cmsIds, true) && Validate::isLoadedObject(new CMS($idCms))) {
+                $cmsIds[] = (string) $idCms;
+            }
+        }
+
+        if (!$cmsIds) {
+            return;
+        }
+
+        $block = new $linkBlockClass();
+        $block->name = array_fill_keys(Language::getIDs(false), 'Legal');
+        $block->id_hook = $idHook;
+        $block->position = 0;
+        // The format ps_linklist saves: CMS page ids, product pages, and static pages.
+        $block->content = json_encode(['cms' => $cmsIds, 'product' => [false], 'static' => [false]]);
+        $block->add();
+    }
+
+    /**
+     * Fills in DEFAULT_SOCIAL_LINKS for every language when ps_socialfollow is installed and has
+     * no link in any language, so a merchant's own links are never replaced. Uninstalling
+     * ks_origin leaves them: they belong to ps_socialfollow.
+     */
+    private function setDefaultSocialLinks(): void
+    {
+        if (!Module::isInstalled('ps_socialfollow')) {
+            return;
+        }
+
+        foreach (self::SOCIAL_LINK_KEYS as $key) {
+            foreach ((array) Configuration::getConfigInMultipleLangs($key) as $value) {
+                if (trim((string) $value) !== '') {
+                    return;
+                }
+            }
+        }
+
+        foreach (self::DEFAULT_SOCIAL_LINKS as $key => $url) {
+            Configuration::updateValue($key, array_fill_keys(Language::getIDs(false), $url));
+        }
     }
 
     public function uninstall()
@@ -102,14 +239,21 @@ class Ks_Origin extends Module implements WidgetInterface
     {
         $output = '';
 
+        $errors = null;
+
         if (Tools::isSubmit('submitKsOriginAnnouncement')) {
             $errors = $this->saveAnnouncementSettings();
+        } elseif (Tools::isSubmit('submitKsOriginFooter')) {
+            $errors = $this->saveFooterSettings();
+        }
+
+        if ($errors !== null) {
             $output = $errors
                 ? $this->displayError($errors)
                 : $this->displayConfirmation($this->trans('Settings updated.', [], 'Admin.Notifications.Success'));
         }
 
-        return $output . $this->renderAnnouncementForm();
+        return $output . $this->renderAnnouncementForm() . $this->renderFooterForm();
     }
 
     public function renderWidget($hookName, array $configuration)
@@ -130,31 +274,61 @@ class Ks_Origin extends Module implements WidgetInterface
     }
 
     /**
-     * Returns the announcement bar for the current language, or null when it is turned off or
-     * has no text. Colors are space-separated RGB, as the theme's CSS uses them.
+     * Returns the settings for the current language: announcement_bar, null when it is turned off
+     * or has no text, and footer (description, plain text and empty to hide it; payment_icons;
+     * show_credits; show_powered_by). Colors are space-separated RGB, as the theme's CSS uses them.
      */
     public function getWidgetVariables($hookName, array $configuration)
     {
         $idLang = (int) $this->context->language->id;
+
+        return [
+            'announcement_bar' => $this->getAnnouncementBar($idLang),
+            'footer' => [
+                'description' => trim((string) Configuration::get('KS_ORIGIN_FOOTER_DESCRIPTION', $idLang)),
+                'payment_icons' => $this->getPaymentIcons(),
+                'show_credits' => (bool) Configuration::get('KS_ORIGIN_FOOTER_SHOW_CREDITS'),
+                'show_powered_by' => (bool) Configuration::get('KS_ORIGIN_FOOTER_SHOW_POWERED_BY'),
+            ],
+        ];
+    }
+
+    /**
+     * The chosen payment icons, in PAYMENT_ICONS order: [['name' => 'visa', 'label' => 'Visa'], ...].
+     */
+    private function getPaymentIcons(): array
+    {
+        $chosen = explode(',', (string) Configuration::get('KS_ORIGIN_FOOTER_PAYMENT_ICONS'));
+        $icons = [];
+
+        foreach (self::PAYMENT_ICONS as $name => $label) {
+            if (in_array($name, $chosen, true)) {
+                $icons[] = ['name' => $name, 'label' => $label];
+            }
+        }
+
+        return $icons;
+    }
+
+    private function getAnnouncementBar(int $idLang): ?array
+    {
         $text = trim((string) Configuration::get('KS_ORIGIN_ANNOUNCEMENT_TEXT', $idLang));
 
         if (!Configuration::get('KS_ORIGIN_ANNOUNCEMENT_ENABLED') || $text === '') {
-            return ['announcement_bar' => null];
+            return null;
         }
 
         return [
-            'announcement_bar' => [
-                'text' => $text,
-                'link' => (string) Configuration::get('KS_ORIGIN_ANNOUNCEMENT_LINK', $idLang),
-                'font_size_mobile' => $this->getChoice('KS_ORIGIN_ANNOUNCEMENT_FONT_SIZE_MOBILE', self::FONT_SIZES),
-                'font_size_desktop' => $this->getChoice('KS_ORIGIN_ANNOUNCEMENT_FONT_SIZE_DESKTOP', self::FONT_SIZES),
-                'letter_spacing' => $this->getChoice('KS_ORIGIN_ANNOUNCEMENT_LETTER_SPACING', self::LETTER_SPACINGS),
-                'background_color' => $this->hexToRgb($this->getColor('KS_ORIGIN_ANNOUNCEMENT_BACKGROUND_COLOR')),
-                'text_color' => $this->hexToRgb($this->getColor('KS_ORIGIN_ANNOUNCEMENT_TEXT_COLOR')),
-                // In em at 16px per em, like the Shopify theme's spacing settings.
-                'padding_top' => $this->getSpacing('KS_ORIGIN_ANNOUNCEMENT_PADDING_TOP') / 16,
-                'padding_bottom' => $this->getSpacing('KS_ORIGIN_ANNOUNCEMENT_PADDING_BOTTOM') / 16,
-            ],
+            'text' => $text,
+            'link' => (string) Configuration::get('KS_ORIGIN_ANNOUNCEMENT_LINK', $idLang),
+            'font_size_mobile' => $this->getChoice('KS_ORIGIN_ANNOUNCEMENT_FONT_SIZE_MOBILE', self::FONT_SIZES),
+            'font_size_desktop' => $this->getChoice('KS_ORIGIN_ANNOUNCEMENT_FONT_SIZE_DESKTOP', self::FONT_SIZES),
+            'letter_spacing' => $this->getChoice('KS_ORIGIN_ANNOUNCEMENT_LETTER_SPACING', self::LETTER_SPACINGS),
+            'background_color' => $this->hexToRgb($this->getColor('KS_ORIGIN_ANNOUNCEMENT_BACKGROUND_COLOR')),
+            'text_color' => $this->hexToRgb($this->getColor('KS_ORIGIN_ANNOUNCEMENT_TEXT_COLOR')),
+            // In em at 16px per em, like the Shopify theme's spacing settings.
+            'padding_top' => $this->getSpacing('KS_ORIGIN_ANNOUNCEMENT_PADDING_TOP') / 16,
+            'padding_bottom' => $this->getSpacing('KS_ORIGIN_ANNOUNCEMENT_PADDING_BOTTOM') / 16,
         ];
     }
 
@@ -218,6 +392,35 @@ class Ks_Origin extends Module implements WidgetInterface
         Configuration::updateValue('KS_ORIGIN_ANNOUNCEMENT_PADDING_BOTTOM', (int) $paddingBottom);
 
         $this->_clearCache(self::ANNOUNCEMENT_TEMPLATE);
+
+        return [];
+    }
+
+    /**
+     * Validates and saves the footer form. Returns the error messages; nothing is saved when there
+     * is one.
+     */
+    private function saveFooterSettings(): array
+    {
+        $descriptions = [];
+
+        foreach (Language::getIDs(false) as $idLang) {
+            $descriptions[$idLang] = trim((string) Tools::getValue('KS_ORIGIN_FOOTER_DESCRIPTION_' . $idLang));
+
+            if (mb_strlen($descriptions[$idLang]) > self::MAX_FOOTER_DESCRIPTION_LENGTH) {
+                return [$this->trans('Keep the description under %max% characters.', ['%max%' => self::MAX_FOOTER_DESCRIPTION_LENGTH], 'Modules.Ksorigin.Admin')];
+            }
+        }
+
+        $paymentIcons = array_filter(
+            array_keys(self::PAYMENT_ICONS),
+            static fn (string $name) => (bool) Tools::getValue('KS_ORIGIN_FOOTER_PAYMENT_ICONS_' . $name)
+        );
+
+        Configuration::updateValue('KS_ORIGIN_FOOTER_DESCRIPTION', $descriptions);
+        Configuration::updateValue('KS_ORIGIN_FOOTER_PAYMENT_ICONS', implode(',', $paymentIcons));
+        Configuration::updateValue('KS_ORIGIN_FOOTER_SHOW_CREDITS', (int) (bool) Tools::getValue('KS_ORIGIN_FOOTER_SHOW_CREDITS'));
+        Configuration::updateValue('KS_ORIGIN_FOOTER_SHOW_POWERED_BY', (int) (bool) Tools::getValue('KS_ORIGIN_FOOTER_SHOW_POWERED_BY'));
 
         return [];
     }
@@ -319,6 +522,69 @@ class Ks_Origin extends Module implements WidgetInterface
             ],
         ];
 
+        return $this->createFormHelper('submitKsOriginAnnouncement')->generateForm([$form]);
+    }
+
+    private function renderFooterForm(): string
+    {
+        $paymentIcons = [];
+
+        foreach (self::PAYMENT_ICONS as $name => $label) {
+            $paymentIcons[] = ['id' => $name, 'name' => $label];
+        }
+
+        $switchValues = [
+            ['id' => 'active_on', 'value' => 1, 'label' => $this->trans('Yes', [], 'Admin.Global')],
+            ['id' => 'active_off', 'value' => 0, 'label' => $this->trans('No', [], 'Admin.Global')],
+        ];
+
+        $form = [
+            'form' => [
+                'legend' => [
+                    'title' => $this->trans('Footer', [], 'Modules.Ksorigin.Admin'),
+                    'icon' => 'icon-columns',
+                ],
+                'input' => [
+                    [
+                        'type' => 'textarea',
+                        'label' => $this->trans('Description', [], 'Modules.Ksorigin.Admin'),
+                        'name' => 'KS_ORIGIN_FOOTER_DESCRIPTION',
+                        'lang' => true,
+                        'rows' => 3,
+                        'desc' => $this->trans('Shown below the shop name in the footer\'s first column, with the store details (Shop Parameters > Contact > Stores) and the social links (Modules > Social media follow links). Plain text; leave empty to hide it.', [], 'Modules.Ksorigin.Admin'),
+                    ],
+                    [
+                        'type' => 'checkbox',
+                        'label' => $this->trans('Payment icons', [], 'Modules.Ksorigin.Admin'),
+                        'name' => 'KS_ORIGIN_FOOTER_PAYMENT_ICONS',
+                        'values' => ['query' => $paymentIcons, 'id' => 'id', 'name' => 'name'],
+                        'desc' => $this->trans('Shown at the bottom of the footer. Choose the payment methods your shop accepts.', [], 'Modules.Ksorigin.Admin'),
+                    ],
+                    [
+                        'type' => 'switch',
+                        'label' => $this->trans('Show theme credits', [], 'Modules.Ksorigin.Admin'),
+                        'name' => 'KS_ORIGIN_FOOTER_SHOW_CREDITS',
+                        'values' => $switchValues,
+                        'desc' => $this->trans('Thank you for supporting KondaSoft. This optional credit does not affect the theme, and its link is set not to influence search rankings.', [], 'Modules.Ksorigin.Admin'),
+                    ],
+                    [
+                        'type' => 'switch',
+                        'label' => $this->trans('Show Powered by PrestaShop', [], 'Modules.Ksorigin.Admin'),
+                        'name' => 'KS_ORIGIN_FOOTER_SHOW_POWERED_BY',
+                        'values' => $switchValues,
+                    ],
+                ],
+                'submit' => [
+                    'title' => $this->trans('Save', [], 'Admin.Actions'),
+                ],
+            ],
+        ];
+
+        return $this->createFormHelper('submitKsOriginFooter')->generateForm([$form]);
+    }
+
+    private function createFormHelper(string $submitAction): HelperForm
+    {
         $helper = new HelperForm();
         $helper->module = $this;
         $helper->name_controller = $this->name;
@@ -326,7 +592,7 @@ class Ks_Origin extends Module implements WidgetInterface
         $helper->identifier = $this->identifier;
         $helper->token = Tools::getAdminTokenLite('AdminModules');
         $helper->currentIndex = AdminController::$currentIndex . '&configure=' . $this->name;
-        $helper->submit_action = 'submitKsOriginAnnouncement';
+        $helper->submit_action = $submitAction;
         $helper->default_form_language = (int) Configuration::get('PS_LANG_DEFAULT');
         $helper->allow_employee_form_lang = (int) Configuration::get('PS_BO_ALLOW_EMPLOYEE_FORM_LANG');
         $helper->tpl_vars = [
@@ -335,7 +601,7 @@ class Ks_Origin extends Module implements WidgetInterface
             'id_language' => (int) $this->context->language->id,
         ];
 
-        return $helper->generateForm([$form]);
+        return $helper;
     }
 
     /**
@@ -353,6 +619,15 @@ class Ks_Origin extends Module implements WidgetInterface
             } else {
                 $values[$key] = Tools::getValue($key, Configuration::get($key));
             }
+        }
+
+        // Checkboxes: one value per icon, KS_ORIGIN_FOOTER_PAYMENT_ICONS_<name>.
+        $chosen = explode(',', (string) Configuration::get('KS_ORIGIN_FOOTER_PAYMENT_ICONS'));
+        $submitted = Tools::isSubmit('submitKsOriginFooter');
+
+        foreach (array_keys(self::PAYMENT_ICONS) as $name) {
+            $field = 'KS_ORIGIN_FOOTER_PAYMENT_ICONS_' . $name;
+            $values[$field] = $submitted ? (bool) Tools::getValue($field) : in_array($name, $chosen, true);
         }
 
         return $values;
