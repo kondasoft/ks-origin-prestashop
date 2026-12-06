@@ -552,15 +552,16 @@ class KsDialog extends HTMLElement {
     this.addEventListener("click", (event) => {
       if (event.target.closest("[data-dialog-close]")) this.close();
     }, { signal });
-    // A click on the dialog element itself, outside its box, is a click on the backdrop.
+    // A click on the dialog element itself, outside its box, is a click on the backdrop. It must
+    // also start there: selecting text inside and releasing over the backdrop is not a click on it.
+    this.dialog.addEventListener("pointerdown", (event) => {
+      this.pointerDownOnBackdrop = this.isBackdropEvent(event);
+    }, { signal });
     this.dialog.addEventListener("click", (event) => {
-      if (event.target !== this.dialog) return;
+      const startedOnBackdrop = this.pointerDownOnBackdrop;
 
-      const rect = this.dialog.getBoundingClientRect();
-      const isOutside = event.clientX < rect.left || event.clientX > rect.right
-        || event.clientY < rect.top || event.clientY > rect.bottom;
-
-      if (isOutside) this.close();
+      this.pointerDownOnBackdrop = false;
+      if (startedOnBackdrop && this.isBackdropEvent(event)) this.close();
     }, { signal });
     this.dialog.addEventListener("cancel", (event) => {
       event.preventDefault();
@@ -590,8 +591,21 @@ class KsDialog extends HTMLElement {
     document.documentElement.style.overflow = "hidden";
   }
 
+  isBackdropEvent(event) {
+    if (event.target !== this.dialog) return false;
+
+    const rect = this.dialog.getBoundingClientRect();
+
+    return event.clientX < rect.left || event.clientX > rect.right
+      || event.clientY < rect.top || event.clientY > rect.bottom;
+  }
+
   close() {
     if (!this.dialog.open || this.isClosing) return;
+
+    // The closing state sets its own, shorter duration, so it is read after the class is added.
+    this.isClosing = true;
+    this.dialog.classList.add("is-closing");
 
     const durationMs = this.getCloseDurationMs();
 
@@ -600,8 +614,6 @@ class KsDialog extends HTMLElement {
       return;
     }
 
-    this.isClosing = true;
-    this.dialog.classList.add("is-closing");
     this.closeTimer = window.setTimeout(() => this.dialog.close(), durationMs);
   }
 
@@ -669,10 +681,20 @@ class KsFacets extends HTMLElement {
     this.controller = new AbortController();
     const { signal } = this.controller;
 
+    // Each option and link carries a URL built from the results on screen. While new results
+    // load, those URLs would undo the change in progress, so options and links wait for them.
+    this.addEventListener("click", (event) => {
+      if (!this.isLoading || this.isModifiedClick(event)) return;
+      if (!event.target.closest("input[data-facets-url], a[data-facets-link]")) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+    }, { capture: true, signal });
+
     this.addEventListener("click", (event) => {
       const link = event.target.closest("a[data-facets-link]");
 
-      if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (!link || this.isModifiedClick(event)) return;
 
       event.preventDefault();
       const inDialog = Boolean(link.closest("dialog"));
@@ -707,6 +729,15 @@ class KsFacets extends HTMLElement {
   disconnectedCallback() {
     this.controller?.abort();
     this.request?.abort();
+  }
+
+  get isLoading() {
+    return Boolean(this.request);
+  }
+
+  // A click that opens the link in a new tab or window, which the browser handles
+  isModifiedClick(event) {
+    return event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
   }
 
   /*
@@ -840,10 +871,16 @@ class KsPriceFilter extends HTMLElement {
   }
 
   apply() {
+    const facets = this.closest("ks-facets");
+
+    // Its URL comes from the results on screen, like the other filters (see <ks-facets>).
+    if (facets?.isLoading) return;
+
     const rangeMin = Number(this.dataset.min);
     const rangeMax = Number(this.dataset.max);
-    let min = Math.max(rangeMin, Math.floor(this.readNumber("min", rangeMin)));
-    let max = Math.min(rangeMax, Math.ceil(this.readNumber("max", rangeMax)));
+    const clamp = (value) => Math.min(rangeMax, Math.max(rangeMin, value));
+    let min = clamp(Math.floor(this.readNumber("min", rangeMin)));
+    let max = clamp(Math.ceil(this.readNumber("max", rangeMax)));
 
     if (min > max) [min, max] = [max, min];
 
@@ -855,7 +892,6 @@ class KsPriceFilter extends HTMLElement {
     }
 
     url.searchParams.delete("page");
-    const facets = this.closest("ks-facets");
 
     if (!facets) {
       window.location.assign(url);

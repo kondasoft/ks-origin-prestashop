@@ -1657,9 +1657,6 @@ ks-mobile-menu[data-open="true"] .mobile-menu-backdrop {
 
 .footer-copyright {
   margin: 0;
-}
-
-.footer-copyright {
   color: rgb(var(--color-text) / 0.75);
 }
 
