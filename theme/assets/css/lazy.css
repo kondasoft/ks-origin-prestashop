@@ -501,7 +501,7 @@ ks-collapse.facet {
 
 .facet .facet-content {
   padding: 1em;
-  border-top: 1px dotted rgb(var(--color-text) / var(--border-opacity));
+  border-top: 1px var(--divider-style) rgb(var(--color-text) / var(--border-opacity));
 }
 
 /* The price group needs its script; without it the group would be empty. */

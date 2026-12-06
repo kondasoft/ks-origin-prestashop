@@ -35,7 +35,7 @@ class KsOriginProductCardSettings extends KsOriginSettings
     private const TEXT_ALIGNMENTS = ['left', 'center', 'right'];
 
     // The theme's button classes; btn-md is the default size, with no styles of its own.
-    private const BUTTON_STYLES = ['btn-accent-solid', 'btn-accent-outline', 'btn-text-solid', 'btn-text-outline'];
+    private const BUTTON_STYLES = ['btn-accent-solid', 'btn-accent-outline', 'btn-text-solid', 'btn-text-outline', 'btn-surface'];
 
     private const BUTTON_SIZES = ['btn-sm', 'btn-md', 'btn-lg'];
 
@@ -145,6 +145,7 @@ class KsOriginProductCardSettings extends KsOriginSettings
             ['id' => 'btn-accent-outline', 'name' => $this->trans('Accent outline', [], 'Modules.Ksorigin.Admin')],
             ['id' => 'btn-text-solid', 'name' => $this->trans('Text solid', [], 'Modules.Ksorigin.Admin')],
             ['id' => 'btn-text-outline', 'name' => $this->trans('Text outline', [], 'Modules.Ksorigin.Admin')],
+            ['id' => 'btn-surface', 'name' => $this->trans('Surface', [], 'Modules.Ksorigin.Admin')],
         ];
         $buttonSizes = [
             ['id' => 'btn-sm', 'name' => $this->trans('Small', [], 'Modules.Ksorigin.Admin')],

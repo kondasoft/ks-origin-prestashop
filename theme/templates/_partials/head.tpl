@@ -57,11 +57,10 @@
   {include file='_partials/stylesheets.tpl' stylesheets=$stylesheets}
 {/block}
 
-{* Global overrides from Modules > KS Origin > Configure (Colors and Typography). *}
-{$ks_has_colors = !empty($modules.ks_origin.colors)}
+{* Global overrides from Modules > KS Origin > Configure (Colors, Typography, Layout & borders). *}
 {$ks_has_font_faces = !empty($modules.ks_origin.typography.font_faces)}
-{$ks_has_typography_vars = !empty($modules.ks_origin.typography.css_vars)}
-{if $ks_has_colors || $ks_has_font_faces || $ks_has_typography_vars}
+{$ks_has_css_vars = !empty($modules.ks_origin.css_vars)}
+{if $ks_has_font_faces || $ks_has_css_vars}
   <style>
     {if $ks_has_font_faces}
       {foreach from=$modules.ks_origin.typography.font_faces item=font}
@@ -74,18 +73,11 @@
         }
       {/foreach}
     {/if}
-    {if $ks_has_colors || $ks_has_typography_vars}
+    {if $ks_has_css_vars}
       :root {
-        {if $ks_has_colors}
-          {foreach from=$modules.ks_origin.colors item=rgb key=property}
-            {$property}: {$rgb};
-          {/foreach}
-        {/if}
-        {if $ks_has_typography_vars}
-          {foreach from=$modules.ks_origin.typography.css_vars item=value key=property}
-            {$property}: {$value};
-          {/foreach}
-        {/if}
+        {foreach from=$modules.ks_origin.css_vars item=value key=property}
+          {$property}: {$value};
+        {/foreach}
       }
     {/if}
   </style>

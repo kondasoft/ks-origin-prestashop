@@ -44,6 +44,7 @@
   /* Borders */
   --border-opacity: 20%;
   --border-radius: 0;
+  --divider-style: dotted;
 
   /* Fonts */
   --font-heading-family: Assistant, system-ui, sans-serif;
@@ -185,8 +186,8 @@ a.active {
 /* Collapsible panels (ks-collapse in theme.js): a <details> whose height theme.js animates */
 ks-collapse {
   display: block;
-  border-top: 1px dotted rgb(var(--color-text) / var(--border-opacity));
-  border-bottom: 1px dotted rgb(var(--color-text) / var(--border-opacity));
+  border-top: 1px var(--divider-style) rgb(var(--color-text) / var(--border-opacity));
+  border-bottom: 1px var(--divider-style) rgb(var(--color-text) / var(--border-opacity));
 }
 
 ks-collapse + ks-collapse {

@@ -6,10 +6,11 @@
  * their own (ks_announcementbar).
  *
  * Each part is a class in classes/:
- * - KsOriginColorSettings, KsOriginTypographySettings, KsOriginProductCardSettings, and
- *   KsOriginFooterSettings: the settings panels of Modules > KS Origin > Configure (built on
- *   KsOriginSettings). Every template gets colors, typography, and product_card under
- *   $modules.ks_origin; the theme's footer reads the footer's with {widget_block name='ks_origin'}.
+ * - KsOriginColorSettings, KsOriginTypographySettings, KsOriginLayoutSettings,
+ *   KsOriginProductCardSettings, and KsOriginFooterSettings: the settings panels of Modules >
+ *   KS Origin > Configure (built on KsOriginSettings). Every template gets css_vars, typography,
+ *   and product_card under $modules.ks_origin; the theme's footer reads the footer's with
+ *   {widget_block name='ks_origin'}.
  * - KsOriginFooterDefaults: footer content it fills in other modules on install.
  * - KsOriginAssets: the page's assets reduced to the theme's allowlists, for
  *   _partials/stylesheets.tpl and _partials/javascript.tpl.
@@ -23,6 +24,7 @@ require_once __DIR__ . '/classes/KsOriginSettings.php';
 require_once __DIR__ . '/classes/KsOriginAssets.php';
 require_once __DIR__ . '/classes/KsOriginColorSettings.php';
 require_once __DIR__ . '/classes/KsOriginTypographySettings.php';
+require_once __DIR__ . '/classes/KsOriginLayoutSettings.php';
 require_once __DIR__ . '/classes/KsOriginFooterDefaults.php';
 require_once __DIR__ . '/classes/KsOriginFooterSettings.php';
 require_once __DIR__ . '/classes/KsOriginProductCard.php';
@@ -38,6 +40,7 @@ class Ks_Origin extends Module implements WidgetInterface
     private const SETTINGS = [
         KsOriginColorSettings::class,
         KsOriginTypographySettings::class,
+        KsOriginLayoutSettings::class,
         KsOriginProductCardSettings::class,
         KsOriginFooterSettings::class,
     ];
@@ -136,15 +139,25 @@ class Ks_Origin extends Module implements WidgetInterface
     }
 
     /**
-     * Adds the global color, typography, and product card settings to every template, under
-     * $modules.ks_origin: PrestaShop gives each module's return value to the templates as
+     * Adds the global CSS variable overrides (colors, typography, layout & borders), font
+     * preloads/@font-face rules, and product card settings to every template under
+     * $modules.ks_origin: PrestaShop gives each module's return value to templates as
      * $modules.<module>.
      */
     public function hookActionFrontControllerSetVariables(): array
     {
+        $typography = KsOriginTypographySettings::getVariables();
+
         return [
-            'colors' => KsOriginColorSettings::getVariables(),
-            'typography' => KsOriginTypographySettings::getVariables(),
+            'css_vars' => array_merge(
+                KsOriginColorSettings::getVariables(),
+                $typography['css_vars'],
+                KsOriginLayoutSettings::getVariables()
+            ),
+            'typography' => [
+                'preloads' => $typography['preloads'],
+                'font_faces' => $typography['font_faces'],
+            ],
             'product_card' => KsOriginProductCardSettings::getVariables(),
         ];
     }
