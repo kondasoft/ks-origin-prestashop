@@ -113,13 +113,17 @@ class KsFacets extends HTMLElement {
       this.render(await response.json());
 
       if (push) window.history.pushState({ ksFacets: true }, "", pageUrl);
-      if (scroll && this.getBoundingClientRect().top < 0) {
-        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        this.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      if (scroll) {
+        const topOffset = parseFloat(getComputedStyle(this).scrollMarginTop) || 0;
+
+        if (this.getBoundingClientRect().top < topOffset) {
+          const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          this.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+        }
       }
 
       const focusTarget = focus?.(this) || (scroll ? this.querySelector("[data-facets-products]") : null);
-      focusTarget?.focus({ preventScroll: !scroll });
+      focusTarget?.focus({ preventScroll: true });
     } catch (error) {
       if (error.name === "AbortError") return;
 

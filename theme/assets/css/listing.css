@@ -165,8 +165,13 @@
 }
 
 /* While <ks-facets> loads a new page of results */
+ks-facets {
+  display: block;
+  scroll-margin-top: calc(var(--header-height, 0px) + 1rem);
+}
+
 .listing-products {
-  scroll-margin-top: 1rem;
+  scroll-margin-top: calc(var(--header-height, 0px) + 1rem);
   outline: none;
   transition: opacity 200ms ease-out;
 }

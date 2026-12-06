@@ -471,14 +471,14 @@ input[type="checkbox"]:not(.visually-hidden):checked {
 
 input[type="checkbox"]:not(.visually-hidden):checked::after {
   position: absolute;
-  top: 12%;
-  left: 40%;
-  width: 25%;
-  height: 55%;
+  top: 50%;
+  left: 50%;
+  width: 30%;
+  height: 54%;
   content: "";
   border: solid rgb(var(--color-background));
   border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
+  transform: translate(-50%, -60%) rotate(45deg);
 }
 
 /* A black or white check mark, whichever reads better on the accent color */

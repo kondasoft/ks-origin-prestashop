@@ -12,10 +12,10 @@
  *}
 <div class="listing-toolbar">
   <p class="listing-toolbar-count" data-facets-count>
-    {if $listing.pagination.total_items > 1}
-      {l s='There are %product_count% products.' d='Shop.Theme.Catalog' sprintf=['%product_count%' => $listing.pagination.total_items]}
-    {elseif $listing.pagination.total_items > 0}
-      {l s='There is 1 product.' d='Shop.Theme.Catalog'}
+    {if $listing.pagination.total_items == 1}
+      {l s='1 product' d='Shop.Theme.Catalog'}
+    {else}
+      {l s='%count% products' d='Shop.Theme.Catalog' sprintf=['%count%' => $listing.pagination.total_items]}
     {/if}
   </p>
 
