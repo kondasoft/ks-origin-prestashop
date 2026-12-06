@@ -1,8 +1,8 @@
 {**
- * Product card ("product miniature"): the image with a badge, the title, the rating, the price,
- * color swatches, and a button. Listing pages render it through catalog/_partials/productlist.tpl, and product modules
- * (ps_featuredproducts, ps_newproducts, ps_categoryproducts, ...) include this file directly, so it
- * must work on its own.
+ * Product card ("product miniature"): the image with a badge, the brand, the title, the rating,
+ * the price, color swatches, and a button. Listing pages render it through
+ * catalog/_partials/productlist.tpl, and product modules (ps_featuredproducts, ps_newproducts,
+ * ps_categoryproducts, ...) include this file directly, so it must work on its own.
  *
  * The title link covers the whole card (its ::after), so the card is one link and screen readers
  * read only the product name; the swatches sit above it and keep their own links.
@@ -12,8 +12,14 @@
  * main_variants (color swatches, each with name, url, html_color_code, and texture),
  * id_product_attribute (the default combination, 0 without combinations), add_to_cart_url (empty
  * when the product can't be added from a listing), available_for_order, and minimal_quantity. The
- * ks_origin module adds ks_origin: sold_out, and from_price for products whose combinations cost
- * different amounts (see Ks_Origin::hookActionPresentProductListing()).
+ * ks_origin module adds ks_origin: brand, sold_out, and from_price for products whose combinations
+ * cost different amounts (see its KsOriginProductCard).
+ *
+ * The card's settings (Modules > KS Origin > Configure > Product cards) are
+ * $modules.ks_origin.product_card: image_ratio, text_alignment, border_opacity, show_box_shadow,
+ * show_swatches, swatch_size, show_button, button_style, and button_size. Each has a default here,
+ * so the card works without the module. The module adds the brand only when the card shows it,
+ * and the rating template (modules/productcomments/) reads the review count's setting.
  *
  * The badge is "Sold out" or "Sale" only, not PrestaShop's other flags (New, Pack, Online only).
  *
@@ -26,11 +32,19 @@
  *}
 {$card = $product.ks_origin|default:[]}
 {$from_price = $card.from_price|default:null}
+{$settings = $modules.ks_origin.product_card|default:[]}
+{$image_ratio = $settings.image_ratio|default:'square'}
+{$border_opacity = $settings.border_opacity|default:0}
+{$button_class = "btn {$settings.button_size|default:'btn-sm'} {$settings.button_style|default:'btn-accent-solid'}"}
 
 <article
   class="product-card js-product-miniature"
   data-id-product="{$product.id_product}"
   data-id-product-attribute="{$product.id_product_attribute}"
+  data-text-alignment="{$settings.text_alignment|default:'left'}"
+  data-border-opacity="{$border_opacity}"
+  data-box-shadow="{if !empty($settings.show_box_shadow)}true{else}false{/if}"
+  style="--card-border-opacity: {$border_opacity / 100};"
 >
   <div class="product-card-image-block">
     {* The image sizes PrestaShop generates for products (theme.yml image_types). Cards are a
@@ -38,7 +52,7 @@
     {$image = $product.cover|default:$urls.no_picture_image}
     {if $image}
       <img
-        class="product-card-image aspect-ratio aspect-ratio-square"
+        class="product-card-image{if $image_ratio != 'adapt'} aspect-ratio aspect-ratio-{$image_ratio}{/if}"
         src="{$image.bySize.medium_default.url}"
         srcset="
           {$image.bySize.home_default.url} {$image.bySize.home_default.width}w,
@@ -60,6 +74,10 @@
       <span class="badge product-card-badge">{l s='Sale' d='Shop.Theme.Catalog'}</span>
     {/if}
   </div>
+
+  {if !empty($card.brand)}
+    <p class="product-card-brand">{$card.brand}</p>
+  {/if}
 
   <h3 class="product-card-title">
     <a class="product-card-title-link" href="{$product.url}">{$product.name}</a>
@@ -107,8 +125,13 @@
   {/if}
 
   {* Each swatch links to the product page with that color selected. *}
-  {if $product.main_variants}
-    <ul class="product-card-swatches" role="list" aria-label="{l s='Colors' d='Shop.Theme.Catalog'}">
+  {if $product.main_variants && $settings.show_swatches|default:true}
+    <ul
+      class="product-card-swatches"
+      role="list"
+      aria-label="{l s='Colors' d='Shop.Theme.Catalog'}"
+      style="--product-card-swatch-size: {$settings.swatch_size|default:20}px;"
+    >
       {foreach $product.main_variants as $variant}
         <li>
           <a
@@ -127,15 +150,15 @@
     </ul>
   {/if}
 
-  {if $product.show_price && !$configuration.is_catalog && $product.available_for_order}
+  {if $settings.show_button|default:true && $product.show_price && !$configuration.is_catalog && $product.available_for_order}
     <div class="product-card-form-block">
       {if !empty($card.sold_out)}
-        <button class="btn btn-sm btn-accent-solid" type="button" disabled>
+        <button class="{$button_class}" type="button" disabled>
           {l s='Sold out' d='Shop.Theme.Catalog'}
         </button>
       {elseif $product.id_product_attribute || !$product.add_to_cart_url}
         <a
-          class="btn btn-sm btn-accent-solid"
+          class="{$button_class}"
           href="{$product.url}"
           aria-label="{l s='Choose options for %product%' d='Shop.Theme.Catalog' sprintf=['%product%' => $product.name]}"
         >
@@ -147,7 +170,7 @@
           <input type="hidden" name="id_product" value="{$product.id_product}">
           <input type="hidden" name="qty" value="{$product.minimal_quantity|default:1}">
           <input type="hidden" name="add" value="1">
-          <button class="btn btn-sm btn-accent-solid" type="submit">
+          <button class="{$button_class}" type="submit">
             {l s='Add to cart' d='Shop.Theme.Actions'}
           </button>
         </form>

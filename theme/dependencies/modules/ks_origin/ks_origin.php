@@ -6,8 +6,11 @@
  * their own (ks_announcementbar).
  *
  * Each part is a class in classes/:
- * - KsOriginFooterSettings: the footer's settings (Modules > KS Origin > Configure), which the
- *   theme's footer reads with {widget_block name='ks_origin'}.
+ * - KsOriginColorSettings, KsOriginProductCardSettings, and KsOriginFooterSettings: the settings
+ *   panels of Modules > KS Origin > Configure (built on KsOriginSettings). Every template gets the
+ *   colors as $modules.ks_origin.colors and the product card settings as
+ *   $modules.ks_origin.product_card; the theme's footer reads the footer's with
+ *   {widget_block name='ks_origin'}.
  * - KsOriginFooterDefaults: footer content it fills in other modules on install.
  * - KsOriginAssets: the page's assets reduced to the theme's allowlists, for
  *   _partials/stylesheets.tpl and _partials/javascript.tpl.
@@ -17,15 +20,27 @@ if (!defined('_PS_VERSION_')) {
     exit;
 }
 
+require_once __DIR__ . '/classes/KsOriginSettings.php';
 require_once __DIR__ . '/classes/KsOriginAssets.php';
+require_once __DIR__ . '/classes/KsOriginColorSettings.php';
 require_once __DIR__ . '/classes/KsOriginFooterDefaults.php';
 require_once __DIR__ . '/classes/KsOriginFooterSettings.php';
 require_once __DIR__ . '/classes/KsOriginProductCard.php';
+require_once __DIR__ . '/classes/KsOriginProductCardSettings.php';
 
 use PrestaShop\PrestaShop\Core\Module\WidgetInterface;
 
 class Ks_Origin extends Module implements WidgetInterface
 {
+    /**
+     * The settings panels, in the order of the settings page.
+     */
+    private const SETTINGS = [
+        KsOriginColorSettings::class,
+        KsOriginProductCardSettings::class,
+        KsOriginFooterSettings::class,
+    ];
+
     public function __construct()
     {
         $this->name = 'ks_origin';
@@ -49,11 +64,14 @@ class Ks_Origin extends Module implements WidgetInterface
 
     public function install()
     {
-        if (!parent::install() || !$this->registerHook('actionPresentProductListing')) {
+        if (!parent::install() || !$this->registerHook(['actionFrontControllerSetVariables', 'actionPresentProductListing'])) {
             return false;
         }
 
-        KsOriginFooterSettings::installDefaults();
+        foreach (self::SETTINGS as $settings) {
+            $settings::installDefaults();
+        }
+
         KsOriginFooterDefaults::install();
 
         return true;
@@ -61,7 +79,9 @@ class Ks_Origin extends Module implements WidgetInterface
 
     public function uninstall()
     {
-        KsOriginFooterSettings::deleteAll();
+        foreach (self::SETTINGS as $settings) {
+            $settings::deleteAll();
+        }
 
         return parent::uninstall();
     }
@@ -71,17 +91,24 @@ class Ks_Origin extends Module implements WidgetInterface
      */
     public function getContent()
     {
-        $footerSettings = new KsOriginFooterSettings($this);
         $output = '';
+        $forms = '';
 
-        if (Tools::isSubmit(KsOriginFooterSettings::SUBMIT_ACTION)) {
-            $errors = $footerSettings->save();
-            $output = $errors
-                ? $this->displayError($errors)
-                : $this->displayConfirmation($this->trans('Settings updated.', [], 'Admin.Notifications.Success'));
+        foreach (self::SETTINGS as $class) {
+            /** @var KsOriginSettings $settings */
+            $settings = new $class($this);
+
+            if (Tools::isSubmit($class::SUBMIT_ACTION)) {
+                $errors = $settings->save();
+                $output = $errors
+                    ? $this->displayError($errors)
+                    : $this->displayConfirmation($this->trans('Settings updated.', [], 'Admin.Notifications.Success'));
+            }
+
+            $forms .= $settings->renderForm();
         }
 
-        return $output . $footerSettings->renderForm();
+        return $output . $forms;
     }
 
     /**
@@ -104,6 +131,19 @@ class Ks_Origin extends Module implements WidgetInterface
 
         return [
             'footer' => (new KsOriginFooterSettings($this))->getVariables((int) $this->context->language->id),
+        ];
+    }
+
+    /**
+     * Adds the global color overrides and product card settings to every template, as
+     * $modules.ks_origin.colors and $modules.ks_origin.product_card: PrestaShop gives each
+     * module's return value to the templates as $modules.<module>.
+     */
+    public function hookActionFrontControllerSetVariables(): array
+    {
+        return [
+            'colors' => KsOriginColorSettings::getVariables(),
+            'product_card' => KsOriginProductCardSettings::getVariables(),
         ];
     }
 

@@ -29,8 +29,9 @@ step.
 - A theme has no settings that merchants can edit; modules store those. KS Origin ships its own
   modules in `theme/dependencies/modules/`. Installing the theme from its zip copies them to
   `modules/`, and enabling the theme installs them.
-  - `ks_origin` holds the theme-wide settings, such as the footer's description, payment icons,
-    and credits (**Modules → KS Origin → Configure**). On install, it also fills in footer
+  - `ks_origin` holds the theme-wide settings (**Modules → KS Origin → Configure**): the product
+    cards (image shape, alignment, border, brand, swatches, button) and the footer's
+    description, payment icons, and credits. On install, it also fills in footer
     defaults in other modules when the shop has none yet: placeholder social links
     (ps_socialfollow) and a "Legal" link block (ps_linklist).
   - Each block that merchants place on pages is a module of its own, such as

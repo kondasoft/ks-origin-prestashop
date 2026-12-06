@@ -4,6 +4,8 @@
  * doesn't give it. ks_origin adds it to each product in a listing as ks_origin
  * (actionPresentProductListing):
  *
+ * - brand: the product's brand name, when the card shows brands (KsOriginProductCardSettings) and
+ *   the product has one, otherwise null. PrestaShop's listing data has only id_manufacturer.
  * - sold_out: no combination can be ordered: stock management is on, the product's stock (the sum
  *   of its combinations') is 0 or less, and it can't be ordered when out of stock.
  * - from_price: for a product whose combinations don't all cost the same, the lowest final price
@@ -23,6 +25,9 @@ class KsOriginProductCard
     public static function getData($product): array
     {
         return [
+            'brand' => KsOriginProductCardSettings::showsBrand() && !empty($product['id_manufacturer'])
+                ? (Manufacturer::getNameById((int) $product['id_manufacturer']) ?: null)
+                : null,
             'sold_out' => Configuration::get('PS_STOCK_MANAGEMENT')
                 && (int) $product['quantity_all_versions'] <= 0
                 && !$product['allow_oosp'],

@@ -4,20 +4,21 @@
  * description in the first column, the payment icons and the message below them, and the credits.
  * The theme's footer reads them with {widget_block name='ks_origin'} (see getVariables()).
  *
- * Holds the settings' keys and defaults, the back office form, and its validation.
+ * Holds the settings' keys and defaults, the back office form, and its validation (see
+ * KsOriginSettings).
  */
 if (!defined('_PS_VERSION_')) {
     exit;
 }
 
-class KsOriginFooterSettings
+class KsOriginFooterSettings extends KsOriginSettings
 {
     public const SUBMIT_ACTION = 'submitKsOriginFooter';
 
     /**
      * Configuration keys and defaults. The keys in MULTILANG_KEYS have one value per language.
      */
-    private const DEFAULTS = [
+    protected const DEFAULTS = [
         'KS_ORIGIN_FOOTER_DESCRIPTION' => 'Share store details, brand story, or customer care info with your shoppers.',
         'KS_ORIGIN_FOOTER_PAYMENT_ICONS' => 'visa,mastercard,amex,paypal,applepay,googlepay',
         'KS_ORIGIN_FOOTER_PAYMENT_MESSAGE' => 'Pay securely with trusted payment methods',
@@ -25,7 +26,7 @@ class KsOriginFooterSettings
         'KS_ORIGIN_FOOTER_SHOW_POWERED_BY' => 1,
     ];
 
-    private const MULTILANG_KEYS = [
+    protected const MULTILANG_KEYS = [
         'KS_ORIGIN_FOOTER_DESCRIPTION',
         'KS_ORIGIN_FOOTER_PAYMENT_MESSAGE',
     ];
@@ -50,44 +51,6 @@ class KsOriginFooterSettings
     private const MAX_DESCRIPTION_LENGTH = 500;
 
     private const MAX_PAYMENT_MESSAGE_LENGTH = 200;
-
-    /** @var Module */
-    private $module;
-
-    public function __construct(Module $module)
-    {
-        $this->module = $module;
-    }
-
-    /**
-     * Saves the defaults, keeping the settings the shop already has. hasKey() sees a value per
-     * language only when given a language.
-     */
-    public static function installDefaults(): void
-    {
-        $idLangDefault = (int) Configuration::get('PS_LANG_DEFAULT');
-
-        foreach (self::DEFAULTS as $key => $value) {
-            $multilang = in_array($key, self::MULTILANG_KEYS, true);
-
-            if (Configuration::hasKey($key, $multilang ? $idLangDefault : null)) {
-                continue;
-            }
-
-            if ($multilang) {
-                $value = array_fill_keys(Language::getIDs(false), $value);
-            }
-
-            Configuration::updateValue($key, $value);
-        }
-    }
-
-    public static function deleteAll(): void
-    {
-        foreach (array_keys(self::DEFAULTS) as $key) {
-            Configuration::deleteByName($key);
-        }
-    }
 
     /**
      * The settings for a language: description and payment_message (plain text, empty to hide
@@ -153,10 +116,7 @@ class KsOriginFooterSettings
             $paymentIcons[] = ['id' => $name, 'name' => $label];
         }
 
-        $switchValues = [
-            ['id' => 'active_on', 'value' => 1, 'label' => $this->trans('Yes', [], 'Admin.Global')],
-            ['id' => 'active_off', 'value' => 0, 'label' => $this->trans('No', [], 'Admin.Global')],
-        ];
+        $switchValues = $this->getSwitchValues();
 
         $form = [
             'form' => [
@@ -207,46 +167,18 @@ class KsOriginFooterSettings
             ],
         ];
 
-        $context = Context::getContext();
-        $helper = new HelperForm();
-        $helper->module = $this->module;
-        $helper->name_controller = $this->module->name;
-        $helper->table = 'module';
-        $helper->identifier = 'id_module';
-        $helper->token = Tools::getAdminTokenLite('AdminModules');
-        $helper->currentIndex = AdminController::$currentIndex . '&configure=' . $this->module->name;
-        $helper->submit_action = self::SUBMIT_ACTION;
-        $helper->default_form_language = (int) Configuration::get('PS_LANG_DEFAULT');
-        $helper->allow_employee_form_lang = (int) Configuration::get('PS_BO_ALLOW_EMPLOYEE_FORM_LANG');
-        $helper->tpl_vars = [
-            'fields_value' => $this->getFormValues(),
-            'languages' => $context->controller->getLanguages(),
-            'id_language' => (int) $context->language->id,
-        ];
-
-        return $helper->generateForm([$form]);
+        return $this->generateForm($form, $this->getPaymentIconValues());
     }
 
     /**
-     * Form values: the submitted ones after a failed save, otherwise the saved settings.
+     * The payment icon checkboxes, one value per icon (KS_ORIGIN_FOOTER_PAYMENT_ICONS_<name>): the
+     * saved choice, or the submitted one after a failed save.
      */
-    private function getFormValues(): array
+    private function getPaymentIconValues(): array
     {
-        $values = [];
-
-        foreach (array_keys(self::DEFAULTS) as $key) {
-            if (in_array($key, self::MULTILANG_KEYS, true)) {
-                foreach (Language::getIDs(false) as $idLang) {
-                    $values[$key][$idLang] = Tools::getValue($key . '_' . $idLang, Configuration::get($key, $idLang));
-                }
-            } else {
-                $values[$key] = Tools::getValue($key, Configuration::get($key));
-            }
-        }
-
-        // Checkboxes: one value per icon, KS_ORIGIN_FOOTER_PAYMENT_ICONS_<name>.
         $chosen = explode(',', (string) Configuration::get('KS_ORIGIN_FOOTER_PAYMENT_ICONS'));
         $submitted = Tools::isSubmit(self::SUBMIT_ACTION);
+        $values = [];
 
         foreach (array_keys(self::PAYMENT_ICONS) as $name) {
             $field = 'KS_ORIGIN_FOOTER_PAYMENT_ICONS_' . $name;
@@ -271,11 +203,5 @@ class KsOriginFooterSettings
         }
 
         return $icons;
-    }
-
-    // Each call names its domain, so PrestaShop's translation extractor finds the string.
-    private function trans(string $id, array $parameters, string $domain): string
-    {
-        return $this->module->getTranslator()->trans($id, $parameters, $domain);
     }
 }

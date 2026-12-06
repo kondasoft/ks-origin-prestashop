@@ -316,6 +316,17 @@ ks-collapse + ks-collapse {
   --button-focus-color: rgb(var(--color-accent));
 }
 
+.btn-accent-outline {
+  --button-color: rgb(var(--color-accent));
+  --button-background: transparent;
+  --button-hover-color: rgb(var(--color-accent) / 0.8);
+  --button-hover-background: transparent;
+  --button-active-color: rgb(var(--color-accent) / 0.6);
+  --button-active-background: transparent;
+  --button-border-color: rgb(var(--color-accent));
+  --button-focus-color: rgb(var(--color-accent));
+}
+
 .btn-text-solid {
   --button-color: rgb(var(--color-background));
   --button-background: rgb(var(--color-text));

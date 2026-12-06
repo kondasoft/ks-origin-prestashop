@@ -50,6 +50,17 @@
   {include file='_partials/stylesheets.tpl' stylesheets=$stylesheets}
 {/block}
 
+{* Global color overrides from Modules > KS Origin > Configure > Colors. *}
+{if !empty($modules.ks_origin.colors)}
+  <style>
+    :root {
+      {foreach from=$modules.ks_origin.colors item=rgb key=property}
+        {$property}: {$rgb};
+      {/foreach}
+    }
+  </style>
+{/if}
+
 {block name='javascript_head'}
   {include file='_partials/javascript.tpl' position='head' javascript=$javascript vars=$js_custom_vars}
 {/block}
