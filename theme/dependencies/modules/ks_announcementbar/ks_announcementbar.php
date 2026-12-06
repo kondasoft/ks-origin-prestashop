@@ -3,6 +3,7 @@
  * KS Announcement bar: a line of text above the header, on every page, with an optional link. Its
  * settings (Modules > KS Announcement bar > Configure) set the text and link per language, the font
  * size on mobile and desktop, the letter spacing, the colors, and the spacing above and below.
+ * Merchants hide it by leaving the text empty, or by disabling the module.
  *
  * It shows in the displayBanner hook (the KS Origin theme hooks it there when enabled, see the
  * theme's config/theme.yml). The theme styles its markup (views/templates/hook/announcement-bar.tpl)
@@ -29,7 +30,6 @@ class Ks_Announcementbar extends Module implements WidgetInterface
      * Configuration keys and defaults. The keys in MULTILANG_KEYS have one value per language.
      */
     private const DEFAULTS = [
-        'KS_ANNOUNCEMENTBAR_ENABLED' => 1,
         'KS_ANNOUNCEMENTBAR_TEXT' => 'Announce something important here',
         'KS_ANNOUNCEMENTBAR_LINK' => '',
         'KS_ANNOUNCEMENTBAR_FONT_SIZE_MOBILE' => 'fs-sm',
@@ -138,7 +138,7 @@ class Ks_Announcementbar extends Module implements WidgetInterface
     }
 
     /**
-     * announcement_bar for the current language, null when it is turned off or has no text: text,
+     * announcement_bar for the current language, null when it has no text in that language: text,
      * link, font sizes, letter spacing, colors (space-separated RGB, as the theme's CSS uses them),
      * and spacing (em).
      */
@@ -147,7 +147,7 @@ class Ks_Announcementbar extends Module implements WidgetInterface
         $idLang = (int) $this->context->language->id;
         $text = trim((string) Configuration::get('KS_ANNOUNCEMENTBAR_TEXT', $idLang));
 
-        if (!Configuration::get('KS_ANNOUNCEMENTBAR_ENABLED') || $text === '') {
+        if ($text === '') {
             return ['announcement_bar' => null];
         }
 
@@ -215,7 +215,6 @@ class Ks_Announcementbar extends Module implements WidgetInterface
             return array_values($errors);
         }
 
-        Configuration::updateValue('KS_ANNOUNCEMENTBAR_ENABLED', (int) (bool) Tools::getValue('KS_ANNOUNCEMENTBAR_ENABLED'));
         Configuration::updateValue('KS_ANNOUNCEMENTBAR_TEXT', $texts);
         Configuration::updateValue('KS_ANNOUNCEMENTBAR_LINK', $links);
         Configuration::updateValue('KS_ANNOUNCEMENTBAR_FONT_SIZE_MOBILE', $fontSizeMobile);
@@ -255,15 +254,6 @@ class Ks_Announcementbar extends Module implements WidgetInterface
                 ],
                 'description' => $this->trans('A line of text above the header, on every page.', [], 'Modules.Ksannouncementbar.Admin'),
                 'input' => [
-                    [
-                        'type' => 'switch',
-                        'label' => $this->trans('Show the announcement bar', [], 'Modules.Ksannouncementbar.Admin'),
-                        'name' => 'KS_ANNOUNCEMENTBAR_ENABLED',
-                        'values' => [
-                            ['id' => 'active_on', 'value' => 1, 'label' => $this->trans('Yes', [], 'Admin.Global')],
-                            ['id' => 'active_off', 'value' => 0, 'label' => $this->trans('No', [], 'Admin.Global')],
-                        ],
-                    ],
                     [
                         'type' => 'text',
                         'label' => $this->trans('Text', [], 'Modules.Ksannouncementbar.Admin'),
