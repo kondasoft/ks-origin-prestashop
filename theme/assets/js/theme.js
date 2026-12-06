@@ -11,7 +11,7 @@
 
 
 /*
-  Desktop header menu (_partials/header-menu.tpl), ported from KS Origin for Shopify.
+  Desktop header menu (_partials/header-menu.tpl).
   Opens a dropdown or mega menu on hover with a mouse, and with its chevron button on touch or
   keyboard (Arrow Down opens and focuses the first link, Escape closes). While a menu is open, a
   backdrop covers the page below the header.
@@ -153,7 +153,7 @@ customElements.define("ks-header-menu", KsHeaderMenu);
 
 
 /*
-  Mobile menu (_partials/mobile-menu.tpl), ported from KS Origin for Shopify's MobileMenuDialog.
+  Mobile menu (_partials/mobile-menu.tpl).
   The header's menu button ([data-toggle="mobile-menu-dialog"]) opens a panel that slides up
   below the header, with a backdrop. Links with child links slide in a submenu with a back
   button. While open, the page behind is inert and does not scroll. Escape closes the current
@@ -393,7 +393,7 @@ customElements.define("ks-mobile-menu", KsMobileMenu);
 
 
 /*
-  Collapsible panel, ported from KS Origin for Shopify's ThemeCollapse. Wraps a <details> with a
+  Collapsible panel. Wraps a <details> with a
   .collapse-details class and a .collapse-summary, and animates its height when it opens and
   closes. With data-collapse-mobile (footer columns), it is closed below 1200px and open from
   1200px, following the screen width.
@@ -523,7 +523,7 @@ customElements.define("ks-dropdown", KsDropdown);
 
 
 /*
-  Dialog, ported from KS Origin for Shopify's ThemeDialog. Wraps a <dialog class="dialog"> with an
+  Dialog. Wraps a <dialog class="dialog"> with an
   id and opens it as a modal from any button with data-toggle="<that id>". Buttons are found when
   clicked, so a button rendered again later (as <ks-facets> does with the toolbar) still works.
   Buttons with data-dialog-close, a click on the backdrop, and Escape close it; a drawer (.drawer)
@@ -652,8 +652,8 @@ customElements.define("ks-dialog", KsDialog);
 
 
 /*
-  Listing filters, sort orders, and pages without reloading (catalog/listing/product-list.tpl),
-  like KS Origin for Shopify's FacetedResults. Filter checkboxes (data-facets-url), links with
+  Listing filters, sort orders, and pages without reloading (catalog/listing/product-list.tpl).
+  Filter checkboxes (data-facets-url), links with
   data-facets-link (active filter chips, Clear all, sort options, page links), and the price
   filter load their URL with PrestaShop's from-xhr parameter. PrestaShop then answers with JSON
   holding each part of the listing rendered again, and this element puts them in its containers:

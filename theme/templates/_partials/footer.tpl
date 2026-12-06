@@ -1,6 +1,6 @@
 {**
- * Site footer, laid out like KS Origin for WooCommerce: a brand column, the link columns, then a
- * bottom row with the copyright, policy links, credits, and payment icons, in that order.
+ * Site footer: a brand column, the link columns, then a bottom row with the copyright, policy
+ * links, credits, and payment icons, in that order.
  *
  * The brand column comes first and does not collapse. It shows the shop name, the description of
  * the theme's ks_origin module, the store details of the ps_contactinfo module (Shop Parameters >
@@ -97,7 +97,6 @@
           </ul>
         {/if}
 
-        {* 16px, the size of the social icons in the KS Origin for Shopify footer *}
         {include file='_partials/social-icons.tpl' links=$footer_social_links size=16 class='footer-social'}
       </div>
 

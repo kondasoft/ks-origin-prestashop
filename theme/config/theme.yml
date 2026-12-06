@@ -61,6 +61,11 @@ global_settings:
       width: 180
       height: 180
       scope: [categories]
+    # The category page header image (catalog/_partials/category-header.tpl), cropped there to 16:9.
+    category_cover:
+      width: 1200
+      height: 1200
+      scope: [categories]
 
 theme_settings:
   default_layout: layout-full-width

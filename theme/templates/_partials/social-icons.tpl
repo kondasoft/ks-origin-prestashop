@@ -1,8 +1,8 @@
 {**
- * Social media icon links, with the icons of KS Origin for Shopify. The links come from the
- * ps_socialfollow module (Modules > Social media follow links), whose data is keyed by network:
- * facebook, twitter, rss, youtube, pinterest, vimeo, instagram, linkedin, tiktok, discord. Each has
- * label and url. Networks without an icon of their own (Vimeo, Discord) get a generic link icon.
+ * Social media icon links. The links come from the ps_socialfollow module (Modules > Social media
+ * follow links), whose data is keyed by network: facebook, twitter, rss, youtube, pinterest, vimeo,
+ * instagram, linkedin, tiktok, discord. Each has label and url. Networks without an icon of their
+ * own (Vimeo, Discord) get a generic link icon.
  *
  * Usage: {include file='_partials/social-icons.tpl' links=$social_links}
  * Parameters: links (required), size (icon size in pixels, default 18), class (wrapper class)

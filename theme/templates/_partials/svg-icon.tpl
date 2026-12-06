@@ -1,6 +1,6 @@
 {**
- * Decorative theme icon that inherits the surrounding text color. Same icons as KS Origin for
- * Shopify. Give the link or button around it an accessible name.
+ * Decorative theme icon that inherits the surrounding text color. Give the link or button around it
+ * an accessible name.
  *
  * Usage: {include file='_partials/svg-icon.tpl' icon='search'}
  * Parameters: icon (name, required), size (pixels, default 22), stroke (stroke width, default 1.5)
@@ -49,14 +49,12 @@
     <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-linecap="round" stroke-width="{$stroke}"></path>
   </svg>
 {elseif $icon == 'filters'}
-  {* Horizontal sliders, as on the Filters button of KS Origin for WooCommerce *}
   <svg aria-hidden="true" class="svg-icon svg-icon-filters" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path d="M20 7h-9m3 10H5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
     <circle cx="17" cy="17" r="3" stroke="currentColor" stroke-width="{$stroke}"></circle>
     <circle cx="7" cy="7" r="3" stroke="currentColor" stroke-width="{$stroke}"></circle>
   </svg>
 {elseif $icon == 'sort'}
-  {* Up and down arrows, as on the sort menu of KS Origin for WooCommerce *}
   <svg aria-hidden="true" class="svg-icon svg-icon-sort" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path d="m21 16-4 4-4-4m4 4V4M3 8l4-4 4 4M7 4v16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
   </svg>

@@ -1,7 +1,6 @@
 {**
- * Filter groups in the Filters drawer (catalog/_partials/facets-dialog.tpl), modeled on KS Origin
- * for Shopify's facets dialog. Overrides ps_facetedsearch's template; the module renders it into
- * $listing.rendered_facets.
+ * Filter groups in the Filters drawer (catalog/_partials/facets-dialog.tpl). Overrides
+ * ps_facetedsearch's template; the module renders it into $listing.rendered_facets.
  *
  * The module gives $displayedFacets (each with label, type, widgetType, multipleSelectionAllowed,
  * properties, and filters), $activeFilters, $clear_all_link, and $show_quantities. Each filter has

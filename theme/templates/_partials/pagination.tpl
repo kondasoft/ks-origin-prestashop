@@ -1,6 +1,6 @@
 {**
- * Page links, modeled on the pagination of KS Origin for Shopify: previous and next, the page
- * numbers, and an ellipsis for skipped pages. Shown only when there is more than one page.
+ * Page links: previous and next, the page numbers, and an ellipsis for skipped pages. Shown only
+ * when there is more than one page.
  *
  * $pagination comes from PrestaShop (on listings, $listing.pagination): should_be_displayed, and
  * pages, each with type (previous, next, page, or spacer), page (its number), url, clickable, and

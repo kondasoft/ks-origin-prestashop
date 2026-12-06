@@ -1,6 +1,6 @@
 {**
- * Site header, modeled on KS Origin for Shopify: a mobile row (menu button and search, logo,
- * account and cart) and a desktop row (logo, menu, then search, account, cart).
+ * Site header: a mobile row (menu button and search, logo, account and cart) and a desktop row
+ * (logo, menu, then search, account, cart).
  *
  * The search, account, and cart links use PrestaShop's own page URLs and cart data, so they need
  * no module. The menus show ps_mainmenu's links with the theme's markup: header-menu.tpl on

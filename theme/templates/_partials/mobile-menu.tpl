@@ -1,6 +1,5 @@
 {**
- * Mobile menu, modeled on KS Origin for Shopify's mobile-menu-dialog. Below 1200px, the header's
- * menu button opens it as a panel below the header.
+ * Mobile menu. Below 1200px, the header's menu button opens it as a panel below the header.
  *
  * Parameter: items, the top-level menu links from ps_mainmenu (see header.tpl).
  *

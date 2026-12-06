@@ -5,7 +5,7 @@
   tokens, element defaults, shared components (icons, collapsible panels, buttons, dropdowns, text
   fields, dialogs and drawers, badges), the shared layout (container, header, footer, page title,
   and notifications), and the catalog (listing toolbar, filters, product grid and cards, page
-  links). Values match KS Origin for Shopify and WooCommerce.
+  links).
 */
 
 
@@ -246,7 +246,7 @@ ks-collapse + ks-collapse {
 }
 
 
-/* Buttons, from KS Origin for Shopify. A style class (btn-text-outline, ...) sets the colors. */
+/* Buttons. A style class (btn-text-outline, ...) sets the colors. */
 .btn {
   position: relative;
   display: inline-flex;
@@ -403,7 +403,7 @@ ks-collapse + ks-collapse {
 }
 
 
-/* Text fields, from KS Origin for Shopify */
+/* Text fields */
 .input {
   box-sizing: border-box;
   display: block;
@@ -435,8 +435,7 @@ ks-collapse + ks-collapse {
   outline-color: rgb(var(--color-text));
 }
 
-/* Checkboxes and radio buttons, as in KS Origin for WooCommerce and Shopify: filled with the
-   accent color when checked. A whole-pixel size (18px) keeps the check mark centered. */
+/* Checkboxes and radio buttons, filled with the accent color when checked. A whole-pixel size (18px) keeps the check mark centered. */
 input[type="checkbox"]:not(.visually-hidden),
 input[type="radio"]:not(.visually-hidden) {
   position: relative;
@@ -480,8 +479,8 @@ input[type="checkbox"]:not(.visually-hidden):checked {
 
 input[type="checkbox"]:not(.visually-hidden):checked::after {
   position: absolute;
-  top: 8%;
-  left: 33%;
+  top: 12%;
+  left: 40%;
   width: 25%;
   height: 55%;
   content: "";
@@ -526,7 +525,7 @@ input[type="radio"]:not(.visually-hidden):disabled {
 }
 
 
-/* Dialogs and drawers (ks-dialog in theme.js), from KS Origin for Shopify */
+/* Dialogs and drawers (ks-dialog in theme.js) */
 .dialog {
   --dialog-transition-duration: 300ms;
   --dialog-transition-easing: cubic-bezier(0.22, 1, 0.36, 1);
@@ -552,8 +551,11 @@ input[type="radio"]:not(.visually-hidden):disabled {
   display: none !important;
 }
 
+/* The pointer over the backdrop is the theme's close icon (svg-icon.tpl), in white: a click there
+   closes the dialog. */
 .dialog::backdrop {
   background: rgb(var(--color-text) / 0.5);
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5 5l10 10M15 5 5 15' stroke='%23ffffff' stroke-linecap='round' stroke-width='1.75'/%3E%3C/svg%3E") 12 12, pointer;
   opacity: 0;
   transition: opacity var(--dialog-transition-duration) var(--dialog-transition-easing);
 }
@@ -711,6 +713,24 @@ h1, h2, h3, h4, h5, h6 {
 .ls-tight { letter-spacing: var(--ls-tight); }
 .ls-normal { letter-spacing: var(--ls-normal); }
 .ls-loose { letter-spacing: var(--ls-loose); }
+
+/* Rich text from the back office editor (descriptions, CMS content) */
+.rte > :first-child {
+  margin-top: 0;
+}
+
+.rte > :last-child {
+  margin-bottom: 0;
+}
+
+.rte :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
+}
+
+.rte img {
+  border-radius: var(--border-radius);
+}
 
 
 /*
@@ -1365,8 +1385,105 @@ ks-mobile-menu[data-open="true"] .mobile-menu-backdrop {
 }
 
 
+/* Breadcrumb (_partials/breadcrumb.tpl) */
+.breadcrumb {
+  font-size: var(--fs-sm);
+}
+
+.breadcrumb-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.breadcrumb-item {
+  display: flex;
+  gap: 0.5em;
+}
+
+.breadcrumb-item + .breadcrumb-item::before {
+  content: "/";
+  opacity: 0.5;
+}
+
+.breadcrumb-link {
+  text-decoration: none;
+}
+
+.breadcrumb-link:hover {
+  text-decoration: underline;
+}
+
+
+/* Category page header (catalog/_partials/category-header.tpl): a band in the surface color, with
+   the image above the text, or beside it in the right half from 1200px */
+.category-header-band {
+  padding-top: 1.875rem;
+  padding-bottom: 1.875rem;
+  background-color: rgb(var(--color-surface));
+}
+
+.category-header {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.category-header-image {
+  border-radius: var(--border-radius);
+}
+
+.category-header-content {
+  display: grid;
+  gap: 0.5rem;
+  align-content: center;
+}
+
+.category-header-title {
+  font-size: 2.1rem;
+}
+
+.category-header-description {
+  max-width: 720px;
+}
+
+/* Spacing above the additional description, below the products */
+.category-additional-description {
+  margin-top: 2.5rem;
+}
+
+@media (min-width: 600px) {
+  .category-header-band {
+    padding-top: 2.5rem;
+    padding-bottom: 2.5rem;
+  }
+
+  .category-header-title {
+    font-size: 2.5rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .category-header-content {
+    gap: 0.75rem;
+  }
+
+  .category-header-with-image {
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .category-header-with-image .category-header-image {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
 /* Footer (_partials/footer.tpl). Its colors replace the page colors inside it, so everything in the
-   footer uses them. The defaults match the footer of KS Origin for Shopify. */
+   footer uses them. */
 .footer {
   --color-background: 10 10 10;
   --color-text: 255 255 255;
@@ -1696,14 +1813,17 @@ ks-mobile-menu[data-open="true"] .mobile-menu-backdrop {
 }
 
 
-/* Notifications */
-.notifications {
+/* Notifications (_partials/notifications.tpl). The container is on every page, so PrestaShop
+   can fill it; it takes space only when it holds a message. */
+.notifications:has(.alert) {
+  display: grid;
+  gap: 0.5rem;
   padding-top: 1rem;
+  padding-bottom: 1rem;
 }
 
 .alert {
   padding: 0.75rem 1rem;
-  margin-bottom: 0.5rem;
   border: 1px solid currentcolor;
   border-radius: var(--border-radius);
 }
@@ -1864,7 +1984,7 @@ ks-collapse.facet {
 .facet-summary {
   padding-right: 1em;
   padding-left: 1em;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .facet-content {

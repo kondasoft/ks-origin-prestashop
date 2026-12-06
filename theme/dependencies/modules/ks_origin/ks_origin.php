@@ -3,8 +3,8 @@
  * KS Origin theme module: stores the theme's settings that merchants edit in the back office
  * (Modules > KS Origin > Configure) and renders the parts of the storefront that use them.
  *
- * A PrestaShop theme has no settings of its own, so this module holds what KS Origin for Shopify
- * keeps in section settings. It ships with the theme in dependencies/modules/; enabling the
+ * A PrestaShop theme has no settings of its own, so this module holds the theme's merchant
+ * settings. It ships with the theme in dependencies/modules/; enabling the
  * theme installs it and hooks it to displayBanner (see config/theme.yml).
  *
  * Settings so far: the announcement bar, shown in the displayBanner hook above the header, and the
@@ -28,9 +28,7 @@ class Ks_Origin extends Module implements WidgetInterface
     private const MAX_SPACING = 160;
 
     /**
-     * Configuration keys and defaults. The announcement bar defaults match the KS Origin for
-     * Shopify demo, and the footer description the placeholder of KS Origin for WooCommerce. The
-     * keys in MULTILANG_KEYS have one value per language.
+     * Configuration keys and defaults. The keys in MULTILANG_KEYS have one value per language.
      */
     private const DEFAULTS = [
         'KS_ORIGIN_ANNOUNCEMENT_ENABLED' => 1,
@@ -51,10 +49,9 @@ class Ks_Origin extends Module implements WidgetInterface
     ];
 
     /**
-     * Payment icons the footer can show, with a message below them (KS_ORIGIN_FOOTER_PAYMENT_MESSAGE,
-     * the default of KS Origin for WooCommerce), by file name in the theme's assets/img/payment-icons/
-     * (the icons of KS Origin for WooCommerce). KS_ORIGIN_FOOTER_PAYMENT_ICONS stores the chosen
-     * ones, comma-separated, in this order.
+     * Payment icons the footer can show, with a message below them (KS_ORIGIN_FOOTER_PAYMENT_MESSAGE),
+     * by file name in the theme's assets/img/payment-icons/. KS_ORIGIN_FOOTER_PAYMENT_ICONS stores
+     * the chosen ones, comma-separated, in this order.
      */
     private const PAYMENT_ICONS = [
         'visa' => 'Visa',
@@ -82,8 +79,8 @@ class Ks_Origin extends Module implements WidgetInterface
 
     /**
      * Placeholder social links for the footer, stored in the ps_socialfollow module's settings:
-     * the networks KS Origin for Shopify fills in by default, as plain site addresses, as KS Origin
-     * for WooCommerce does. Set on install only when ps_socialfollow has no links at all.
+     * the main networks, as plain site addresses. Set on install only when ps_socialfollow has no
+     * links at all.
      */
     private const DEFAULT_SOCIAL_LINKS = [
         'BLOCKSOCIAL_FACEBOOK' => 'https://www.facebook.com',
@@ -332,7 +329,7 @@ class Ks_Origin extends Module implements WidgetInterface
             'letter_spacing' => $this->getChoice('KS_ORIGIN_ANNOUNCEMENT_LETTER_SPACING', self::LETTER_SPACINGS),
             'background_color' => $this->hexToRgb($this->getColor('KS_ORIGIN_ANNOUNCEMENT_BACKGROUND_COLOR')),
             'text_color' => $this->hexToRgb($this->getColor('KS_ORIGIN_ANNOUNCEMENT_TEXT_COLOR')),
-            // In em at 16px per em, like the Shopify theme's spacing settings.
+            // In em, at 16px per em.
             'padding_top' => $this->getSpacing('KS_ORIGIN_ANNOUNCEMENT_PADDING_TOP') / 16,
             'padding_bottom' => $this->getSpacing('KS_ORIGIN_ANNOUNCEMENT_PADDING_BOTTOM') / 16,
         ];

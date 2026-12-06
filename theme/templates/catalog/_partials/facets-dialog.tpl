@@ -1,10 +1,9 @@
 {**
- * Filters drawer, modeled on KS Origin for Shopify's facets dialog: the filter groups from
- * ps_facetedsearch ($listing.rendered_facets, see the theme's
- * modules/ps_facetedsearch/views/templates/front/catalog/facets.tpl) and a button that closes the
- * drawer on the results. The toolbar's Filters button ([data-toggle="facets-dialog"]) opens it;
- * <ks-dialog> in theme.js runs it, and <ks-facets> replaces the groups and the button's count
- * after each change.
+ * Filters drawer: the filter groups from ps_facetedsearch ($listing.rendered_facets, see the
+ * theme's modules/ps_facetedsearch/views/templates/front/catalog/facets.tpl) and a button that
+ * closes the drawer on the results. The toolbar's Filters button ([data-toggle="facets-dialog"])
+ * opens it; <ks-dialog> in theme.js runs it, and <ks-facets> replaces the groups and the button's
+ * count after each change.
  *
  * Usage: {include file='catalog/_partials/facets-dialog.tpl' listing=$listing}
  *}

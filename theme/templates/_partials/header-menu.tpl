@@ -1,5 +1,5 @@
 {**
- * Desktop menu, modeled on KS Origin for Shopify's header-desktop-menu.
+ * Desktop menu.
  *
  * Parameter: items, the top-level menu links from ps_mainmenu (see header.tpl).
  *

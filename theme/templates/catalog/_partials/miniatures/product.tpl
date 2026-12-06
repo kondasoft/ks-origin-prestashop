@@ -1,8 +1,8 @@
 {**
- * Product card ("product miniature"), modeled on the product card of KS Origin for Shopify: the
- * image with badges, the title, the price, and color swatches. Listing pages render it through
- * catalog/_partials/productlist.tpl, and product modules (ps_featuredproducts, ps_newproducts,
- * ps_categoryproducts, ...) include this file directly, so it must work on its own.
+ * Product card ("product miniature"): the image with badges, the title, the price, and color
+ * swatches. Listing pages render it through catalog/_partials/productlist.tpl, and product modules
+ * (ps_featuredproducts, ps_newproducts, ps_categoryproducts, ...) include this file directly, so it
+ * must work on its own.
  *
  * The title link covers the whole card (its ::after), so the card is one link and screen readers
  * read only the product name; the swatches sit above it and keep their own links.
