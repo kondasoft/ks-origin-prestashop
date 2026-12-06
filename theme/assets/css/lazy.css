@@ -8,9 +8,9 @@
   _partials/stylesheets.tpl switches it to all once it has loaded. It uses the tokens and
   components of theme.css.
 
-  This file can come before or after theme.css: with "Combine, compress and cache" on, PrestaShop
-  merges theme.css into a file printed after this one. So a rule here that overrides a theme.css
-  rule needs a more specific selector, not a later position.
+  This file can come before or after the other stylesheets: with "Combine, compress and cache"
+  on, PrestaShop merges them into a file printed after this one. So a rule here that overrides
+  one of theirs needs a more specific selector, not a later position.
 */
 
 
@@ -291,7 +291,7 @@
     opacity: 0.7;
   }
 
-  /* Backdrop below the header while a menu is open; theme.js sets its top edge. */
+  /* Backdrop below the header while a menu is open; header.js sets its top edge. */
   body[data-header-menu-open="true"]::after {
     content: "";
     position: fixed;

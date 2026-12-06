@@ -70,12 +70,22 @@ global_settings:
 theme_settings:
   default_layout: layout-full-width
 
-# Stylesheets besides assets/css/theme.css, which PrestaShop loads on every page. `all` is every
-# page; the other keys are page controllers. Each id must also be in the allowlist of
-# templates/_partials/stylesheets.tpl. Priority orders them: theme.css is 50, custom.css 1000.
+# Stylesheets and scripts besides assets/css/theme.css and assets/js/theme.js, which PrestaShop
+# loads on every page. `all` is every page; the other keys are page controllers. Each id must also
+# be in the allowlist of templates/_partials/stylesheets.tpl or javascript.tpl. Priority orders
+# them: theme.css and theme.js are 50, custom.css and custom.js 1000.
 assets:
   css:
     all:
+      - id: theme-header
+        path: assets/css/header.css
+        priority: 52
+      - id: theme-product-card
+        path: assets/css/product-card.css
+        priority: 54
+      - id: theme-footer
+        path: assets/css/footer.css
+        priority: 56
       # Loaded without holding up the first render: media "print" keeps it out of the merged file
       # of "Combine, compress and cache", and stylesheets.tpl switches it to all once it loads.
       - id: theme-lazy
@@ -93,3 +103,22 @@ assets:
     prices-drop: *listing_css
     manufacturer: *listing_css
     supplier: *listing_css
+  js:
+    # Registered like theme.js, for the end of <body> without defer, so "Combine, compress and
+    # cache" merges them (it leaves deferred files out); javascript.tpl prints them in the head
+    # with defer.
+    all:
+      - id: theme-header
+        path: assets/js/header.js
+        priority: 52
+    # Product listing pages
+    category: &listing_js
+      - id: theme-listing
+        path: assets/js/listing.js
+        priority: 60
+    search: *listing_js
+    new-products: *listing_js
+    best-sales: *listing_js
+    prices-drop: *listing_js
+    manufacturer: *listing_js
+    supplier: *listing_js

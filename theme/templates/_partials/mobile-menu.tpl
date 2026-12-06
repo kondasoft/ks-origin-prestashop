@@ -4,7 +4,7 @@
  * Parameter: items, the top-level menu links from ps_mainmenu (see header.tpl).
  *
  * A link with child links is a button that slides in its submenu, with a back button at the top;
- * links go up to three levels, like the desktop mega menu. theme.js (<ks-mobile-menu>) opens and
+ * links go up to three levels, like the desktop mega menu. header.js (<ks-mobile-menu>) opens and
  * closes the panel and its submenus.
  *}
 {if $items}

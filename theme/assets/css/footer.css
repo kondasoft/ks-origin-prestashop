@@ -1,0 +1,247 @@
+/*
+  KS Origin footer stylesheet
+
+  The site footer (_partials/footer.tpl): the brand column, the link columns, and the bottom row.
+  PrestaShop loads it on every page, before the page renders (config/theme.yml): on short pages
+  the footer is on the first screen. The social and payment icons are in lazy.css.
+*/
+
+
+/* Footer (_partials/footer.tpl). Its colors replace the page colors inside it, so everything in the
+   footer uses them. */
+.footer {
+  --color-background: 10 10 10;
+  --color-text: 255 255 255;
+  --color-accent: 102 165 203;
+  padding-top: 3.75rem;
+  padding-bottom: 3.125rem;
+  color: rgb(var(--color-text));
+  background-color: rgb(var(--color-background));
+  border-top: 1px solid rgb(var(--color-text) / var(--border-opacity));
+}
+
+.footer a {
+  text-decoration: none;
+  transition: color 200ms ease-out;
+}
+
+.footer a:hover {
+  color: rgb(var(--color-text) / 0.8);
+}
+
+.footer a:active {
+  color: rgb(var(--color-text) / 0.6);
+}
+
+/* Columns: the brand column, then the link columns (_partials/footer-block.tpl), one below another
+   and collapsed on phones and tablets */
+.footer-blocks {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Brand column: shop name, store details, and social links */
+.footer-brand {
+  min-width: 0;
+  padding-bottom: 2rem;
+}
+
+.footer-brand-name {
+  margin: 0 0 0.875rem;
+  font-family: var(--font-heading-family);
+  font-size: var(--fs-2xl);
+  font-weight: var(--font-heading-weight);
+  line-height: var(--heading-line-height);
+}
+
+.footer-brand-description,
+.footer-brand-text {
+  max-width: 22rem;
+  margin: 0;
+  color: rgb(var(--color-text) / 0.75);
+}
+
+.footer-brand-description + .footer-brand-text {
+  margin-top: 0.75em;
+}
+
+.footer-brand-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+  padding: 0;
+  margin: 0.75em 0 0;
+  list-style: none;
+}
+
+.footer-brand-contact a {
+  color: rgb(var(--color-text) / 0.75);
+}
+
+.footer-brand-contact a:hover {
+  color: rgb(var(--color-text));
+}
+
+/* Adjacent columns share one border. */
+.footer-block + .footer-block .footer-block-collapse {
+  border-top: 0;
+}
+
+.footer-block-collapse .collapse-summary {
+  padding: 1em 0;
+}
+
+.footer-block-title,
+.footer-block-heading {
+  font-family: var(--font-heading-family);
+  font-weight: var(--font-heading-weight);
+}
+
+.footer-block-heading {
+  display: none;
+  font-size: var(--fs-xl);
+}
+
+.footer-block-content {
+  padding-top: 0;
+  padding-bottom: 1.25em;
+}
+
+.footer-menu-list {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.footer-menu-list a {
+  display: block;
+  padding: 0.5em 0;
+}
+
+/* Bottom row: copyright, policy links, payment icons, and credits */
+.footer-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 2.5rem;
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+.footer-copyright {
+  margin: 0;
+  color: rgb(var(--color-text) / 0.75);
+}
+
+/* Policy links, separated by middle dots */
+.footer-policy-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.375em 0;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.footer-policy-list li {
+  display: inline-flex;
+  align-items: center;
+}
+
+.footer-policy-list li:not(:last-child)::after {
+  margin-inline: 0.625em;
+  color: rgb(var(--color-text) / 0.45);
+  content: "\00b7";
+}
+
+.footer-policy-list a {
+  color: rgb(var(--color-text) / 0.8);
+}
+
+.footer-policy-list a:hover {
+  color: rgb(var(--color-text));
+}
+
+.footer-credits {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.25em 0.375em;
+  padding: 0.25em 0.75em;
+  margin: 0.25em 0 0;
+  background-color: rgb(var(--color-text) / 0.1);
+  border-radius: var(--border-radius);
+}
+
+.footer-credits-separator {
+  color: rgb(var(--color-text) / 0.45);
+}
+
+.footer-heart {
+  display: inline-flex;
+  margin: 0 0.125em;
+  color: #dc2626;
+  transform: translateY(2px) scale(1.1);
+}
+
+@media (min-width: 1200px) {
+  /* A wider brand column, then one equal column per link column, as many as there are. Other
+     module output wraps to its own full-width row. */
+  .footer-blocks {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 2.5rem;
+  }
+
+  .footer-blocks > * {
+    flex: 0 0 100%;
+  }
+
+  .footer-blocks > .footer-brand {
+    flex: 1.35 1 0;
+    padding-bottom: 0;
+  }
+
+  .footer-blocks > .footer-block {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .footer-block-collapse {
+    border: 0;
+  }
+
+  .footer-block-collapse .collapse-details {
+    overflow: visible;
+  }
+
+  .footer-block-collapse .collapse-summary {
+    display: none;
+  }
+
+  .footer-block-heading {
+    display: block;
+    margin: 0 0 0.6em;
+  }
+
+  .footer-block-content {
+    padding-bottom: 0;
+  }
+
+  .footer-bottom {
+    padding-top: 3em;
+    margin-top: 3em;
+    border-top: 1px solid rgb(var(--color-text) / var(--border-opacity));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer a {
+    transition: none;
+  }
+}

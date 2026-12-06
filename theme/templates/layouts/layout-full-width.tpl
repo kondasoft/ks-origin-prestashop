@@ -34,7 +34,7 @@
     {/block}
 
     {block name='javascript_bottom'}
-      {include file='_partials/javascript.tpl' position='bottom' javascript=$javascript.bottom}
+      {include file='_partials/javascript.tpl' position='bottom' javascript=$javascript}
     {/block}
 
     {hook h='displayBeforeBodyClosingTag'}

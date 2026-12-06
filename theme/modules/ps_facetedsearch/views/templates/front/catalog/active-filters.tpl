@@ -4,7 +4,7 @@
  * $listing.rendered_active_filters, and renders nothing when no filter is active.
  *
  * Each of $activeFilters has facetLabel, label, and nextEncodedFacetsURL (the listing URL without
- * that filter). <ks-facets> in theme.js loads the links in place.
+ * that filter). <ks-facets> in listing.js loads the links in place.
  *}
 {if $activeFilters|count}
   <div class="active-filters">

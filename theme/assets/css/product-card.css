@@ -1,0 +1,169 @@
+/*
+  KS Origin product card stylesheet
+
+  The product grid (catalog/_partials/productlist.tpl) and the product card
+  (catalog/_partials/miniatures/product.tpl). PrestaShop loads it on every page, before the page
+  renders (config/theme.yml): listing pages show products, and so do modules on other pages
+  (featured products on the home page, related products, the cart).
+*/
+
+
+/* Product grid (catalog/_partials/productlist.tpl): 2 columns, 4 from 1200px */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.product-grid-item {
+  min-width: 0;
+}
+
+@media (min-width: 1200px) {
+  .product-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2.5rem 1.5rem;
+  }
+}
+
+/* Product card (catalog/_partials/miniatures/product.tpl) */
+.product-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  color: rgb(var(--color-text));
+  border-radius: var(--border-radius);
+}
+
+.product-card-image-block {
+  position: relative;
+  padding-bottom: 0.75rem;
+}
+
+.product-card-image {
+  background-color: rgb(var(--color-text) / 0.05);
+  border-radius: var(--border-radius);
+  transition: opacity 200ms ease-out;
+}
+
+.product-card-badges {
+  position: absolute;
+  top: 0.75em;
+  right: 0.75em;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25em;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.product-card-title {
+  margin: 0;
+  padding-bottom: 0.5rem;
+  font-size: var(--fs-md);
+}
+
+.product-card-title-link {
+  text-decoration: none;
+  outline: 0;
+}
+
+/* The title link covers the whole card. */
+.product-card-title-link::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  border-radius: var(--border-radius);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+.product-card-title-link:focus-visible::after {
+  outline-color: currentcolor;
+}
+
+.product-card-price-block {
+  padding-bottom: 0.875rem;
+}
+
+.product-card-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5em;
+  margin: 0;
+  font-weight: 500;
+  line-height: normal;
+}
+
+.product-card-price-sale {
+  color: rgb(var(--color-accent));
+}
+
+.product-card-price-compare {
+  color: rgb(var(--color-text) / 0.6);
+}
+
+/* Color swatches, 20px, above the card's title link */
+.product-card-swatches {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0 0 1.375rem;
+  margin: 0;
+  list-style: none;
+}
+
+.product-card-swatch {
+  display: flex;
+  width: 20px;
+  height: 20px;
+  padding: 1px;
+  border: 1px solid rgb(var(--color-text) / 0.2);
+  border-radius: 50%;
+  outline: 1px solid transparent;
+  transition: border-color 200ms ease-out;
+}
+
+.product-card-swatch:focus-visible {
+  outline-color: rgb(var(--color-text));
+}
+
+.product-card-swatch-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-position: center;
+  background-size: cover;
+  border-radius: 50%;
+}
+
+@media (hover: hover) {
+  .product-card-swatch:hover {
+    border-color: rgb(var(--color-text) / 0.6);
+  }
+
+  .product-card:has(.product-card-title-link:hover) .product-card-image {
+    opacity: 0.85;
+  }
+}
+
+.product-card:has(.product-card-title-link:active) .product-card-image {
+  opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card-image,
+  .product-card-swatch {
+    transition: none;
+  }
+}

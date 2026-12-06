@@ -5,7 +5,7 @@
  *
  * A top-level link with child links opens a dropdown. If any child has links of its own, it opens a
  * mega menu instead: one column per child, with its links, or its menu image when it has none.
- * theme.js (<ks-header-menu>) opens and closes the panels.
+ * header.js (<ks-header-menu>) opens and closes the panels.
  *}
 {if $items}
   <ks-header-menu class="header-nav">

@@ -8,7 +8,7 @@
  * rendered_active_filters.
  *
  * The toolbar (product count, Filters, and Sort), the active filters, the product grid with its
- * page links, and the Filters drawer. <ks-facets> in theme.js loads filters, sort orders, and pages
+ * page links, and the Filters drawer. <ks-facets> in listing.js loads filters, sort orders, and pages
  * without reloading: PrestaShop returns each part rendered again (see products-top.tpl,
  * products.tpl, and the theme's ps_facetedsearch templates), and the [data-facets-*] containers
  * receive them.

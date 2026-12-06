@@ -6,7 +6,7 @@
  * pages, each with type (previous, next, page, or spacer), page (its number), url, clickable, and
  * current. Previous and next are left out on the first and last page.
  *
- * data-facets-link lets <ks-facets> (theme.js) load listing pages in place; elsewhere it does nothing.
+ * data-facets-link lets <ks-facets> (listing.js) load listing pages in place; elsewhere it does nothing.
  *
  * Usage: {include file='_partials/pagination.tpl' pagination=$listing.pagination}
  *}

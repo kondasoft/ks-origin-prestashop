@@ -1,5 +1,6 @@
 {**
- * Scripts for the page, in the head or at the end of <body>.
+ * Scripts for the page: in the head, the files with defer and the head's inline scripts; at the
+ * end of <body>, that position's inline scripts.
  *
  * PrestaShop and every installed module register their JavaScript on every page, whether or not
  * their content shows there. KS Origin prints only the scripts and JavaScript variables in the
@@ -15,28 +16,40 @@
  * per position (head-js-ccc, bottom-js-ccc), which then holds only the allowed ones. Without the
  * module's files, the list is PrestaShop's.
  *
- * Usage: {include file='_partials/javascript.tpl' position='head' javascript=$javascript.head vars=$js_custom_vars}
- * Parameters: position (head or bottom), javascript (PrestaShop's list for that position), vars
+ * PrestaShop registers theme.js and custom.js for the end of <body>, and the theme registers its
+ * other scripts there too (config/theme.yml). The head prints those files with defer: the browser fetches them
+ * while it reads the page and runs them in order once it has read it. They are registered without
+ * defer, which "Combine, compress and cache" needs to merge them (it leaves deferred files out);
+ * defer is added here, when printing. Files already registered with async or defer keep it.
+ *
+ * Usage: {include file='_partials/javascript.tpl' position='head' javascript=$javascript vars=$js_custom_vars}
+ * Parameters: position (head or bottom), javascript (PrestaShop's lists for both positions), vars
  *}
 {* theme-main: assets/js/theme.js
+   theme-header: assets/js/header.js, on every page (config/theme.yml)
+   theme-listing: assets/js/listing.js, on product listing pages (config/theme.yml)
    theme-custom: assets/js/custom.js, a merchant's own additions (only if the file exists) *}
-{$allowed_scripts = ['theme-main', 'theme-custom']}
+{$allowed_scripts = ['theme-main', 'theme-header', 'theme-listing', 'theme-custom']}
 {$allowed_vars = []}
 
 {widget_block name='ks_origin' hook='ksOriginAssets' allowed_scripts=$allowed_scripts}
-  {if isset($ks_origin_javascript[$position])}
-    {$page_scripts = $ks_origin_javascript[$position]}
+  {if isset($ks_origin_javascript)}
+    {$page_scripts = $ks_origin_javascript}
   {else}
     {$page_scripts = $javascript}
   {/if}
 
-  {foreach $page_scripts.external as $js}
-    {if $js.id|in_array:$allowed_scripts || $js.id == "`$position`-js-ccc"}
-      <script src="{$js.uri}" {$js.attribute}></script>
-    {/if}
-  {/foreach}
+  {if $position == 'head'}
+    {foreach ['head', 'bottom'] as $file_position}
+      {foreach $page_scripts[$file_position].external as $js}
+        {if $js.id|in_array:$allowed_scripts || $js.id == "`$file_position`-js-ccc"}
+          <script src="{$js.uri}" {if $js.attribute}{$js.attribute}{else}defer{/if}></script>
+        {/if}
+      {/foreach}
+    {/foreach}
+  {/if}
 
-  {foreach $page_scripts.inline as $js}
+  {foreach $page_scripts[$position].inline as $js}
     {if $js.id|in_array:$allowed_scripts}
       <script>
         {$js.content nofilter}

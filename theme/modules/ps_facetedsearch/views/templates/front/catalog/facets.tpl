@@ -8,7 +8,7 @@
  * nextEncodedFacetsURL: the listing URL with that filter turned on or off. PrestaShop puts every
  * filter in one q parameter (q=Color-Blue/Size-Small), which a form can't build, so each option is
  * a checkbox (a radio for single-choice facets) that carries its URL in data-facets-url, and
- * <ks-facets> in theme.js loads that URL when it changes. The price facet (widgetType slider) has
+ * <ks-facets> in listing.js loads that URL when it changes. The price facet (widgetType slider) has
  * from and to fields that <ks-price-filter> turns into the module's URL format.
  *
  * The groups are found again after an update by data-facet, to keep closed groups closed.

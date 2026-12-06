@@ -40,8 +40,10 @@ step.
   filter templates set which filters show on which categories and pages (**Modules → Faceted
   search → Configure**); a category without a template shows no Filters button. The theme draws
   the filters in a Filters drawer and loads filtered, sorted, and other pages without reloading.
-- PrestaShop always loads `assets/css/theme.css` and `assets/js/theme.js`, after its own
-  `themes/core.js` (jQuery and the `prestashop` object with its events).
+- PrestaShop always registers `assets/css/theme.css` and `assets/js/theme.js`; the theme adds its
+  other stylesheets and scripts in `config/theme.yml` (`assets`), for every page or for some
+  pages. Its own `themes/core.js` (jQuery and the `prestashop` object) is registered too, but the
+  theme doesn't print it (see `_partials/javascript.tpl`).
 - When a theme is enabled, PrestaShop validates it and saves a copy of `theme.yml` in
   `config/themes/<theme>/`. Changes to `theme.yml` take effect only after enabling the theme
   again.

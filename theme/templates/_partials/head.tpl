@@ -51,7 +51,7 @@
 {/block}
 
 {block name='javascript_head'}
-  {include file='_partials/javascript.tpl' position='head' javascript=$javascript.head vars=$js_custom_vars}
+  {include file='_partials/javascript.tpl' position='head' javascript=$javascript vars=$js_custom_vars}
 {/block}
 
 {* Output of the displayHeader hook: tags modules add to <head>, such as analytics. *}

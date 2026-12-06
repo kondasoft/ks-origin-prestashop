@@ -1,7 +1,7 @@
 {**
  * The product grid and page links of a listing, or a message when no product matches.
  * catalog/listing/product-list.tpl includes it, and PrestaShop renders it on its own
- * ($rendered_products) when <ks-facets> in theme.js loads a filtered, sorted, or other page.
+ * ($rendered_products) when <ks-facets> in listing.js loads a filtered, sorted, or other page.
  *
  * Usage: {include file='catalog/_partials/products.tpl' listing=$listing}
  *}

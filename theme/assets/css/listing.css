@@ -4,7 +4,7 @@
   The product listing pages: category, search, new products, best sellers, prices drop, brand,
   and supplier (config/theme.yml loads it there, before the page renders). The category header,
   the toolbar with its sort menu, the active filters, and the loading and empty states. The
-  product grid and card are in theme.css, as modules show them on other pages too; the Filters
+  product grid and card are in product-card.css, as modules show them on other pages too; the Filters
   drawer and the page links are in lazy.css.
 */
 
