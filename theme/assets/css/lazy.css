@@ -705,6 +705,13 @@ ks-collapse.facet {
   margin: 1rem 0 0 calc((44px - 16px) / -2);
 }
 
+/* Share dialog (_partials/share-button.tpl): the link and a full-width Copy link button */
+.share-dialog-input,
+.share-dialog-copy {
+  width: 100%;
+}
+
+
 /* Social icon links (_partials/social-icons.tpl) */
 .social-icons {
   display: flex;

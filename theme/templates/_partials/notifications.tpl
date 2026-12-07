@@ -7,7 +7,7 @@
   <div id="notifications" class="container notifications">
     {foreach ['error', 'warning', 'success', 'info'] as $type}
       {if $notifications.$type}
-        <div class="alert alert-{$type}" role="{if $type == 'error'}alert{else}status{/if}">
+        <div class="alert alert-with-icon alert-{$type}" role="{if $type == 'error'}alert{else}status{/if}">
           {if $notifications.$type|count > 1}
             <ul>
               {foreach $notifications.$type as $notification}

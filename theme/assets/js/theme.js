@@ -3,9 +3,9 @@
 
   PrestaShop loads assets/js/theme.js on every storefront page, deferred from the head (see
   _partials/javascript.tpl), so it runs once the page has been read. It holds the components the
-  other scripts and templates build on: collapsible panels, dropdowns, dialogs, and quantity
-  inputs. header.js adds the menus on every page, listing.js the filters on product listing pages,
-  and product.js the product page's script (config/theme.yml).
+  other scripts and templates build on: collapsible panels, dropdowns, dialogs, quantity
+  inputs, and the share button. header.js adds the menus on every page, listing.js the filters
+  on product listing pages, and product.js the product page's script (config/theme.yml).
   The theme does not load PrestaShop's themes/core.js, so these files use no jQuery and no
   `prestashop` object.
 
@@ -363,3 +363,77 @@ class KsQuantityInput extends HTMLElement {
 }
 
 customElements.define("ks-quantity-input", KsQuantityInput);
+
+
+/*
+  Share button (_partials/share-button.tpl). Where the browser has a share sheet
+  (navigator.share), the button opens it and the click stops here, before ks-dialog sees it.
+  Elsewhere the click goes on to ks-dialog, which opens the dialog with the link; a share sheet
+  that fails, other than by the shopper closing it, opens the dialog too. Copy link copies the
+  link and reads "Copied" for two seconds.
+*/
+class KsShare extends HTMLElement {
+  connectedCallback() {
+    this.button = this.querySelector("[data-share-button]");
+    this.copyButton = this.querySelector("[data-share-copy]");
+    this.urlInput = this.querySelector("[data-share-url-input]");
+    this.dialogElement = this.querySelector("ks-dialog");
+
+    if (!this.button) return;
+
+    this.controller = new AbortController();
+    const { signal } = this.controller;
+
+    this.button.addEventListener("click", (event) => this.onShareClick(event), { signal });
+    this.copyButton?.addEventListener("click", () => this.onCopyClick(), { signal });
+  }
+
+  disconnectedCallback() {
+    this.controller?.abort();
+    window.clearTimeout(this.copyResetTimer);
+  }
+
+  async onShareClick(event) {
+    if (!navigator.share) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    try {
+      await navigator.share({
+        title: this.button.dataset.shareTitle,
+        url: this.button.dataset.shareUrl,
+      });
+    } catch (error) {
+      if (error.name === "AbortError") return;
+
+      this.dialogElement?.open(this.button);
+    }
+  }
+
+  async onCopyClick() {
+    if (!this.urlInput) return;
+
+    let copied = false;
+
+    try {
+      await navigator.clipboard.writeText(this.urlInput.value);
+      copied = true;
+    } catch {
+      // Without the clipboard API (an insecure origin, an old browser), select the link and copy
+      // the selection.
+      this.urlInput.select();
+      copied = document.execCommand("copy");
+    }
+
+    if (!copied) return;
+
+    this.copyButton.textContent = this.copyButton.dataset.textCopied;
+    window.clearTimeout(this.copyResetTimer);
+    this.copyResetTimer = window.setTimeout(() => {
+      this.copyButton.textContent = this.copyButton.dataset.textCopy;
+    }, 2000);
+  }
+}
+
+customElements.define("ks-share", KsShare);

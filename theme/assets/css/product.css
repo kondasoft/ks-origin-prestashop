@@ -2,8 +2,9 @@
   Product page stylesheet
 
   The product page (catalog/product.tpl and its catalog/_partials/product-*.tpl parts): the
-  image gallery next to the details (its full-screen viewer is in product-lazy.css), the price, options, quantity and Add to cart, stock status, pack
-  contents, quantity discounts, customization, collapsible panels, and the related products
+  image gallery next to the details (its full-screen viewer is in product-lazy.css), the
+  breadcrumb and title, price, options, quantity and Add to cart, stock status, pack contents,
+  quantity discounts, customization, reassurance, collapsible panels, and the related products
   below. Loads on product pages (config/theme.yml). The two-column layout starts at 1200px.
 */
 
@@ -13,7 +14,6 @@
   position: relative;
   display: grid;
   gap: 1.5rem;
-  margin-top: 1rem;
 }
 
 .product-media,
@@ -42,7 +42,7 @@
   .product {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
-    gap: 3rem;
+    gap: 2rem;
   }
 
   .product-media {
@@ -349,6 +349,11 @@
   text-decoration: underline;
 }
 
+/* The breadcrumb, brand, and title, closer together than the rest of the details */
+.product-header .breadcrumb {
+  margin-bottom: 0.75rem;
+}
+
 .product-title {
   margin: 0;
 }
@@ -650,6 +655,67 @@
   max-width: 120px;
   margin-bottom: 0.25rem;
   border-radius: var(--border-radius);
+}
+
+
+/* Modules' additional info below Add to cart (product-additional-info.tpl), out of the form's grid
+   when no module prints anything */
+.product-additional-info:not(:has(*)) {
+  display: none;
+}
+
+/* Reassurance (modules/blockreassurance): up to three items side by side, each an icon over a
+   title and a description */
+.reassurance-list {
+  display: grid;
+  grid-template-columns: repeat(var(--reassurance-columns, 3), minmax(0, 1fr));
+  gap: 1.25rem 0.75rem;
+  padding: 0.5rem 0;
+  margin: 0;
+  list-style: none;
+}
+
+.reassurance-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+.reassurance-icon {
+  display: block;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+/* An SVG icon cut out of a text-colored square */
+.reassurance-icon-mask {
+  background-color: currentcolor;
+  mask: var(--reassurance-icon) center / contain no-repeat;
+}
+
+.reassurance-title {
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.reassurance-title a {
+  color: inherit;
+}
+
+.reassurance-description {
+  color: rgb(var(--color-text) / 0.7);
+  overflow-wrap: anywhere;
+}
+
+.reassurance-description > * {
+  margin: 0;
 }
 
 

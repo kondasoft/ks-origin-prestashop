@@ -1,9 +1,9 @@
 {**
- * Product page: the breadcrumb, then the images (product-cover-thumbnails.tpl) next to the
- * product's details: brand, title, rating, price, short description, customization, options,
- * pack contents, quantity discounts, quantity and Add to cart with the stock status, modules'
- * additional info, the reassurance hook, and the description, details, data sheet, attachments,
- * and modules' extra tabs in collapsible panels. Below them, the accessories (Catalog > Products >
+ * Product page: the images (product-cover-thumbnails.tpl) next to the product's details: the
+ * breadcrumb, brand, title, rating, price, short description, customization, options, pack
+ * contents, quantity discounts, quantity and Add to cart with the stock status, modules'
+ * additional info, the reassurance hook, the description, details, data sheet, attachments, and
+ * modules' extra tabs in collapsible panels, and the Share button. Below them, the accessories (Catalog > Products >
  * Options > Related products) and the modules on displayFooterProduct (such as products from the
  * same category and recently viewed products), each a row of product cards
  * (product-list-section.tpl). From 1200px the images column stays in view while the details
@@ -40,8 +40,6 @@
 {block name='page_header'}{/block}
 
 {block name='page_content'}
-  {include file='_partials/breadcrumb.tpl'}
-
   <div class="product js-product-container" data-product-id="{$product.id}">
     <a class="skip-link product-skip-link" href="#product-details">
       {l s='Skip to product information' d='Shop.Theme.Catalog'}
@@ -55,15 +53,19 @@
 
     <div id="product-details" class="product-details" tabindex="-1">
       {block name='product_header'}
-        {block name='product_header_manufacturer'}
-          {if isset($product_manufacturer->id) && $product_manufacturer->active}
-            <p class="product-brand">
-              <a href="{$product_manufacturer->url}">{$product_manufacturer->name}</a>
-            </p>
-          {/if}
-        {/block}
+        <div class="product-header">
+          {include file='_partials/breadcrumb.tpl'}
 
-        <h1 class="product-title">{block name='page_title'}{$product.name}{/block}</h1>
+          {block name='product_header_manufacturer'}
+            {if isset($product_manufacturer->id) && $product_manufacturer->active}
+              <p class="product-brand">
+                <a href="{$product_manufacturer->url}">{$product_manufacturer->name}</a>
+              </p>
+            {/if}
+          {/block}
+
+          <h1 class="product-title">{block name='page_title'}{$product.name}{/block}</h1>
+        </div>
       {/block}
 
       {* The Product Comments module's average rating and number of reviews. *}
@@ -215,6 +217,12 @@
             </ks-collapse>
           {/foreach}
         </div>
+      {/block}
+
+      {* The Social Media Share Buttons module's Share button (its template in modules/), placed here
+         rather than on displayProductAdditionalInfo; disable the module to hide it. *}
+      {block name='product_share'}
+        {widget name='ps_sharebuttons' hook='displayProductAdditionalInfo'}
       {/block}
     </div>
   </div>
