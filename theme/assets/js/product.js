@@ -8,7 +8,8 @@
     replace the current ones without loading the page (KsProductRefresh). Without the script, the
     options still choose the combination added to the cart.
   - <ks-product-options>: the filled block that slides to the chosen option button.
-  - <ks-buy-now>: Buy it now, which adds the product and goes to checkout.
+
+  Add to cart and Buy it now are in cart.js.
 */
 
 
@@ -592,70 +593,14 @@ customElements.define("ks-product-options", KsProductOptions);
 
 
 /*
-  Buy it now (catalog/_partials/product-add-to-cart.tpl): adds the product with the buy form's
-  choices through the cart's AJAX endpoint (the form's action with ajax=1 and action=update, as
-  PrestaShop's core.js does), then goes to checkout (data-checkout-url). When the cart refuses the
-  product (out of stock, below the minimum quantity) or the request fails, the form is sent as is,
-  so the cart page adds what it can and shows PrestaShop's message. Without the script, the button
-  sends the form like Add to cart.
-*/
-class KsBuyNow extends HTMLElement {
-  connectedCallback() {
-    this.button = this.querySelector("[data-buy-now]");
-    this.form = this.button?.form;
-
-    if (!this.button || !this.form) return;
-
-    this.controller = new AbortController();
-    this.button.addEventListener("click", (event) => this.onClick(event), { signal: this.controller.signal });
-  }
-
-  disconnectedCallback() {
-    this.controller?.abort();
-  }
-
-  async onClick(event) {
-    if (this.button.disabled || !this.form.reportValidity()) return;
-
-    event.preventDefault();
-
-    if (this.button.getAttribute("aria-busy") === "true") return;
-
-    this.button.setAttribute("aria-busy", "true");
-
-    const body = new FormData(this.form);
-
-    body.set("ajax", "1");
-    body.set("action", "update");
-
-    try {
-      const response = await fetch(this.form.action, {
-        method: "POST",
-        body,
-        headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" },
-      });
-      const data = await response.json();
-
-      if (!data.success || data.hasError || data.errors) throw new Error("Not added");
-
-      window.location.assign(this.dataset.checkoutUrl);
-    } catch {
-      this.button.removeAttribute("aria-busy");
-      this.form.submit();
-    }
-  }
-}
-
-customElements.define("ks-buy-now", KsBuyNow);
-
-
-/*
   Options: when the shopper chooses another option (group[...] in .js-product-variants), PrestaShop's
   product refresh (the form's data-refresh-url with action=refresh) renders the page's parts for
   that combination: each replaces the part with the same js- class (KsProductRefresh.parts). The
   options themselves stay, so focus and the sliding block stay with them: they take the chosen
   values and legends of the new ones (PrestaShop can choose another value in a group when a
-  combination doesn't exist), and are replaced only when the new ones differ in shape. Open panels
+  combination doesn't exist), and each button's and swatch's sold-out state (is-unavailable and its
+  hidden text, which depend on the other groups' choices); they are replaced only when the new ones
+  differ in shape. Open panels
   stay open. The address becomes the combination's URL, and document gets a ks:product-updated
   event with the refresh's data.
 
@@ -768,6 +713,7 @@ const KsProductRefresh = {
 
       if (field.type === "radio") {
         field.checked = nextField.hasAttribute("checked");
+        this.updateOptionLabel(field.closest("label"), nextField.closest("label"));
       } else if (field.tagName === "SELECT") {
         const selected = nextField.querySelector("option[selected]");
 
@@ -781,6 +727,19 @@ const KsProductRefresh = {
       if (nextLegends[index]) legend.innerHTML = nextLegends[index].innerHTML;
     });
     current.updateIndicators?.(true);
+  },
+
+  // Gives an option's label the new one's classes and content, keeping its own input.
+  updateOptionLabel(label, nextLabel) {
+    if (!label || !nextLabel) return;
+
+    label.className = nextLabel.className;
+    Array.from(label.childNodes).forEach((node) => {
+      if (node.nodeName !== "INPUT") node.remove();
+    });
+    Array.from(nextLabel.childNodes).forEach((node) => {
+      if (node.nodeName !== "INPUT") label.append(node);
+    });
   },
 
   // The element matching selector in a part's HTML, or null when the part is empty

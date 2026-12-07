@@ -19,14 +19,18 @@
    theme-product-lazy: assets/css/product-lazy.css, the full-screen image viewer, on product
      pages, deferred (below)
    theme-lazy: assets/css/lazy.css, on every page, deferred (below)
+   theme-cart: assets/css/cart.css, the cart's products and totals (the cart drawer), on every
+     page, deferred except on the cart page (below)
    theme-custom: assets/css/custom.css, a merchant's own additions (only if the file exists)
    theme-rtl: assets/css/rtl.css, for right-to-left languages (only if the file exists) *}
-{$allowed_stylesheets = ['theme-main', 'theme-header', 'theme-product-card', 'theme-footer', 'theme-listing', 'theme-hero', 'theme-product', 'theme-product-lazy', 'theme-lazy', 'theme-custom', 'theme-rtl']}
+{$allowed_stylesheets = ['theme-main', 'theme-header', 'theme-product-card', 'theme-footer', 'theme-listing', 'theme-hero', 'theme-product', 'theme-product-lazy', 'theme-lazy', 'theme-cart', 'theme-custom', 'theme-rtl']}
 
 {* Loaded without holding up the first render: registered with media "print" (config/theme.yml),
    which the browser fetches at low priority, then switched to all once loaded. Without
-   JavaScript, the <noscript> copy loads it normally. *}
+   JavaScript, the <noscript> copy loads it normally. The cart page shows the cart's products
+   from the start, so it loads theme-cart normally. *}
 {$deferred_stylesheets = ['theme-lazy', 'theme-product-lazy']}
+{if $page.page_name != 'cart'}{$deferred_stylesheets[] = 'theme-cart'}{/if}
 
 {widget_block name='ks_origin' hook='ksOriginAssets' allowed_stylesheets=$allowed_stylesheets}
   {$page_stylesheets = $ks_origin_stylesheets|default:$stylesheets}
@@ -35,6 +39,8 @@
     {if $stylesheet.id|in_array:$deferred_stylesheets}
       <link rel="stylesheet" href="{$stylesheet.uri}" media="print" onload="this.media='all'">
       <noscript><link rel="stylesheet" href="{$stylesheet.uri}"></noscript>
+    {elseif $stylesheet.id == 'theme-cart'}
+      <link rel="stylesheet" href="{$stylesheet.uri}">
     {elseif $stylesheet.id|in_array:$allowed_stylesheets || $stylesheet.id == 'theme-ccc'}
       <link rel="stylesheet" href="{$stylesheet.uri}" media="{$stylesheet.media}">
     {/if}

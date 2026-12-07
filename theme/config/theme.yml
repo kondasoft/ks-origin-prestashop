@@ -118,6 +118,12 @@ assets:
         path: assets/css/lazy.css
         media: print
         priority: 70
+      # The cart's products and totals: the cart drawer, and later the cart page. Registered like
+      # theme-lazy; stylesheets.tpl defers it except on the cart page.
+      - id: theme-cart
+        path: assets/css/cart.css
+        media: print
+        priority: 71
     # Product page
     product:
       - id: theme-product
@@ -152,6 +158,9 @@ assets:
       - id: theme-header
         path: assets/js/header.js
         priority: 52
+      - id: theme-cart
+        path: assets/js/cart.js
+        priority: 54
     # Product page
     product:
       - id: theme-product

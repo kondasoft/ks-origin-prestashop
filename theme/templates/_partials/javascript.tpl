@@ -28,10 +28,11 @@
  *}
 {* theme-main: assets/js/theme.js
    theme-header: assets/js/header.js, on every page (config/theme.yml)
+   theme-cart: assets/js/cart.js, on every page (config/theme.yml)
    theme-listing: assets/js/listing.js, on product listing pages (config/theme.yml)
    theme-product: assets/js/product.js, on product pages (config/theme.yml)
    theme-custom: assets/js/custom.js, a merchant's own additions (only if the file exists) *}
-{$allowed_scripts = ['theme-main', 'theme-header', 'theme-listing', 'theme-product', 'theme-custom']}
+{$allowed_scripts = ['theme-main', 'theme-header', 'theme-cart', 'theme-listing', 'theme-product', 'theme-custom']}
 {$allowed_vars = []}
 
 {widget_block name='ks_origin' hook='ksOriginAssets' allowed_scripts=$allowed_scripts}

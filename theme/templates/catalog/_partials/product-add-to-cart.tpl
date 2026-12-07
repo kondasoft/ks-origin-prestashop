@@ -11,8 +11,10 @@
  * The quantity (qty) starts at the minimum the product can be bought in. The button says "Sold
  * out" when the combination can't be ordered, and is disabled whenever PrestaShop gives no add to
  * cart URL (also when a required customization isn't saved yet). Buy it now, below them, adds the
- * product and goes straight to checkout (ks-buy-now in product.js); it is disabled with Add to
- * cart. displayProductActions (such as the wishlist button) follows them.
+ * product and goes straight to checkout (ks-buy-now in cart.js); it is disabled with Add to
+ * cart. When PrestaShop refuses either (out of stock, below the minimum quantity), cart.js shows
+ * its message in the alert below them (data-cart-error). displayProductActions (such as the
+ * wishlist button) follows them.
  *}
 {if !$configuration.is_catalog}
   <div class="product-add-to-cart js-product-add-to-cart">
@@ -109,6 +111,8 @@
           </button>
         </ks-buy-now>
       {/block}
+
+      <p class="alert alert-with-icon alert-error product-cart-error" role="alert" data-cart-error hidden></p>
 
       {hook h='displayProductActions' product=$product}
     {/block}

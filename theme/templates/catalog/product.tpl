@@ -16,8 +16,11 @@
  * swaps them in without loading the page (assets/js/product.js, with the form's
  * data-refresh-url).
  *
- * Add to cart posts the form to the cart page (add=1), which adds the product and shows the cart;
- * the chosen options (group[...]) pick the combination.
+ * Add to cart adds the product without leaving the page and opens the cart drawer
+ * (assets/js/cart.js, for the form's data-cart-add); when PrestaShop refuses it (out of stock,
+ * below the minimum quantity), its message shows below the buttons. Without the script, or
+ * when the request fails, the form posts to the cart page (add=1), which adds the product and
+ * shows the cart; the chosen options (group[...]) pick the combination.
  *
  * $product is PrestaShop's product data for the page (name, images, price, availability,
  * combinations' groups in $groups, ...); $product_manufacturer is its brand, $packItems the
@@ -105,6 +108,7 @@
             method="post"
             id="add-to-cart-or-refresh"
             data-refresh-url="{$urls.pages.product}"
+            data-cart-add
           >
             <input type="hidden" name="token" value="{$static_token}">
             <input type="hidden" name="id_product" value="{$product.id}" id="product_page_product_id">

@@ -282,18 +282,52 @@ ks-collapse + ks-collapse {
     color 200ms ease-out;
 }
 
-.btn:hover:not(:disabled):not([aria-disabled="true"]) {
+.btn:hover:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
   color: var(--button-hover-color, var(--button-color));
   background-color: var(--button-hover-background);
 }
 
-.btn:active:not(:disabled):not([aria-disabled="true"]) {
+.btn:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
   color: var(--button-active-color, var(--button-color));
   background-color: var(--button-active-background);
 }
 
 .btn:focus-visible {
   outline-color: var(--button-focus-color);
+}
+
+/* Waiting for the action it started, such as adding to the cart: a spinner in the button's text
+   color takes the place of its label, and the button keeps its size. */
+.btn[aria-busy="true"] {
+  color: transparent;
+  transition: none;
+}
+
+.btn[aria-busy="true"]::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  box-sizing: border-box;
+  width: 1em;
+  height: 1em;
+  margin: -0.5em 0 0 -0.5em;
+  content: "";
+  border: 2px solid var(--button-color, rgb(var(--color-text)));
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: button-busy 700ms linear infinite;
+}
+
+@keyframes button-busy {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn[aria-busy="true"]::after {
+    animation: none;
+  }
 }
 
 .btn:disabled,

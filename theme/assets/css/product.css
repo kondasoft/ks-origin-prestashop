@@ -523,6 +523,24 @@
   transition: none;
 }
 
+/* A sold-out option: faded, with a line across it. It stays selectable. */
+.product-variant-button.is-unavailable {
+  overflow: hidden;
+  opacity: 0.6;
+}
+
+.product-variant-button.is-unavailable::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1px;
+  height: 150%;
+  content: "";
+  background-color: currentcolor;
+  transform: translate(-50%, -50%) rotate(-45deg);
+  pointer-events: none;
+}
+
 /* Color swatches: a 28px circle in a ring that darkens when chosen */
 .product-variant-swatch-button {
   width: 36px;
@@ -628,10 +646,6 @@
 
 .product-buy-now-button {
   width: 100%;
-}
-
-.product-buy-now-button[aria-busy="true"] {
-  cursor: progress;
 }
 
 

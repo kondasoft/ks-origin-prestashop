@@ -3,8 +3,9 @@
  * (logo, menu, then search, account, cart).
  *
  * The search, account, and cart links use PrestaShop's own page URLs and cart data, so they need
- * no module. The menus show ps_mainmenu's links with the theme's markup: header-menu.tpl on
- * desktop and mobile-menu.tpl on mobile. The modules that usually draw these (ps_searchbar,
+ * no module. Where the layout shows the cart drawer ($show_cart_drawer), the cart link opens it.
+ * The menus show ps_mainmenu's links with the theme's markup: header-menu.tpl on desktop and
+ * mobile-menu.tpl on mobile. The modules that usually draw these (ps_searchbar,
  * ps_customersignin, ps_shoppingcart, ps_mainmenu) are excluded from the displayTop hook below;
  * other modules on that hook still run, such as pagesnotfound, which records 404 pages there.
  *}
@@ -57,6 +58,7 @@
     <a
       class="icon-button header-icon-link header-cart-link"
       href="{$urls.pages.cart}"
+      {if !empty($show_cart_drawer)}data-toggle="cart-drawer"{/if}
       aria-label="{l s='Cart' d='Shop.Theme.Checkout'}">
       {include file='_partials/svg-icon.tpl' icon='bag'}
       <span class="cart-count-badge" data-item-count="{$cart.products_count}">
