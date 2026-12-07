@@ -38,7 +38,8 @@ step.
     `ks_announcementbar`, the announcement bar above the header (**Modules → KS Announcement
     bar → Configure**), and `ks_hero`, the full-width image with a heading and buttons at the top
     of the homepage (**Modules → KS Hero → Configure**). Merchants show, hide, and move them in
-    **Design → Positions**.
+    **Design → Positions**. KS Hero saves its images in `img/ks_hero/`, in several widths for
+    `srcset`, because PrestaShop resizes only product, category, brand, and supplier images.
 - The homepage shows the modules on the `displayHome` hook, in their order there. Enabling the
   theme puts only the theme's own homepage modules on it.
 - The footer's link columns are the ps_linklist link blocks on the `displayFooter` hook, and the

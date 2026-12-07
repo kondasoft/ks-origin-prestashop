@@ -4,12 +4,15 @@
  * The theme styles it in assets/css/hero.css; a theme can replace this markup with
  * modules/ks_hero/views/templates/hook/hero.tpl.
  *
- * $hero: subheading, heading, text (HTML), buttons (label, link, style), image (url, width,
- * height), background_color, text_color, accent_color, and overlay_color (space-separated RGB),
+ * $hero: desktop_image and mobile_image (src, srcset, width, height; the same image when only one
+ * is set, null without images), image_alt, subheading, heading, text (HTML), buttons (label, link,
+ * style), background_color, text_color, accent_color, and overlay_color (space-separated RGB),
  * overlay_opacity (0 to 1), mobile_ and desktop_ content_position, text_alignment, and height,
  * padding_top and padding_bottom (em).
  *
- * The overlay fades in once the image has loaded (data-media-loaded, set by the image's onload).
+ * The browser picks the image's width from srcset; with a separate mobile image, screens from
+ * 600px wide get the desktop one. The overlay fades in once the image has loaded
+ * (data-media-loaded, set by the image's onload, or from the start without an image).
  *}
 <div class="hero-wrapper section-spacing" style="--pt: {$hero.padding_top}em; --pb: {$hero.padding_bottom}em;">
   <div
@@ -20,19 +23,35 @@
     data-desktop-content-position="{$hero.desktop_content_position}"
     data-desktop-text-alignment="{$hero.desktop_text_alignment}"
     data-desktop-height="{$hero.desktop_height}"
-    style="--color-background: {$hero.background_color}; --color-text: {$hero.text_color}; --color-accent: {$hero.accent_color}; --color-overlay: {$hero.overlay_color}; --overlay-opacity: {$hero.overlay_opacity}; --mobile-media-aspect-ratio: {$hero.image.width} / {$hero.image.height}; --desktop-media-aspect-ratio: {$hero.image.width} / {$hero.image.height}; --mobile-text-alignment: {$hero.mobile_text_alignment}; --desktop-text-alignment: {$hero.desktop_text_alignment};"
+    {if !$hero.mobile_image}data-media-loaded="true"{/if}
+    style="--color-background: {$hero.background_color}; --color-text: {$hero.text_color}; --color-accent: {$hero.accent_color}; --color-overlay: {$hero.overlay_color}; --overlay-opacity: {$hero.overlay_opacity}; --mobile-media-aspect-ratio: {if $hero.mobile_image}{$hero.mobile_image.width} / {$hero.mobile_image.height}{else}16 / 9{/if}; --desktop-media-aspect-ratio: {if $hero.desktop_image}{$hero.desktop_image.width} / {$hero.desktop_image.height}{else}16 / 9{/if}; --mobile-text-alignment: {$hero.mobile_text_alignment}; --desktop-text-alignment: {$hero.desktop_text_alignment};"
   >
-    <div class="hero-media">
-      <img
-        class="hero-image"
-        src="{$hero.image.url}"
-        width="{$hero.image.width}"
-        height="{$hero.image.height}"
-        alt=""
-        fetchpriority="high"
-        onload="this.closest('.hero').dataset.mediaLoaded = 'true'"
-      >
-    </div>
+    {if $hero.mobile_image}
+      <div class="hero-media">
+        <picture class="hero-picture">
+          {if $hero.desktop_image.src != $hero.mobile_image.src}
+            <source
+              media="(min-width: 600px)"
+              srcset="{$hero.desktop_image.srcset}"
+              sizes="100vw"
+              width="{$hero.desktop_image.width}"
+              height="{$hero.desktop_image.height}"
+            >
+          {/if}
+          <img
+            class="hero-image"
+            src="{$hero.mobile_image.src}"
+            srcset="{$hero.mobile_image.srcset}"
+            sizes="100vw"
+            width="{$hero.mobile_image.width}"
+            height="{$hero.mobile_image.height}"
+            alt="{$hero.image_alt}"
+            fetchpriority="high"
+            onload="this.closest('.hero').dataset.mediaLoaded = 'true'"
+          >
+        </picture>
+      </div>
+    {/if}
 
     <div class="hero-overlay"></div>
 

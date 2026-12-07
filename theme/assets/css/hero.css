@@ -4,7 +4,7 @@
   The hero of the ks_hero module (modules/ks_hero/views/templates/hook/hero.tpl): a full-width
   image with an overlay, and the content over it (subheading, heading, text, buttons). Its settings
   arrive as data attributes (content position, text alignment, height on mobile and desktop) and
-  CSS variables (colors, overlay opacity, the image's aspect ratio). Loads on the homepage
+  CSS variables (colors, overlay opacity, the images' aspect ratios). Loads on the homepage
   (config/theme.yml), where the displayHome hook shows the hero. The desktop layout starts at
   1200px.
 */
@@ -42,6 +42,12 @@
 .hero-media {
   position: absolute;
   inset: 0;
+}
+
+.hero-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .hero-image {

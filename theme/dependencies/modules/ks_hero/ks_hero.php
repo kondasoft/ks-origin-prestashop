@@ -1,10 +1,14 @@
 <?php
 /**
  * KS Hero: a full-width image with an overlay and, over it, a subheading, a heading, text, and up
- * to two buttons. Its settings (Modules > KS Hero > Configure) set the content and links per
- * language, the button styles, the colors and overlay, the content position, text alignment, and
- * height on mobile and desktop, and the spacing above and below. Until image uploads are added, it
- * shows the image in views/img/hero.jpg.
+ * to two buttons. Its settings (Modules > KS Hero > Configure) set the image (and an optional one
+ * for phones), the content, links, and image description per language, the button styles, the
+ * colors and overlay, the content position, text alignment, and height on mobile and desktop, and
+ * the spacing above and below.
+ *
+ * PrestaShop doesn't resize module images, so the module saves each uploaded image in several
+ * widths (IMAGE_WIDTHS, up to the image's own) in img/ks_hero/, for the browser to choose from.
+ * On install, the hero gets views/img/hero.jpg the same way.
  *
  * It shows in the displayHome hook (the KS Origin theme hooks it there when enabled, see the
  * theme's config/theme.yml). The theme styles its markup (views/templates/hook/hero.tpl) in
@@ -14,13 +18,27 @@ if (!defined('_PS_VERSION_')) {
     exit;
 }
 
+use PrestaShop\PrestaShop\Core\Domain\ImageSettings\ValueObject\ImageFitment;
 use PrestaShop\PrestaShop\Core\Module\WidgetInterface;
 
 class Ks_Hero extends Module implements WidgetInterface
 {
     private const TEMPLATE = 'module:ks_hero/views/templates/hook/hero.tpl';
 
-    private const IMAGE = 'views/img/hero.jpg';
+    // The hero's image on install.
+    private const DEFAULT_IMAGE = 'views/img/hero.jpg';
+
+    // The images' settings. Each holds the image's data as JSON (see createImage()), or is empty.
+    private const IMAGE_KEYS = [
+        'desktop' => 'KS_HERO_DESKTOP_IMAGE',
+        'mobile' => 'KS_HERO_MOBILE_IMAGE',
+    ];
+
+    // The widths each image is saved in, up to its own width.
+    private const IMAGE_WIDTHS = [640, 960, 1280, 1600, 1920, 2400, 3200, 3840];
+
+    // Accepted file extensions, and the format each is saved in.
+    private const IMAGE_TYPES = ['jpg' => 'jpg', 'jpeg' => 'jpg', 'png' => 'png', 'webp' => 'webp', 'avif' => 'avif'];
 
     private const MOBILE_CONTENT_POSITIONS = ['top', 'center', 'bottom'];
 
@@ -43,9 +61,12 @@ class Ks_Hero extends Module implements WidgetInterface
 
     /**
      * Configuration keys and defaults. The keys in MULTILANG_KEYS have one value per language; the
-     * button links' defaults are pages of the shop (see getDefaultValue()).
+     * desktop image's and the button links' defaults are set on install (see getDefaultValue()).
      */
     private const DEFAULTS = [
+        'KS_HERO_DESKTOP_IMAGE' => '',
+        'KS_HERO_MOBILE_IMAGE' => '',
+        'KS_HERO_IMAGE_ALT' => '',
         'KS_HERO_SUBHEADING' => 'New collection',
         'KS_HERO_HEADING' => 'A hero built around your story',
         'KS_HERO_TEXT' => '<p>Introduce a collection, campaign, or key message with immersive full-width media.</p>',
@@ -71,6 +92,7 @@ class Ks_Hero extends Module implements WidgetInterface
     ];
 
     private const MULTILANG_KEYS = [
+        'KS_HERO_IMAGE_ALT',
         'KS_HERO_SUBHEADING',
         'KS_HERO_HEADING',
         'KS_HERO_TEXT',
@@ -131,7 +153,7 @@ class Ks_Hero extends Module implements WidgetInterface
                     $value[$idLang] = $this->getDefaultValue($key, (int) $idLang);
                 }
             } else {
-                $value = self::DEFAULTS[$key];
+                $value = $this->getDefaultValue($key, null);
             }
 
             Configuration::updateValue($key, $value, $key === 'KS_HERO_TEXT');
@@ -142,6 +164,14 @@ class Ks_Hero extends Module implements WidgetInterface
 
     public function uninstall()
     {
+        foreach (self::IMAGE_KEYS as $key) {
+            $this->deleteImage($this->getImage($key));
+        }
+
+        $directory = $this->getImageDirectory();
+        @unlink($directory . 'index.php');
+        @rmdir($directory);
+
         foreach (array_keys(self::DEFAULTS) as $key) {
             Configuration::deleteByName($key);
         }
@@ -150,11 +180,20 @@ class Ks_Hero extends Module implements WidgetInterface
     }
 
     /**
-     * Back office settings page.
+     * Back office settings page. Its image fields link to it with deleteKsHeroImage=desktop or
+     * mobile to delete that image.
      */
     public function getContent()
     {
         $output = '';
+        $deleteImage = (string) Tools::getValue('deleteKsHeroImage');
+
+        if (isset(self::IMAGE_KEYS[$deleteImage])) {
+            $this->deleteImage($this->getImage(self::IMAGE_KEYS[$deleteImage]));
+            Configuration::updateValue(self::IMAGE_KEYS[$deleteImage], '');
+            $this->_clearCache(self::TEMPLATE);
+            $output = $this->displayConfirmation($this->trans('Image deleted.', [], 'Modules.Kshero.Admin'));
+        }
 
         if (Tools::isSubmit('submitKsHero')) {
             $errors = $this->saveSettings();
@@ -178,9 +217,11 @@ class Ks_Hero extends Module implements WidgetInterface
     }
 
     /**
-     * hero for the current language: subheading, heading, text (HTML), buttons (label, link,
-     * style; only those with a label), image (url, width, height), colors (space-separated RGB, as
-     * the theme's CSS uses them), overlay_opacity (0 to 1), the layout choices, and spacing (em).
+     * hero for the current language: desktop_image and mobile_image (src, srcset, width, height;
+     * each uses the other when not set, both null without images), image_alt, subheading, heading,
+     * text (HTML), buttons (label, link, style; only those with a label), colors (space-separated
+     * RGB, as the theme's CSS uses them), overlay_opacity (0 to 1), the layout choices, and
+     * spacing (em).
      */
     public function getWidgetVariables($hookName, array $configuration)
     {
@@ -203,19 +244,18 @@ class Ks_Hero extends Module implements WidgetInterface
             ];
         }
 
-        $imageSize = @getimagesize($this->getLocalPath() . self::IMAGE) ?: [16, 9];
+        $desktopImage = $this->getImage('KS_HERO_DESKTOP_IMAGE');
+        $mobileImage = $this->getImage('KS_HERO_MOBILE_IMAGE');
 
         return [
             'hero' => [
+                'desktop_image' => $this->getImageVariables($desktopImage ?? $mobileImage),
+                'mobile_image' => $this->getImageVariables($mobileImage ?? $desktopImage),
+                'image_alt' => trim((string) Configuration::get('KS_HERO_IMAGE_ALT', $idLang)),
                 'subheading' => trim((string) Configuration::get('KS_HERO_SUBHEADING', $idLang)),
                 'heading' => trim((string) Configuration::get('KS_HERO_HEADING', $idLang)),
                 'text' => trim((string) Configuration::get('KS_HERO_TEXT', $idLang)),
                 'buttons' => $buttons,
-                'image' => [
-                    'url' => $this->context->link->getMediaLink($this->getPathUri() . self::IMAGE),
-                    'width' => $imageSize[0],
-                    'height' => $imageSize[1],
-                ],
                 'background_color' => $this->hexToRgb($this->getColor('KS_HERO_BACKGROUND_COLOR')),
                 'text_color' => $this->hexToRgb($this->getColor('KS_HERO_TEXT_COLOR')),
                 'accent_color' => $this->hexToRgb($this->getColor('KS_HERO_ACCENT_COLOR')),
@@ -304,8 +344,57 @@ class Ks_Hero extends Module implements WidgetInterface
             }
         }
 
+        $uploads = [];
+
+        foreach (self::IMAGE_KEYS as $key) {
+            $file = $_FILES[$key] ?? null;
+
+            if (!is_array($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+
+            $error = $this->validateImageUpload($file);
+
+            if ($error !== '') {
+                $errors[$key] = $error;
+            } else {
+                $uploads[$key] = $file;
+            }
+        }
+
         if ($errors) {
             return array_values($errors);
+        }
+
+        // Resizes the uploads; when one fails, deletes the new files and saves nothing.
+        $newImages = [];
+
+        foreach ($uploads as $key => $file) {
+            $slot = array_search($key, self::IMAGE_KEYS, true);
+            $type = self::IMAGE_TYPES[strtolower(pathinfo($file['name'], PATHINFO_EXTENSION))];
+            $temporaryFile = tempnam(_PS_TMP_IMG_DIR_, 'ks_hero');
+            $image = $temporaryFile && move_uploaded_file($file['tmp_name'], $temporaryFile)
+                ? $this->createImage($slot, $temporaryFile, $type)
+                : null;
+
+            if ($temporaryFile) {
+                @unlink($temporaryFile);
+            }
+
+            if (!$image) {
+                foreach ($newImages as $newImage) {
+                    $this->deleteImage($newImage);
+                }
+
+                return [$this->trans('The image couldn\'t be saved. Try a smaller image, or another format.', [], 'Modules.Kshero.Admin')];
+            }
+
+            $newImages[$key] = $image;
+        }
+
+        foreach ($newImages as $key => $image) {
+            $this->deleteImage($this->getImage($key));
+            $values[$key] = json_encode($image);
         }
 
         foreach ($values as $key => $value) {
@@ -382,12 +471,43 @@ class Ks_Hero extends Module implements WidgetInterface
             ];
         }
 
+        $imageFormats = $this->trans('JPG, PNG, WebP, or AVIF, up to %size% MB.', ['%size%' => round($this->getMaxImageSize() / 1048576, 1)], 'Modules.Kshero.Admin');
+
         $forms = [
             [
                 'form' => [
                     'legend' => [
-                        'title' => $this->trans('Content', [], 'Modules.Kshero.Admin'),
+                        'title' => $this->trans('Image', [], 'Modules.Kshero.Admin'),
                         'icon' => 'icon-picture',
+                    ],
+                    'description' => $this->trans('The image covers the hero and is cropped to fit its height. It is saved in widths from 640 to 3840 pixels, so phones load a smaller file.', [], 'Modules.Kshero.Admin'),
+                    'input' => [
+                        $this->getImageInput(
+                            'desktop',
+                            $this->trans('Image', [], 'Modules.Kshero.Admin'),
+                            $imageFormats . ' ' . $this->trans('At least 1920 pixels wide looks sharp on large screens. Without an image, the hero shows its background color.', [], 'Modules.Kshero.Admin')
+                        ),
+                        $this->getImageInput(
+                            'mobile',
+                            $this->trans('Mobile image', [], 'Modules.Kshero.Admin'),
+                            $imageFormats . ' ' . $this->trans('Optional, for screens narrower than 600 pixels, such as a portrait crop. Without it, they show the image above.', [], 'Modules.Kshero.Admin')
+                        ),
+                        [
+                            'type' => 'text',
+                            'label' => $this->trans('Image description', [], 'Modules.Kshero.Admin'),
+                            'name' => 'KS_HERO_IMAGE_ALT',
+                            'lang' => true,
+                            'desc' => $this->trans('Describes the image for shoppers who use screen readers. Leave empty when the image is only decoration.', [], 'Modules.Kshero.Admin'),
+                        ],
+                    ],
+                    'submit' => $submit,
+                ],
+            ],
+            [
+                'form' => [
+                    'legend' => [
+                        'title' => $this->trans('Content', [], 'Modules.Kshero.Admin'),
+                        'icon' => 'icon-font',
                     ],
                     'description' => $this->trans('A full-width image on the homepage, with this content over it. Leave a field empty to hide it.', [], 'Modules.Kshero.Admin'),
                     'input' => [
@@ -560,6 +680,11 @@ class Ks_Hero extends Module implements WidgetInterface
         $values = [];
 
         foreach (array_keys(self::DEFAULTS) as $key) {
+            // File fields have no value; getImageInput() shows the saved image.
+            if (in_array($key, self::IMAGE_KEYS, true)) {
+                continue;
+            }
+
             if (in_array($key, self::MULTILANG_KEYS, true)) {
                 foreach (Language::getIDs(false) as $idLang) {
                     $values[$key][$idLang] = Tools::getValue($key . '_' . $idLang, Configuration::get($key, $idLang));
@@ -573,12 +698,19 @@ class Ks_Hero extends Module implements WidgetInterface
     }
 
     /**
-     * A setting's value on install. The button links point to a page of the shop, as a path
-     * (such as /index.php?controller=new-products&id_lang=1), so they keep working when the shop's
-     * domain changes.
+     * A setting's value on install. The desktop image is views/img/hero.jpg, saved like an upload.
+     * The button links point to a page of the shop, as a path (such as
+     * /index.php?controller=new-products&id_lang=1), so they keep working when the shop's domain
+     * changes.
      */
-    private function getDefaultValue(string $key, int $idLang)
+    private function getDefaultValue(string $key, ?int $idLang)
     {
+        if ($key === 'KS_HERO_DESKTOP_IMAGE') {
+            $image = $this->createImage('desktop', $this->getLocalPath() . self::DEFAULT_IMAGE, 'jpg');
+
+            return $image ? json_encode($image) : '';
+        }
+
         if (!isset(self::DEFAULT_LINK_PAGES[$key])) {
             return self::DEFAULTS[$key];
         }
@@ -591,6 +723,213 @@ class Ks_Hero extends Module implements WidgetInterface
         }
 
         return $url['path'] . (isset($url['query']) ? '?' . $url['query'] : '');
+    }
+
+    /**
+     * Saves the image file $source for the desktop or mobile slot in IMAGE_WIDTHS up to its own
+     * width, as img/ks_hero/<slot>-<random>-<width>.<type>; a new name for each upload, so browsers
+     * don't keep showing an old image. Returns the image's data (name, type, the largest width's
+     * width and height, widths), or null when it can't be saved.
+     */
+    private function createImage(string $slot, string $source, string $type): ?array
+    {
+        $directory = $this->getImageDirectory();
+
+        if (!is_dir($directory) && !@mkdir($directory, 0755, true)) {
+            return null;
+        }
+
+        if (!file_exists($directory . 'index.php')) {
+            @copy($this->getLocalPath() . 'index.php', $directory . 'index.php');
+        }
+
+        $size = @getimagesize($source);
+
+        if (!$size || !$size[0] || !$size[1]) {
+            return null;
+        }
+
+        [$sourceWidth, $sourceHeight] = $size;
+
+        // Photos taken in portrait can be stored sideways with an EXIF orientation, which
+        // ImageManager::resize() applies.
+        if ($size[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
+            $exif = @exif_read_data($source);
+
+            if (in_array($exif['Orientation'] ?? 0, [6, 8], true)) {
+                [$sourceWidth, $sourceHeight] = [$sourceHeight, $sourceWidth];
+            }
+        }
+
+        $largest = min($sourceWidth, max(self::IMAGE_WIDTHS));
+        $widths = array_values(array_filter(self::IMAGE_WIDTHS, fn ($width) => $width < $largest));
+        $widths[] = $largest;
+
+        $image = [
+            'name' => $slot . '-' . bin2hex(random_bytes(4)),
+            'type' => $type,
+            'width' => $largest,
+            'height' => (int) round($largest * $sourceHeight / $sourceWidth),
+            'widths' => $widths,
+        ];
+
+        // The largest width from the source; the others from it, which is upright and smaller to
+        // read. Crop fitment fills the exact size, so rounding leaves no blank edge.
+        $largestFile = $directory . $this->getImageFileName($image, $largest);
+
+        foreach (array_reverse($widths) as $width) {
+            $saved = ImageManager::resize(
+                $width === $largest ? $source : $largestFile,
+                $directory . $this->getImageFileName($image, $width),
+                $width,
+                max(1, (int) round($width * $sourceHeight / $sourceWidth)),
+                $type,
+                true,
+                $error,
+                $targetWidth,
+                $targetHeight,
+                5,
+                $resizedWidth,
+                $resizedHeight,
+                ImageFitment::CROP
+            );
+
+            if (!$saved) {
+                $this->deleteImage($image);
+
+                return null;
+            }
+        }
+
+        return $image;
+    }
+
+    private function deleteImage(?array $image): void
+    {
+        if (!$image) {
+            return;
+        }
+
+        foreach ($image['widths'] as $width) {
+            @unlink($this->getImageDirectory() . $this->getImageFileName($image, $width));
+        }
+    }
+
+    /**
+     * An image's saved data, or null when there is none or it isn't valid (its name and type
+     * become file paths).
+     */
+    private function getImage(string $key): ?array
+    {
+        $image = json_decode((string) Configuration::get($key), true);
+
+        if (!is_array($image)
+            || !preg_match('/^(desktop|mobile)-[0-9a-f]{8}$/', (string) ($image['name'] ?? ''))
+            || !in_array($image['type'] ?? null, self::IMAGE_TYPES, true)
+            || !is_int($image['width'] ?? null)
+            || !is_int($image['height'] ?? null)
+            || empty($image['widths'])
+            || !is_array($image['widths'])
+        ) {
+            return null;
+        }
+
+        $image['widths'] = array_values(array_filter($image['widths'], 'is_int'));
+
+        return $image['widths'] ? $image : null;
+    }
+
+    /**
+     * An image's src (its largest width), srcset, width, and height, for the template.
+     */
+    private function getImageVariables(?array $image): ?array
+    {
+        if (!$image) {
+            return null;
+        }
+
+        $srcset = [];
+
+        foreach ($image['widths'] as $width) {
+            $srcset[] = $this->getImageUrl($image, $width) . ' ' . $width . 'w';
+        }
+
+        return [
+            'src' => $this->getImageUrl($image, $image['width']),
+            'srcset' => implode(', ', $srcset),
+            'width' => $image['width'],
+            'height' => $image['height'],
+        ];
+    }
+
+    /**
+     * An image field of the settings form: shows the saved image (its smallest width) with its
+     * file size and a Delete button.
+     */
+    private function getImageInput(string $slot, string $label, string $description): array
+    {
+        $input = [
+            'type' => 'file',
+            'label' => $label,
+            'name' => self::IMAGE_KEYS[$slot],
+            'desc' => $description,
+        ];
+        $image = $this->getImage(self::IMAGE_KEYS[$slot]);
+
+        if ($image) {
+            $input['image'] = '<img src="' . htmlspecialchars($this->getImageUrl($image, $image['widths'][0])) . '" alt="" style="max-width: 320px; height: auto;">';
+            $input['size'] = (int) round(@filesize($this->getImageDirectory() . $this->getImageFileName($image, $image['width'])) / 1024);
+            $input['delete_url'] = AdminController::$currentIndex . '&configure=' . $this->name
+                . '&token=' . Tools::getAdminTokenLite('AdminModules') . '&deleteKsHeroImage=' . $slot;
+        }
+
+        return $input;
+    }
+
+    /**
+     * Checks an uploaded file before it is resized. Returns the error message, or ''.
+     */
+    private function validateImageUpload(array $file): string
+    {
+        $maxSize = $this->getMaxImageSize();
+        $tooLarge = $this->trans('The image is larger than %size% MB.', ['%size%' => round($maxSize / 1048576, 1)], 'Modules.Kshero.Admin');
+
+        if (in_array($file['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) || $file['size'] > $maxSize) {
+            return $tooLarge;
+        }
+
+        if ($file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
+            return $this->trans('The image couldn\'t be uploaded. Try again.', [], 'Modules.Kshero.Admin');
+        }
+
+        $extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+
+        if (!isset(self::IMAGE_TYPES[$extension]) || ImageManager::validateUpload($file, 0, array_keys(self::IMAGE_TYPES))) {
+            return $this->trans('Upload a JPG, PNG, WebP, or AVIF image.', [], 'Modules.Kshero.Admin');
+        }
+
+        return '';
+    }
+
+    // The server's upload limit, in bytes.
+    private function getMaxImageSize(): int
+    {
+        return (int) Tools::getMaxUploadSize();
+    }
+
+    private function getImageDirectory(): string
+    {
+        return _PS_IMG_DIR_ . 'ks_hero/';
+    }
+
+    private function getImageFileName(array $image, int $width): string
+    {
+        return $image['name'] . '-' . $width . '.' . $image['type'];
+    }
+
+    private function getImageUrl(array $image, int $width): string
+    {
+        return $this->context->link->getMediaLink(_PS_IMG_ . 'ks_hero/' . $this->getImageFileName($image, $width));
     }
 
     private function getChoice(string $key, array $choices): string
