@@ -1,5 +1,6 @@
 {**
- * Breadcrumb trail, with matching BreadcrumbList structured data for search engines.
+ * Breadcrumb trail. Its BreadcrumbList structured data for search engines comes from PrestaShop
+ * ($structured_data, printed in _partials/head.tpl on every page with a breadcrumb).
  *
  * PrestaShop gives every page $breadcrumb.links: each has title and url, from Home to the current
  * page (a category page adds its parent categories). The last link is the current page, so it is
@@ -21,22 +22,4 @@
       {/foreach}
     </ol>
   </nav>
-
-  {* json_encode escapes "/" as "\/", so a title cannot close the script element. *}
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        {foreach $breadcrumb.links as $link}
-          {
-            "@type": "ListItem",
-            "position": {$link@iteration},
-            "name": {$link.title|json_encode nofilter},
-            "item": {$link.url|json_encode nofilter}
-          }{if !$link@last},{/if}
-        {/foreach}
-      ]
-    }
-  </script>
 {/if}
