@@ -4,8 +4,10 @@
  * pack contents, quantity discounts, quantity and Add to cart with the stock status, modules'
  * additional info, the reassurance hook, and the description, details, data sheet, attachments,
  * and modules' extra tabs in collapsible panels. Below them, the accessories (Catalog > Products >
- * Options > Related products) and the modules on displayFooterProduct. From 1200px the images
- * column stays in view while the details scroll.
+ * Options > Related products) and the modules on displayFooterProduct (such as products from the
+ * same category and recently viewed products), each a row of product cards
+ * (product-list-section.tpl). From 1200px the images column stays in view while the details
+ * scroll.
  *
  * The parts in catalog/_partials/product-*.tpl are also rendered on their own by PrestaShop's
  * product refresh (index.php?controller=product&action=refresh), which returns the parts for
@@ -218,12 +220,12 @@
   </div>
 
   {block name='product_accessories'}
-    {if $accessories}
-      <section class="product-accessories">
-        <h2 class="product-section-title">{l s='You might also like' d='Shop.Theme.Catalog'}</h2>
-        {include file='catalog/_partials/productlist.tpl' products=$accessories}
-      </section>
-    {/if}
+    {include
+      file='catalog/_partials/product-list-section.tpl'
+      title={l s='You might also like' d='Shop.Theme.Catalog'}
+      products=$accessories
+      class='product-list-section-accessories'
+    }
   {/block}
 
   {block name='product_footer'}

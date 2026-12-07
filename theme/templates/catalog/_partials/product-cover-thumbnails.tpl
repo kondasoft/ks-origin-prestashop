@@ -113,7 +113,7 @@
         class="visually-hidden"
         aria-live="polite"
         data-gallery-status
-        data-template="{$gallery_status_template nofilter}"
+        data-template="{$gallery_status_template}"
       ></span>
 
       {if $gallery_count > 1}

@@ -704,12 +704,22 @@
 }
 
 
-/* Related products (accessories) */
-.product-accessories {
-  margin-top: 4rem;
+/* Rows of products below the details (catalog/_partials/product-list-section.tpl): the
+   accessories and the product modules on displayFooterProduct */
+.product-list-section {
+  margin-top: 2.75rem;
 }
 
-.product-section-title {
-  margin: 0 0 1.5rem;
-  font-size: calc(1.5em * var(--heading-size-scale));
+.product-list-section-title {
+  margin-bottom: 1.25rem;
+}
+
+@media (min-width: 600px) {
+  .product-list-section {
+    margin-top: 3.75rem;
+  }
+
+  .product-list-section-title {
+    margin-bottom: 1.75rem;
+  }
 }

@@ -131,7 +131,7 @@
           class="visually-hidden"
           aria-live="polite"
           data-viewer-status
-          data-template="{$status_template nofilter}"
+          data-template="{$status_template}"
         ></span>
       </ks-product-gallery-viewer>
     </dialog>
