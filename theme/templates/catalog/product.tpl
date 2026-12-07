@@ -68,13 +68,15 @@
         </div>
       {/block}
 
-      {* The Product Comments module's average rating and number of reviews. *}
+      {* The Product Comments module's average rating and number of reviews, once the product has
+         a review. *}
       {block name='product_rating'}
         {if !empty($product.productComments.nbComments)}
           {include
             file='_partials/product-rating.tpl'
             rating=$product.productComments.averageRating
             count=$product.productComments.nbComments
+            count_style='detailed'
             class='product-main-rating'
           }
         {/if}
@@ -236,7 +238,9 @@
     }
   {/block}
 
+  {* Product Comments is left out: its reviews list and review form need the module's own script,
+     which the storefront doesn't load (_partials/javascript.tpl). *}
   {block name='product_footer'}
-    {hook h='displayFooterProduct' product=$product category=$category}
+    {hook h='displayFooterProduct' product=$product category=$category excl='productcomments'}
   {/block}
 {/block}

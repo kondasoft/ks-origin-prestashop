@@ -358,10 +358,6 @@
   margin: 0;
 }
 
-.product-main-rating {
-  font-size: var(--fs-sm);
-}
-
 
 /* Price */
 .product-price {

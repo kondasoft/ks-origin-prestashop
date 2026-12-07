@@ -1,13 +1,17 @@
 {**
  * Star rating out of 5 with the number of reviews: five gray stars, covered by five text-colored
- * stars cut to the rating's width (--product-rating-percentage). Screen readers hear the rating
- * and the count instead of the stars.
+ * stars cut to the rating's width (--product-rating-percentage). The count is either simple, "(12)"
+ * after the stars (product cards), or detailed, "4.5/5 stars from 12 reviews" (the product page).
+ * Screen readers hear the rating and the count instead of the stars.
  *
  * Usage: {include file='_partials/product-rating.tpl' rating=4.5 count=12 class='product-card-rating'}
  * Parameters: rating (0 to 5, required), count (number of reviews, required), show_count (show
- * the count after the stars, default true), class (extra class)
+ * the count, default true), count_style ('simple' or 'detailed', default 'simple'), class (extra
+ * class)
  *}
 {$rating_value = $rating|round:1}
+{$show_count = $show_count|default:true}
+{$count_style = $count_style|default:'simple'}
 
 <div
   class="product-rating{if !empty($class)} {$class}{/if}"
@@ -22,11 +26,21 @@
     </span>
   </span>
 
-  <span class="visually-hidden">
-    {l s='Rated %rating% out of 5' d='Shop.Theme.Catalog' sprintf=['%rating%' => $rating_value]}
-  </span>
+  {if $show_count && $count_style == 'detailed'}
+    <span class="product-rating-count">
+      {if $count == 1}
+        {l s='%rating%/5 stars from 1 review' d='Shop.Theme.Catalog' sprintf=['%rating%' => $rating_value]}
+      {else}
+        {l s='%rating%/5 stars from %count% reviews' d='Shop.Theme.Catalog' sprintf=['%rating%' => $rating_value, '%count%' => $count]}
+      {/if}
+    </span>
+  {else}
+    <span class="visually-hidden">
+      {l s='Rated %rating% out of 5' d='Shop.Theme.Catalog' sprintf=['%rating%' => $rating_value]}
+    </span>
+  {/if}
 
-  {if $show_count|default:true}
+  {if $show_count && $count_style != 'detailed'}
     <span
       class="product-rating-count"
       aria-label="{if $count == 1}{l s='1 review' d='Shop.Theme.Catalog'}{else}{l s='%count% reviews' d='Shop.Theme.Catalog' sprintf=['%count%' => $count]}{/if}"
