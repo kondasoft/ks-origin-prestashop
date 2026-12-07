@@ -43,7 +43,7 @@
 
   /* Borders */
   --border-opacity: 20%;
-  --border-radius: 0;
+  --border-radius: 5px;
   --divider-style: dotted;
 
   /* Fonts */

@@ -18,7 +18,7 @@ class KsOriginLayoutSettings extends KsOriginSettings
     protected const DEFAULTS = [
         'KS_ORIGIN_CONTAINER_WIDTH' => '1440',
         'KS_ORIGIN_BORDER_OPACITY' => 20,
-        'KS_ORIGIN_BORDER_RADIUS' => 0,
+        'KS_ORIGIN_BORDER_RADIUS' => 5,
         'KS_ORIGIN_DIVIDER_STYLE' => 'dotted',
         'KS_ORIGIN_GRID_COLUMNS_MOBILE' => '2',
         'KS_ORIGIN_GRID_COLUMNS_DESKTOP' => '4',
@@ -166,7 +166,7 @@ class KsOriginLayoutSettings extends KsOriginSettings
                         'name' => 'KS_ORIGIN_BORDER_RADIUS',
                         'suffix' => 'px',
                         'class' => 'fixed-width-sm',
-                        'desc' => $this->trans('From 0 to %max% pixels for buttons, inputs, and cards. Default: 0.', ['%max%' => self::MAX_BORDER_RADIUS], 'Modules.Ksorigin.Admin'),
+                        'desc' => $this->trans('From 0 to %max% pixels for buttons, inputs, and cards. Default: 5.', ['%max%' => self::MAX_BORDER_RADIUS], 'Modules.Ksorigin.Admin'),
                     ],
                     [
                         'type' => 'select',
