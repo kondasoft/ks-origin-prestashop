@@ -12,8 +12,9 @@
  * The parts in catalog/_partials/product-*.tpl are also rendered on their own by PrestaShop's
  * product refresh (index.php?controller=product&action=refresh), which returns the parts for
  * another combination; each part's wrapper has the js- class core uses for it
- * (js-product-prices, ...). For now, choosing an option asks the refresh for the combination's
- * URL and loads that page (assets/js/product.js, with the form's data-refresh-url).
+ * (js-product-prices, ...). Choosing an option asks the refresh for the combination's parts and
+ * swaps them in without loading the page (assets/js/product.js, with the form's
+ * data-refresh-url).
  *
  * Add to cart posts the form to the cart page (add=1), which adds the product and shows the cart;
  * the chosen options (group[...]) pick the combination.

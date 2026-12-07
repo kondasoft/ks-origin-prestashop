@@ -3,12 +3,10 @@
 
   - <ks-product-gallery> and <ks-product-gallery-viewer>: the images and their full-screen viewer
     (catalog/_partials/product-cover-thumbnails.tpl and product-images-modal.tpl).
-  - Options: when the shopper chooses another option (group[...] in .js-product-variants), it asks
-    PrestaShop's product refresh (index.php?controller=product&action=refresh) for that
-    combination and loads the combination's page from the product_url it returns, so the price,
-    stock status, images, and Add to cart follow the choice. (A group[...] URL doesn't work: the
-    product page redirects to its canonical URL without it.) Without the script, the options still
-    choose the combination added to the cart.
+  - Options: when the shopper chooses another option, PrestaShop's product refresh renders the
+    page's parts for that combination (price, images, stock status and Add to cart, ...), which
+    replace the current ones without loading the page (KsProductRefresh). Without the script, the
+    options still choose the combination added to the cart.
   - <ks-product-options>: the filled block that slides to the chosen option button.
   - <ks-buy-now>: Buy it now, which adds the product and goes to checkout.
 */
@@ -651,33 +649,157 @@ class KsBuyNow extends HTMLElement {
 customElements.define("ks-buy-now", KsBuyNow);
 
 
-/* Options */
-document.addEventListener("change", async (event) => {
+/*
+  Options: when the shopper chooses another option (group[...] in .js-product-variants), PrestaShop's
+  product refresh (the form's data-refresh-url with action=refresh) renders the page's parts for
+  that combination: each replaces the part with the same js- class (KsProductRefresh.parts). The
+  options themselves stay, so focus and the sliding block stay with them: they take the chosen
+  values and legends of the new ones (PrestaShop can choose another value in a group when a
+  combination doesn't exist), and are replaced only when the new ones differ in shape. Open panels
+  stay open. The address becomes the combination's URL, and document gets a ks:product-updated
+  event with the refresh's data.
+
+  A newer choice cancels the request in progress. When the refresh fails, the page loads the
+  combination's URL when it has one.
+*/
+const KsProductRefresh = {
+  parts: {
+    product_prices: ".js-product-prices",
+    product_cover_thumbnails: ".js-images-container",
+    product_customization: ".js-product-customization",
+    product_details: ".js-product-details",
+    product_discounts: ".js-product-discounts",
+    product_add_to_cart: ".js-product-add-to-cart",
+    product_additional_info: ".js-product-additional-info",
+    product_flags: ".js-product-flags",
+  },
+
+  controller: null,
+
+  async refresh(form) {
+    const url = new URL(form.dataset.refreshUrl, window.location.href);
+
+    url.searchParams.set("id_product", form.elements.id_product.value);
+    url.searchParams.set("action", "refresh");
+    url.searchParams.set("ajax", "1");
+
+    this.controller?.abort();
+    const controller = new AbortController();
+
+    this.controller = controller;
+    form.setAttribute("aria-busy", "true");
+
+    let data = null;
+
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        body: new FormData(form),
+        headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" },
+        signal: controller.signal,
+      });
+
+      data = await response.json();
+
+      if (!data.product_url) throw new Error("No product_url");
+
+      this.update(form.closest(".js-product-container") || document, data);
+      window.history.replaceState(window.history.state, "", data.product_url);
+      document.dispatchEvent(new CustomEvent("ks:product-updated", { detail: data }));
+    } catch (error) {
+      if (error.name === "AbortError") return;
+      if (data?.product_url) window.location.assign(data.product_url);
+    } finally {
+      if (this.controller === controller) {
+        this.controller = null;
+        form.removeAttribute("aria-busy");
+      }
+    }
+  },
+
+  update(container, data) {
+    Object.entries(this.parts).forEach(([key, selector]) => {
+      const current = container.querySelector(selector);
+      const next = this.parse(data[key], selector);
+
+      if (!current || !next) return;
+
+      // Keep the panels (such as the data sheet) the shopper opened.
+      const openStates = Array.from(current.querySelectorAll("details"), (details) => details.open);
+
+      next.querySelectorAll("details").forEach((details, index) => {
+        if (index < openStates.length) details.open = openStates[index];
+      });
+      current.replaceWith(next);
+    });
+
+    this.updateOptions(container, data.product_variants);
+  },
+
+  updateOptions(container, html) {
+    const current = container.querySelector(".js-product-variants");
+    const next = this.parse(html, ".js-product-variants");
+
+    if (!current || !next) return;
+
+    const currentFields = Array.from(current.querySelectorAll("input, select"));
+    const nextFields = Array.from(next.querySelectorAll("input, select"));
+    const shape = (field) => `${field.name}|${field.tagName === "SELECT"
+      ? Array.from(field.options, (option) => option.value).join(",")
+      : field.value}`;
+    const sameShape = currentFields.length === nextFields.length
+      && currentFields.every((field, index) => shape(field) === shape(nextFields[index]));
+
+    if (!sameShape) {
+      const focused = currentFields.find((field) => field === document.activeElement);
+
+      current.replaceWith(next);
+
+      if (focused) {
+        Array.from(next.querySelectorAll("input, select"))
+          .find((field) => field.name === focused.name && (field.tagName === "SELECT" || field.value === focused.value))
+          ?.focus();
+      }
+      return;
+    }
+
+    nextFields.forEach((nextField, index) => {
+      const field = currentFields[index];
+
+      if (field.type === "radio") {
+        field.checked = nextField.hasAttribute("checked");
+      } else if (field.tagName === "SELECT") {
+        const selected = nextField.querySelector("option[selected]");
+
+        if (selected) field.value = selected.value;
+      }
+    });
+
+    const nextLegends = next.querySelectorAll(".product-variant-legend");
+
+    current.querySelectorAll(".product-variant-legend").forEach((legend, index) => {
+      if (nextLegends[index]) legend.innerHTML = nextLegends[index].innerHTML;
+    });
+    current.updateIndicators?.(true);
+  },
+
+  // The element matching selector in a part's HTML, or null when the part is empty
+  parse(html, selector) {
+    if (typeof html !== "string" || !html.trim()) return null;
+
+    const template = document.createElement("template");
+
+    template.innerHTML = html;
+
+    return template.content.querySelector(selector);
+  },
+};
+
+document.addEventListener("change", (event) => {
   const input = event.target;
 
   if (!(input instanceof HTMLInputElement || input instanceof HTMLSelectElement)) return;
-  if (!input.name.startsWith("group[") || !input.closest(".js-product-variants")) return;
+  if (!input.name.startsWith("group[") || !input.closest(".js-product-variants") || !input.form) return;
 
-  const form = input.form;
-  const url = new URL(form.dataset.refreshUrl, window.location.href);
-  url.searchParams.set("id_product", form.elements.id_product.value);
-  url.searchParams.set("action", "refresh");
-  url.searchParams.set("ajax", "1");
-
-  form.setAttribute("aria-busy", "true");
-
-  try {
-    const response = await fetch(url, {
-      method: "POST",
-      body: new FormData(form),
-      headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" },
-    });
-    const data = await response.json();
-
-    if (!data.product_url) throw new Error("No product_url");
-
-    window.location.assign(data.product_url);
-  } catch {
-    form.removeAttribute("aria-busy");
-  }
+  KsProductRefresh.refresh(input.form);
 });
