@@ -17,7 +17,7 @@ class KsOriginTypographySettings extends KsOriginSettings
 
     protected const DEFAULTS = [
         'KS_ORIGIN_FONT_HEADING' => 'assistant',
-        'KS_ORIGIN_FONT_HEADING_WEIGHT' => '700',
+        'KS_ORIGIN_FONT_HEADING_WEIGHT' => '600',
         'KS_ORIGIN_HEADING_SIZE_SCALE' => 100,
         'KS_ORIGIN_FONT_BODY' => 'assistant',
         'KS_ORIGIN_BODY_SIZE_SCALE' => 100,
