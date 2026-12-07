@@ -24,6 +24,7 @@ dependencies:
   modules:
     - ks_origin
     - ks_announcementbar
+    - ks_hero
 
 # Applied when the theme is enabled.
 global_settings:
@@ -33,6 +34,7 @@ global_settings:
     to_enable:
       - ks_origin
       - ks_announcementbar
+      - ks_hero
 
   hooks:
     # Installs, enables, and hooks these modules. Each listed hook gets exactly these modules,
@@ -41,6 +43,9 @@ global_settings:
       # Above the header: the announcement bar.
       displayBanner:
         - ks_announcementbar
+      # The homepage (templates/index.tpl), in this order.
+      displayHome:
+        - ks_hero
 
   # Product, category, and other image sizes PrestaShop generates. Enabling the theme replaces
   # the shop's image types with this list. The six below are required by PrestaShop.
@@ -100,6 +105,11 @@ assets:
         path: assets/css/lazy.css
         media: print
         priority: 70
+    # Homepage
+    index:
+      - id: theme-hero
+        path: assets/css/hero.css
+        priority: 60
     # Product listing pages
     category: &listing_css
       - id: theme-listing

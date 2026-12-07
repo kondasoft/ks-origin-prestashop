@@ -36,7 +36,11 @@ step.
     (ps_socialfollow) and a "Legal" link block (ps_linklist).
   - Each block that merchants place on pages is a module of its own, such as
     `ks_announcementbar`, the announcement bar above the header (**Modules → KS Announcement
-    bar → Configure**). Merchants show, hide, and move them in **Design → Positions**.
+    bar → Configure**), and `ks_hero`, the full-width image with a heading and buttons at the top
+    of the homepage (**Modules → KS Hero → Configure**). Merchants show, hide, and move them in
+    **Design → Positions**.
+- The homepage shows the modules on the `displayHome` hook, in their order there. Enabling the
+  theme puts only the theme's own homepage modules on it.
 - The footer's link columns are the ps_linklist link blocks on the `displayFooter` hook, and the
   links in its bottom row are those on `displayFooterAfter` (**Design → Link List**). Its first
   column shows the store details from **Shop Parameters → Contact → Stores**.
@@ -60,7 +64,7 @@ theme in **Design → Theme & Logo**:
 
 ```sh
 ln -s "$PWD/theme" /path/to/prestashop/themes/ks-origin
-for module in ks_origin ks_announcementbar; do
+for module in ks_origin ks_announcementbar ks_hero; do
   ln -s ../themes/ks-origin/dependencies/modules/$module /path/to/prestashop/modules/$module
 done
 ```
@@ -71,6 +75,7 @@ modules, which fails in the console.
 ```sh
 php bin/console prestashop:module install ks_origin
 php bin/console prestashop:module install ks_announcementbar
+php bin/console prestashop:module install ks_hero
 php bin/console prestashop:theme:enable ks-origin
 ```
 

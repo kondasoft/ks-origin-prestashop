@@ -1,0 +1,221 @@
+/*
+  Hero stylesheet
+
+  The hero of the ks_hero module (modules/ks_hero/views/templates/hook/hero.tpl): a full-width
+  image with an overlay, and the content over it (subheading, heading, text, buttons). Its settings
+  arrive as data attributes (content position, text alignment, height on mobile and desktop) and
+  CSS variables (colors, overlay opacity, the image's aspect ratio). Loads on the homepage
+  (config/theme.yml), where the displayHome hook shows the hero. The desktop layout starts at
+  1200px.
+*/
+
+.hero {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  color: rgb(var(--color-text));
+  background-color: rgb(var(--color-background));
+}
+
+.hero[data-mobile-height="adapt"] {
+  aspect-ratio: var(--mobile-media-aspect-ratio);
+}
+
+.hero[data-mobile-height="small"] {
+  min-height: 400px;
+}
+
+.hero[data-mobile-height="medium"] {
+  min-height: 600px;
+}
+
+.hero[data-mobile-height="large"] {
+  min-height: 800px;
+}
+
+.hero-media,
+.hero-overlay,
+.hero-content-container {
+  grid-area: 1 / 1;
+}
+
+.hero-media {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-overlay {
+  z-index: 1;
+  background-color: rgb(var(--color-overlay) / var(--overlay-opacity));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 500ms ease-out;
+}
+
+.hero[data-media-loaded="true"] .hero-overlay {
+  opacity: 1;
+}
+
+.hero-content-container {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  min-height: inherit;
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+}
+
+.hero-content {
+  width: 100%;
+  text-align: var(--mobile-text-alignment);
+}
+
+.hero[data-mobile-content-position="top"] .hero-content {
+  align-self: start;
+}
+
+.hero[data-mobile-content-position="center"] .hero-content {
+  align-self: center;
+}
+
+.hero[data-mobile-content-position="bottom"] .hero-content {
+  align-self: end;
+}
+
+
+/* Content */
+.hero-subheading {
+  margin: 0 0 0.75rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: rgb(var(--color-accent));
+  letter-spacing: var(--ls-loose);
+}
+
+.hero-heading {
+  margin-bottom: 0.75rem;
+}
+
+.hero-text {
+  margin-bottom: 2rem;
+  font-size: var(--fs-lg);
+}
+
+.hero-content > :last-child {
+  margin-bottom: 0;
+}
+
+/* Buttons: stacked on mobile, in a row on desktop, aligned like the text */
+.hero-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.hero[data-mobile-text-alignment="left"] .hero-buttons {
+  align-items: flex-start;
+}
+
+.hero[data-mobile-text-alignment="center"] .hero-buttons {
+  align-items: center;
+}
+
+.hero[data-mobile-text-alignment="right"] .hero-buttons {
+  align-items: flex-end;
+}
+
+.hero-button {
+  min-width: 70%;
+}
+
+
+@media (min-width: 1200px) {
+  .hero[data-desktop-height="adapt"] {
+    min-height: auto;
+    aspect-ratio: var(--desktop-media-aspect-ratio);
+  }
+
+  .hero[data-desktop-height="small"] {
+    min-height: 560px;
+    aspect-ratio: auto;
+  }
+
+  .hero[data-desktop-height="medium"] {
+    min-height: 720px;
+    aspect-ratio: auto;
+  }
+
+  .hero[data-desktop-height="large"] {
+    min-height: 880px;
+    aspect-ratio: auto;
+  }
+
+  .hero-content-container {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+  }
+
+  .hero-content {
+    width: min(100%, 720px);
+    text-align: var(--desktop-text-alignment);
+  }
+
+  .hero[data-desktop-content-position^="top"] .hero-content {
+    align-self: start;
+  }
+
+  .hero[data-desktop-content-position^="center"] .hero-content {
+    align-self: center;
+  }
+
+  .hero[data-desktop-content-position^="bottom"] .hero-content {
+    align-self: end;
+  }
+
+  .hero[data-desktop-content-position$="left"] .hero-content {
+    justify-self: start;
+  }
+
+  .hero[data-desktop-content-position="center"] .hero-content,
+  .hero[data-desktop-content-position$="-center"] .hero-content {
+    justify-self: center;
+  }
+
+  .hero[data-desktop-content-position$="right"] .hero-content {
+    justify-self: end;
+  }
+
+  .hero-buttons {
+    flex-flow: row wrap;
+    align-items: center;
+  }
+
+  .hero[data-desktop-text-alignment="left"] .hero-buttons {
+    justify-content: flex-start;
+  }
+
+  .hero[data-desktop-text-alignment="center"] .hero-buttons {
+    justify-content: center;
+  }
+
+  .hero[data-desktop-text-alignment="right"] .hero-buttons {
+    justify-content: flex-end;
+  }
+
+  .hero-button {
+    min-width: 180px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-overlay {
+    transition: none;
+  }
+}

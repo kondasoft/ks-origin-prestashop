@@ -14,10 +14,11 @@
    theme-header, theme-product-card, theme-footer: assets/css/header.css, product-card.css, and
      footer.css, on every page (config/theme.yml)
    theme-listing: assets/css/listing.css, on product listing pages (config/theme.yml)
+   theme-hero: assets/css/hero.css, on the homepage, for the ks_hero module (config/theme.yml)
    theme-lazy: assets/css/lazy.css, on every page, deferred (below)
    theme-custom: assets/css/custom.css, a merchant's own additions (only if the file exists)
    theme-rtl: assets/css/rtl.css, for right-to-left languages (only if the file exists) *}
-{$allowed_stylesheets = ['theme-main', 'theme-header', 'theme-product-card', 'theme-footer', 'theme-listing', 'theme-lazy', 'theme-custom', 'theme-rtl']}
+{$allowed_stylesheets = ['theme-main', 'theme-header', 'theme-product-card', 'theme-footer', 'theme-listing', 'theme-hero', 'theme-lazy', 'theme-custom', 'theme-rtl']}
 
 {* Loaded without holding up the first render: registered with media "print" (config/theme.yml),
    which the browser fetches at low priority, then switched to all once loaded. Without
