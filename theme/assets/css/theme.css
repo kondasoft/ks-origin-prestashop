@@ -764,34 +764,35 @@ input[type="range"]::-moz-range-thumb {
   2. Typography
 */
 
-h1, h2, h3, h4, h5, h6 {
+/* Headings, and the classes that give another element (or another level) a heading's size */
+h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5, h6, .h6 {
   margin: 0;
   font-family: var(--font-heading-family);
   font-weight: var(--font-heading-weight);
   line-height: var(--heading-line-height);
 }
 
-h1 {
+h1, .h1 {
   --heading-responsive-scale: 0.7;
   font-size: calc(3em * var(--heading-size-scale) * var(--heading-responsive-scale));
 }
 
-h2 {
+h2, .h2 {
   --heading-responsive-scale: 0.8;
   font-size: calc(2.5em * var(--heading-size-scale) * var(--heading-responsive-scale));
 }
 
-h3 {
+h3, .h3 {
   --heading-responsive-scale: 0.9;
   font-size: calc(2em * var(--heading-size-scale) * var(--heading-responsive-scale));
 }
 
-h4 { font-size: calc(1.5em * var(--heading-size-scale)); }
-h5 { font-size: calc(1.25em * var(--heading-size-scale)); }
-h6 { font-size: calc(1em * var(--heading-size-scale)); }
+h4, .h4 { font-size: calc(1.5em * var(--heading-size-scale)); }
+h5, .h5 { font-size: calc(1.25em * var(--heading-size-scale)); }
+h6, .h6 { font-size: calc(1em * var(--heading-size-scale)); }
 
 @media (min-width: 600px) {
-  h1, h2, h3 {
+  h1, .h1, h2, .h2, h3, .h3 {
     --heading-responsive-scale: 1;
   }
 }

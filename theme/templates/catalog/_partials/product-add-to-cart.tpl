@@ -10,11 +10,14 @@
  *
  * The quantity (qty) starts at the minimum the product can be bought in. The button says "Sold
  * out" when the combination can't be ordered, and is disabled whenever PrestaShop gives no add to
- * cart URL (also when a required customization isn't saved yet). displayProductActions (such as
- * the wishlist button) follows it.
+ * cart URL (also when a required customization isn't saved yet). Buy it now, below them, adds the
+ * product and goes straight to checkout (ks-buy-now in product.js); it is disabled with Add to
+ * cart. displayProductActions (such as the wishlist button) follows them.
  *}
 {if !$configuration.is_catalog}
   <div class="product-add-to-cart js-product-add-to-cart">
+    {* The stock status and delivery time, in one block when there is either *}
+    {capture name='product_stock'}
     {block name='product_availability'}
       {$availability_message = $product.availability_message}
       {if $product.availability == 'in_stock'}
@@ -45,6 +48,10 @@
         {/if}
       {/block}
     {/block}
+    {/capture}
+    {if $smarty.capture.product_stock|trim}
+      <div class="product-stock">{$smarty.capture.product_stock nofilter}</div>
+    {/if}
 
     {block name='product_minimal_quantity'}
       {if $product.minimal_quantity > 1}
@@ -89,6 +96,19 @@
           {/if}
         </button>
       </div>
+
+      {block name='product_buy_now'}
+        <ks-buy-now class="product-buy-now" data-checkout-url="{$urls.pages.order}">
+          <button
+            class="btn btn-text-outline product-buy-now-button"
+            type="submit"
+            data-buy-now
+            {if !$product.add_to_cart_url}disabled{/if}
+          >
+            {l s='Buy it now' d='Shop.Theme.Actions'}
+          </button>
+        </ks-buy-now>
+      {/block}
 
       {hook h='displayProductActions' product=$product}
     {/block}

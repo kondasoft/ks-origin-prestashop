@@ -1,11 +1,11 @@
 {**
  * Product page: the images (product-cover-thumbnails.tpl) next to the product's details: the
- * breadcrumb, brand, title, rating, price, short description, customization, options, pack
- * contents, quantity discounts, quantity and Add to cart with the stock status, modules'
- * additional info, the reassurance hook, the description, details, data sheet, attachments, and
- * modules' extra tabs in collapsible panels, and the Share button. Below them, the accessories (Catalog > Products >
- * Options > Related products) and the modules on displayFooterProduct (such as products from the
- * same category and recently viewed products), each a row of product cards
+ * breadcrumb, brand, title, rating, price, customization, options, pack contents, quantity
+ * discounts, quantity, Add to cart and Buy it now with the stock status, modules' additional
+ * info, the reassurance hook, the description, details, data sheet, attachments, and modules'
+ * extra tabs in collapsible panels, and the Share button. Below them, the accessories (Catalog >
+ * Products > Options > Related products) and the modules on displayFooterProduct (such as
+ * products from the same category and recently viewed products), each a row of product cards
  * (product-list-section.tpl). From 1200px the images column stays in view while the details
  * scroll.
  *
@@ -64,7 +64,7 @@
             {/if}
           {/block}
 
-          <h1 class="product-title">{block name='page_title'}{$product.name}{/block}</h1>
+          <h1 class="product-title h2">{block name='page_title'}{$product.name}{/block}</h1>
         </div>
       {/block}
 
@@ -86,11 +86,8 @@
         {include file='catalog/_partials/product-prices.tpl'}
       {/block}
 
-      {block name='product_description_short'}
-        {if $product.description_short}
-          <div class="product-description-short rte">{$product.description_short nofilter}</div>
-        {/if}
-      {/block}
+      {* The short description isn't shown; the block is kept for child themes. *}
+      {block name='product_description_short'}{/block}
 
       {* A form of its own, which saves the customization before the product goes in the cart. *}
       {block name='product_customization'}

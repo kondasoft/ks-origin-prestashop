@@ -9,6 +9,8 @@
     stock status, images, and Add to cart follow the choice. (A group[...] URL doesn't work: the
     product page redirects to its canonical URL without it.) Without the script, the options still
     choose the combination added to the cart.
+  - <ks-product-options>: the filled block that slides to the chosen option button.
+  - <ks-buy-now>: Buy it now, which adds the product and goes to checkout.
 */
 
 
@@ -537,6 +539,116 @@ class KsProductGalleryViewer extends HTMLElement {
 }
 
 customElements.define("ks-product-gallery-viewer", KsProductGalleryViewer);
+
+
+/*
+  Options (catalog/_partials/product-variants.tpl): in each group of buttons (data-button-group),
+  moves the filled block behind the buttons (CSS ::before) onto the chosen one. It slides only when
+  the shopper chooses (data-indicator-ready), never on load, on a resize, or when the fonts load.
+*/
+class KsProductOptions extends HTMLElement {
+  connectedCallback() {
+    this.controller = new AbortController();
+    this.addEventListener("change", (event) => {
+      if (event.target.matches('input[type="radio"]')) this.updateIndicators(true);
+    }, { signal: this.controller.signal });
+
+    this.frame = requestAnimationFrame(() => this.updateIndicators());
+    // The buttons move when the options' width changes or the fonts finish loading.
+    this.resizeObserver = new ResizeObserver(() => this.updateIndicators());
+    this.resizeObserver.observe(this);
+    document.fonts?.ready.then(() => this.isConnected && this.updateIndicators());
+  }
+
+  disconnectedCallback() {
+    this.controller?.abort();
+    this.resizeObserver?.disconnect();
+    cancelAnimationFrame(this.frame);
+  }
+
+  updateIndicators(animate = false) {
+    this.querySelectorAll("[data-button-group]").forEach((group) => {
+      const chosen = group.querySelector(".product-variant-button:has(input:checked)");
+
+      // Slide only from a block already in place: the first choice has no starting position.
+      group.toggleAttribute(
+        "data-indicator-ready",
+        animate && Boolean(chosen) && group.hasAttribute("data-active-indicator"),
+      );
+
+      if (!chosen) {
+        delete group.dataset.activeIndicator;
+        return;
+      }
+
+      group.style.setProperty("--option-active-left", `${chosen.offsetLeft}px`);
+      group.style.setProperty("--option-active-top", `${chosen.offsetTop}px`);
+      group.style.setProperty("--option-active-width", `${chosen.offsetWidth}px`);
+      group.style.setProperty("--option-active-height", `${chosen.offsetHeight}px`);
+      group.dataset.activeIndicator = "";
+    });
+  }
+}
+
+customElements.define("ks-product-options", KsProductOptions);
+
+
+/*
+  Buy it now (catalog/_partials/product-add-to-cart.tpl): adds the product with the buy form's
+  choices through the cart's AJAX endpoint (the form's action with ajax=1 and action=update, as
+  PrestaShop's core.js does), then goes to checkout (data-checkout-url). When the cart refuses the
+  product (out of stock, below the minimum quantity) or the request fails, the form is sent as is,
+  so the cart page adds what it can and shows PrestaShop's message. Without the script, the button
+  sends the form like Add to cart.
+*/
+class KsBuyNow extends HTMLElement {
+  connectedCallback() {
+    this.button = this.querySelector("[data-buy-now]");
+    this.form = this.button?.form;
+
+    if (!this.button || !this.form) return;
+
+    this.controller = new AbortController();
+    this.button.addEventListener("click", (event) => this.onClick(event), { signal: this.controller.signal });
+  }
+
+  disconnectedCallback() {
+    this.controller?.abort();
+  }
+
+  async onClick(event) {
+    if (this.button.disabled || !this.form.reportValidity()) return;
+
+    event.preventDefault();
+
+    if (this.button.getAttribute("aria-busy") === "true") return;
+
+    this.button.setAttribute("aria-busy", "true");
+
+    const body = new FormData(this.form);
+
+    body.set("ajax", "1");
+    body.set("action", "update");
+
+    try {
+      const response = await fetch(this.form.action, {
+        method: "POST",
+        body,
+        headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" },
+      });
+      const data = await response.json();
+
+      if (!data.success || data.hasError || data.errors) throw new Error("Not added");
+
+      window.location.assign(this.dataset.checkoutUrl);
+    } catch {
+      this.button.removeAttribute("aria-busy");
+      this.form.submit();
+    }
+  }
+}
+
+customElements.define("ks-buy-now", KsBuyNow);
 
 
 /* Options */
