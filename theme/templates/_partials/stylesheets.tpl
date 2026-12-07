@@ -16,15 +16,17 @@
    theme-listing: assets/css/listing.css, on product listing pages (config/theme.yml)
    theme-hero: assets/css/hero.css, on the homepage, for the ks_hero module (config/theme.yml)
    theme-product: assets/css/product.css, on product pages (config/theme.yml)
+   theme-product-lazy: assets/css/product-lazy.css, the full-screen image viewer, on product
+     pages, deferred (below)
    theme-lazy: assets/css/lazy.css, on every page, deferred (below)
    theme-custom: assets/css/custom.css, a merchant's own additions (only if the file exists)
    theme-rtl: assets/css/rtl.css, for right-to-left languages (only if the file exists) *}
-{$allowed_stylesheets = ['theme-main', 'theme-header', 'theme-product-card', 'theme-footer', 'theme-listing', 'theme-hero', 'theme-product', 'theme-lazy', 'theme-custom', 'theme-rtl']}
+{$allowed_stylesheets = ['theme-main', 'theme-header', 'theme-product-card', 'theme-footer', 'theme-listing', 'theme-hero', 'theme-product', 'theme-product-lazy', 'theme-lazy', 'theme-custom', 'theme-rtl']}
 
 {* Loaded without holding up the first render: registered with media "print" (config/theme.yml),
    which the browser fetches at low priority, then switched to all once loaded. Without
    JavaScript, the <noscript> copy loads it normally. *}
-{$deferred_stylesheets = ['theme-lazy']}
+{$deferred_stylesheets = ['theme-lazy', 'theme-product-lazy']}
 
 {widget_block name='ks_origin' hook='ksOriginAssets' allowed_stylesheets=$allowed_stylesheets}
   {$page_stylesheets = $ks_origin_stylesheets|default:$stylesheets}

@@ -70,6 +70,19 @@ global_settings:
       width: 250
       height: 250
       scope: [products]
+    # The product page's images (catalog/_partials/product-cover-thumbnails.tpl) on large and
+    # high-density screens, with medium_default and large_default.
+    xlarge_default:
+      width: 1200
+      height: 1200
+      scope: [products]
+    # The full-screen viewer (catalog/_partials/product-images-modal.tpl): the photo in its own
+    # shape, up to 2000px, never enlarged.
+    zoom_default:
+      width: 2000
+      height: 2000
+      scope: [products]
+      image_fitment: bound
     category_default:
       width: 180
       height: 180
@@ -110,6 +123,11 @@ assets:
       - id: theme-product
         path: assets/css/product.css
         priority: 60
+      # The full-screen image viewer, loaded like theme-lazy
+      - id: theme-product-lazy
+        path: assets/css/product-lazy.css
+        media: print
+        priority: 72
     # Homepage
     index:
       - id: theme-hero

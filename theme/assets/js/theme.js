@@ -153,8 +153,9 @@ customElements.define("ks-dropdown", KsDropdown);
   id and opens it as a modal from any button with data-toggle="<that id>". Buttons are found when
   clicked, so a button rendered again later (as <ks-facets> does with the toolbar) still works.
   Buttons with data-dialog-close, a click on the backdrop, and Escape close it; a drawer (.drawer)
-  slides out first. Focus returns to the button that opened it, and the page does not scroll
-  while it is open.
+  slides out first, and a dialog with data-animated-close plays its own closing transition (its
+  .is-closing styles, lasting --dialog-transition-duration). Scripts open it with open(button).
+  Focus returns to the button that opened it, and the page does not scroll while it is open.
 */
 class KsDialog extends HTMLElement {
   static closeDurationMs = 300;
@@ -274,7 +275,7 @@ class KsDialog extends HTMLElement {
   }
 
   getCloseDurationMs() {
-    if (!this.dialog.classList.contains("drawer")) return 0;
+    if (!this.dialog.matches(".drawer, [data-animated-close]")) return 0;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
 
     const duration = window.getComputedStyle(this.dialog).getPropertyValue("--dialog-transition-duration").trim();

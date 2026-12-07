@@ -1,14 +1,545 @@
 /*
   Product page script (catalog/product.tpl), loaded on product pages (config/theme.yml).
 
-  When the shopper chooses another option (group[...] in .js-product-variants), it asks
-  PrestaShop's product refresh (index.php?controller=product&action=refresh) for that
-  combination and loads the combination's page from the product_url it returns, so the price,
-  stock status, images, and Add to cart follow the choice. (A group[...] URL doesn't work: the
-  product page redirects to its canonical URL without it.) Without the script, the options still
-  choose the combination added to the cart.
+  - <ks-product-gallery> and <ks-product-gallery-viewer>: the images and their full-screen viewer
+    (catalog/_partials/product-cover-thumbnails.tpl and product-images-modal.tpl).
+  - Options: when the shopper chooses another option (group[...] in .js-product-variants), it asks
+    PrestaShop's product refresh (index.php?controller=product&action=refresh) for that
+    combination and loads the combination's page from the product_url it returns, so the price,
+    stock status, images, and Add to cart follow the choice. (A group[...] URL doesn't work: the
+    product page redirects to its canonical URL without it.) Without the script, the options still
+    choose the combination added to the cart.
 */
 
+
+/*
+  Gallery: one image at a time in a frame (.product-gallery-stage), moved by the previous and next
+  buttons, the thumbnails, the arrow keys while the frame has focus, and touch swipes. Next to each
+  other, images slide; further apart (a distant thumbnail, or from the last back to the first), the
+  new image fades in. The expand button, or a click on the image, opens the viewer on the image
+  shown. A custom element, so a gallery rendered again (by the product refresh) sets itself up.
+*/
+class KsProductGallery extends HTMLElement {
+  static swipeThreshold = 40;
+
+  connectedCallback() {
+    this.stage = this.querySelector("[data-gallery-stage]");
+    this.track = this.querySelector("[data-gallery-track]");
+    this.slides = Array.from(this.querySelectorAll("[data-gallery-slide]"));
+    this.thumbnailList = this.querySelector("[data-gallery-thumbnails]");
+    this.thumbnails = Array.from(this.querySelectorAll("[data-gallery-thumbnail]"));
+    this.counter = this.querySelector("[data-gallery-counter]");
+    this.status = this.querySelector("[data-gallery-status]");
+    this.viewer = this.querySelector("ks-product-gallery-viewer");
+    this.expandButton = this.querySelector("[data-viewer-open]");
+
+    if (!this.stage || !this.track || !this.slides.length) return;
+
+    this.currentIndex = Math.max(0, this.slides.findIndex((slide) => slide.classList.contains("is-active")));
+    this.thumbnailWindowStart = 0;
+    this.swipe = null;
+    this.controller = new AbortController();
+
+    const { signal } = this.controller;
+
+    this.addEventListener("click", (event) => this.onClick(event), { signal });
+    this.stage.addEventListener("keydown", (event) => this.onKeydown(event), { signal });
+    this.stage.addEventListener("pointerdown", (event) => this.onPointerDown(event), { signal });
+    this.stage.addEventListener("pointerup", (event) => this.onPointerEnd(event), { signal });
+    this.stage.addEventListener("pointercancel", (event) => this.onPointerEnd(event), { signal });
+
+    if (this.thumbnailList) {
+      this.resizeObserver = new ResizeObserver(() => this.scrollActiveThumbnail(false));
+      this.resizeObserver.observe(this.thumbnailList);
+    }
+  }
+
+  disconnectedCallback() {
+    this.controller?.abort();
+    this.resizeObserver?.disconnect();
+  }
+
+  onClick(event) {
+    // The viewer's dialog is inside the gallery and handles its own clicks.
+    const dialog = event.target.closest("dialog");
+
+    if (dialog && this.contains(dialog)) return;
+
+    if (event.target.closest("[data-gallery-previous]")) {
+      this.showImage(this.currentIndex - 1);
+      return;
+    }
+
+    if (event.target.closest("[data-gallery-next]")) {
+      this.showImage(this.currentIndex + 1);
+      return;
+    }
+
+    if (event.target.closest("[data-viewer-open]")) {
+      this.viewer?.open(this.expandButton);
+      return;
+    }
+
+    const thumbnail = event.target.closest("[data-gallery-thumbnail]");
+
+    if (thumbnail) {
+      this.showImage(Number.parseInt(thumbnail.dataset.index, 10));
+      return;
+    }
+
+    this.openViewerFromImage(event);
+  }
+
+  openViewerFromImage(event) {
+    if (!this.viewer || !this.expandButton || !event.target.closest("[data-gallery-slide]")) return;
+
+    // A touch swipe can still end in a click on the image, which must not open the viewer.
+    if (Math.hypot(event.clientX - this.pointerDownX, event.clientY - this.pointerDownY) > 10) return;
+
+    // The expand button stands in as the trigger, so focus returns to it when the viewer closes.
+    this.viewer.open(this.expandButton);
+  }
+
+  onKeydown(event) {
+    if (event.target !== this.stage || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+
+    event.preventDefault();
+    this.showImage(event.key === "ArrowRight" ? this.currentIndex + 1 : this.currentIndex - 1);
+  }
+
+  // Touch and pen swipes; touch-action: pan-y on the stage leaves vertical scrolling to the page.
+  onPointerDown(event) {
+    if (!event.isPrimary) return;
+
+    this.pointerDownX = event.clientX;
+    this.pointerDownY = event.clientY;
+
+    if (event.pointerType === "mouse" || this.slides.length < 2 || event.target.closest("button, a")) return;
+
+    this.swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    this.stage.setPointerCapture(event.pointerId);
+  }
+
+  onPointerEnd(event) {
+    if (!this.swipe || event.pointerId !== this.swipe.id) return;
+
+    const distanceX = event.clientX - this.swipe.x;
+    const distanceY = event.clientY - this.swipe.y;
+
+    this.swipe = null;
+
+    if (
+      event.type === "pointercancel"
+      || Math.abs(distanceX) < KsProductGallery.swipeThreshold
+      || Math.abs(distanceX) <= Math.abs(distanceY)
+    ) {
+      return;
+    }
+
+    this.showImage(distanceX < 0 ? this.currentIndex + 1 : this.currentIndex - 1);
+  }
+
+  showImage(index, announce = true) {
+    if (this.slides.length < 2) return;
+
+    const nextIndex = (index + this.slides.length) % this.slides.length;
+    const hasChanged = nextIndex !== this.currentIndex;
+    const isJump = hasChanged && Math.abs(nextIndex - this.currentIndex) > 1;
+
+    this.currentIndex = nextIndex;
+
+    if (isJump) {
+      // Moves the track without its transition, then fades the new image in.
+      this.track.classList.add("is-jumping");
+      this.track.style.transform = `translateX(-${nextIndex * 100}%)`;
+      // Reading layout commits the transform before the transition comes back.
+      void this.track.offsetWidth;
+      this.track.classList.remove("is-jumping");
+      this.fadeIn(this.slides[nextIndex]);
+    } else {
+      this.track.style.transform = `translateX(-${nextIndex * 100}%)`;
+    }
+
+    this.slides.forEach((slide, slideIndex) => {
+      const isActive = slideIndex === nextIndex;
+
+      slide.classList.toggle("is-active", isActive);
+      slide.inert = !isActive;
+
+      if (isActive) {
+        slide.removeAttribute("aria-hidden");
+      } else {
+        slide.setAttribute("aria-hidden", "true");
+      }
+    });
+
+    this.thumbnails.forEach((thumbnail, thumbnailIndex) => {
+      if (thumbnailIndex === nextIndex) {
+        thumbnail.setAttribute("aria-current", "true");
+      } else {
+        thumbnail.removeAttribute("aria-current");
+      }
+    });
+
+    if (this.counter) this.counter.textContent = `${nextIndex + 1} / ${this.slides.length}`;
+    if (hasChanged) this.scrollActiveThumbnail(true);
+
+    if (announce && hasChanged && this.status) {
+      this.status.textContent = this.status.dataset.template
+        .replace("[index]", String(nextIndex + 1))
+        .replace("[count]", String(this.slides.length));
+    }
+  }
+
+  showImageById(imageId, announce = true) {
+    const index = this.slides.findIndex((slide) => slide.dataset.imageId === String(imageId));
+
+    if (index !== -1) this.showImage(index, announce);
+  }
+
+  fadeIn(slide) {
+    slide.classList.remove("is-entering");
+    // Reading layout restarts the animation when the same image fades in again.
+    void slide.offsetWidth;
+    slide.classList.add("is-entering");
+    slide.addEventListener("animationend", () => slide.classList.remove("is-entering"), {
+      once: true,
+      signal: this.controller.signal,
+    });
+  }
+
+  // Keeps the current thumbnail in view with a neighbour showing on each side, so shoppers see
+  // there are more, and scrolls only when the current one would leave that window.
+  scrollActiveThumbnail(animate) {
+    const list = this.thumbnailList;
+
+    if (!list || list.scrollWidth <= list.clientWidth) return;
+
+    const item = this.thumbnails[0].parentElement;
+    const gap = Number.parseFloat(getComputedStyle(list).columnGap) || 0;
+    const visibleCount = Math.max(1, Math.floor((list.clientWidth + gap) / (item.offsetWidth + gap)));
+    const lastIndex = this.thumbnails.length - 1;
+    const maxWindowStart = Math.max(0, this.thumbnails.length - visibleCount);
+    const previousWindowStart = this.thumbnailWindowStart;
+
+    if (this.currentIndex <= this.thumbnailWindowStart) {
+      this.thumbnailWindowStart = this.currentIndex - 1;
+    } else if (this.currentIndex >= this.thumbnailWindowStart + visibleCount - 1) {
+      this.thumbnailWindowStart = this.currentIndex < lastIndex
+        ? this.currentIndex - visibleCount + 2
+        : this.currentIndex - visibleCount + 1;
+    }
+
+    this.thumbnailWindowStart = Math.max(0, Math.min(this.thumbnailWindowStart, maxWindowStart));
+
+    if (animate && this.thumbnailWindowStart === previousWindowStart) return;
+
+    const firstVisible = this.thumbnails[this.thumbnailWindowStart].parentElement;
+
+    list.scrollTo({
+      left: firstVisible.offsetLeft - list.firstElementChild.offsetLeft,
+      behavior: animate ? "smooth" : "instant",
+    });
+  }
+}
+
+customElements.define("ks-product-gallery", KsProductGallery);
+
+
+/*
+  Full-screen viewer, in the gallery's <ks-dialog>. The gallery opens it on the image it shows: it
+  loads that image first (the expand button shows a spinner after 150ms), then opens the dialog.
+  Shoppers swipe (the track scrolls natively) or use the buttons, arrow keys, and thumbnails, which
+  switch at once and fade the new image in. A click on an image zooms it to twice its fitted size
+  in a frame that scrolls; the mouse pans it. When it closes, the gallery shows the viewer's image.
+*/
+class KsProductGalleryViewer extends HTMLElement {
+  static preloadTimeoutMs = 4000;
+
+  connectedCallback() {
+    this.dialog = this.closest("dialog");
+    this.dialogElement = this.closest("ks-dialog");
+    this.gallery = this.closest("ks-product-gallery");
+    this.track = this.querySelector("[data-viewer-track]");
+    this.slides = Array.from(this.querySelectorAll("[data-viewer-slide]"));
+    this.thumbnails = Array.from(this.querySelectorAll("[data-viewer-thumbnail]"));
+    this.counter = this.querySelector("[data-viewer-counter]");
+    this.status = this.querySelector("[data-viewer-status]");
+
+    if (!this.dialog || !this.dialogElement || !this.track || !this.slides.length) return;
+
+    this.currentIndex = 0;
+    this.openRequest = 0;
+    this.controller = new AbortController();
+
+    const { signal } = this.controller;
+
+    this.addEventListener("click", (event) => this.onClick(event), { signal });
+    this.addEventListener("pointermove", (event) => this.onPointerMove(event), { signal });
+    this.dialog.addEventListener("keydown", (event) => this.onKeydown(event), { signal });
+    this.dialog.addEventListener("close", () => this.onClose(), { signal });
+    this.track.addEventListener("scroll", () => this.onScroll(), { passive: true, signal });
+    window.addEventListener("resize", () => this.onResize(), { signal });
+  }
+
+  disconnectedCallback() {
+    this.controller?.abort();
+    this.openRequest += 1;
+    this.cancelPreload();
+    cancelAnimationFrame(this.scrollFrame);
+  }
+
+  async open(trigger) {
+    if (!this.controller || this.dialog.open || trigger.getAttribute("aria-busy") === "true") return;
+
+    const imageId = this.getGalleryImageId();
+    const index = Math.max(0, this.slides.findIndex((slide) => slide.dataset.imageId === imageId));
+    const image = this.slides[index].querySelector("img");
+    const requestId = ++this.openRequest;
+
+    this.preloadTrigger = trigger;
+    this.loadingTimer = window.setTimeout(() => trigger.classList.add("is-loading"), 150);
+    trigger.setAttribute("aria-busy", "true");
+    image.loading = "eager";
+    this.preloadController = new AbortController();
+
+    await Promise.race([
+      this.waitForImage(image, this.preloadController.signal),
+      new Promise((resolve) => window.setTimeout(resolve, KsProductGalleryViewer.preloadTimeoutMs)),
+    ]);
+
+    if (requestId !== this.openRequest) return;
+
+    this.cancelPreload();
+
+    if (this.dialog.open || !trigger.isConnected) return;
+
+    // A swipe may have moved the gallery while the image loaded.
+    if (this.getGalleryImageId() !== imageId) {
+      this.open(trigger);
+      return;
+    }
+
+    this.setCurrent(index, false);
+    this.dialogElement.open(trigger);
+    this.show(index, false);
+  }
+
+  getGalleryImageId() {
+    return this.gallery?.querySelector("[data-gallery-slide].is-active")?.dataset.imageId;
+  }
+
+  async waitForImage(image, signal) {
+    if (!image.complete) {
+      await new Promise((resolve) => {
+        image.addEventListener("load", resolve, { once: true, signal });
+        image.addEventListener("error", resolve, { once: true, signal });
+      });
+    }
+
+    try {
+      await image.decode();
+    } catch {
+      // A failed decode still lets the browser show the loaded image.
+    }
+  }
+
+  cancelPreload() {
+    this.preloadController?.abort();
+    window.clearTimeout(this.loadingTimer);
+    this.preloadTrigger?.classList.remove("is-loading");
+    this.preloadTrigger?.removeAttribute("aria-busy");
+    this.preloadTrigger = null;
+  }
+
+  // The close button, Escape, and script closes alike.
+  onClose() {
+    this.openRequest += 1;
+    this.resetZoom();
+    cancelAnimationFrame(this.scrollFrame);
+    this.gallery?.showImageById(this.slides[this.currentIndex].dataset.imageId, false);
+  }
+
+  onClick(event) {
+    if (event.target.closest("[data-viewer-previous]")) {
+      this.show(this.currentIndex - 1);
+      return;
+    }
+
+    if (event.target.closest("[data-viewer-next]")) {
+      this.show(this.currentIndex + 1);
+      return;
+    }
+
+    const thumbnail = event.target.closest("[data-viewer-thumbnail]");
+
+    if (thumbnail) {
+      this.show(Number.parseInt(thumbnail.dataset.index, 10));
+      return;
+    }
+
+    const zoomButton = event.target.closest("[data-viewer-zoom]");
+
+    if (zoomButton) this.toggleZoom(zoomButton, event);
+  }
+
+  onKeydown(event) {
+    if ((event.key !== "ArrowLeft" && event.key !== "ArrowRight") || this.slides.length < 2) return;
+
+    event.preventDefault();
+    this.show(event.key === "ArrowRight" ? this.currentIndex + 1 : this.currentIndex - 1);
+  }
+
+  onResize() {
+    if (!this.dialog.open) return;
+
+    this.resetZoom();
+    this.show(this.currentIndex, false);
+  }
+
+  // Swipes scroll the track natively; the image that settles in view becomes the current one.
+  onScroll() {
+    cancelAnimationFrame(this.scrollFrame);
+    this.scrollFrame = requestAnimationFrame(() => {
+      if (!this.track.clientWidth) return;
+
+      const index = Math.round(Math.abs(this.track.scrollLeft) / this.track.clientWidth);
+
+      if (index !== this.currentIndex && this.slides[index]) this.setCurrent(index);
+    });
+  }
+
+  onPointerMove(event) {
+    const frame = event.pointerType === "mouse" && event.target.closest("[data-viewer-frame].is-zoomed");
+
+    if (frame) this.panTo(frame, event.clientX, event.clientY);
+  }
+
+  show(index, animate = true) {
+    const nextIndex = (index + this.slides.length) % this.slides.length;
+    const nextSlide = this.slides[nextIndex];
+    const canAnimate = animate && !KsProductGalleryViewer.prefersReducedMotion();
+
+    this.resetZoom();
+    this.slides.forEach((slide) => slide.classList.remove("is-entering"));
+    this.track.scrollTo({ left: nextSlide.offsetLeft, behavior: "instant" });
+
+    if (canAnimate) {
+      // Reading layout restarts the animation when the same image fades in again.
+      void nextSlide.offsetWidth;
+      nextSlide.classList.add("is-entering");
+      nextSlide.addEventListener("animationend", () => nextSlide.classList.remove("is-entering"), {
+        once: true,
+        signal: this.controller.signal,
+      });
+    }
+
+    this.setCurrent(nextIndex, canAnimate);
+  }
+
+  setCurrent(index, animate = !KsProductGalleryViewer.prefersReducedMotion()) {
+    const hasChanged = index !== this.currentIndex;
+
+    this.currentIndex = index;
+    this.slides.forEach((slide, slideIndex) => {
+      slide.inert = slideIndex !== index;
+    });
+
+    if (this.counter) this.counter.textContent = `${index + 1} / ${this.slides.length}`;
+
+    this.thumbnails.forEach((thumbnail, thumbnailIndex) => {
+      if (thumbnailIndex === index) {
+        thumbnail.setAttribute("aria-current", "true");
+        this.scrollThumbnailIntoView(thumbnail, animate);
+      } else {
+        thumbnail.removeAttribute("aria-current");
+      }
+    });
+
+    if (hasChanged && this.status) {
+      this.status.textContent = this.status.dataset.template
+        .replace("[index]", String(index + 1))
+        .replace("[count]", String(this.slides.length));
+    }
+  }
+
+  scrollThumbnailIntoView(thumbnail, animate) {
+    const list = thumbnail.closest("[data-viewer-thumbnails]");
+
+    if (!list || list.scrollWidth <= list.clientWidth) return;
+
+    const item = thumbnail.parentElement;
+
+    list.scrollTo({
+      left: item.offsetLeft - list.firstElementChild.offsetLeft - (list.clientWidth - item.offsetWidth) / 2,
+      behavior: animate ? "smooth" : "instant",
+    });
+  }
+
+  toggleZoom(button, event) {
+    const frame = button.closest("[data-viewer-frame]");
+
+    if (frame.classList.contains("is-zoomed")) {
+      this.resetZoom();
+      return;
+    }
+
+    // The image's own shape, read from the loaded file (zoom_default keeps the photo's shape).
+    const image = button.querySelector("img");
+    const ratio = image.naturalWidth && image.naturalHeight ? image.naturalWidth / image.naturalHeight : 1;
+    const fittedWidth = Math.min(frame.clientWidth, frame.clientHeight * ratio);
+    const zoomWidth = Math.round(fittedWidth * 2);
+
+    image.sizes = `${zoomWidth}px`;
+    button.style.width = `${zoomWidth}px`;
+    button.style.height = `${Math.round(zoomWidth / ratio)}px`;
+    button.setAttribute("aria-pressed", "true");
+    frame.classList.add("is-zoomed");
+    this.track.classList.add("is-locked");
+
+    // Keyboard activation reports no pointer position, so it zooms toward the center.
+    const bounds = frame.getBoundingClientRect();
+    const hasPointer = event.detail !== 0;
+
+    this.panTo(
+      frame,
+      hasPointer ? event.clientX : bounds.left + bounds.width / 2,
+      hasPointer ? event.clientY : bounds.top + bounds.height / 2,
+    );
+  }
+
+  panTo(frame, clientX, clientY) {
+    const bounds = frame.getBoundingClientRect();
+    const ratioX = Math.min(Math.max((clientX - bounds.left) / bounds.width, 0), 1);
+    const ratioY = Math.min(Math.max((clientY - bounds.top) / bounds.height, 0), 1);
+
+    frame.scrollLeft = ratioX * (frame.scrollWidth - frame.clientWidth);
+    frame.scrollTop = ratioY * (frame.scrollHeight - frame.clientHeight);
+  }
+
+  resetZoom() {
+    this.track?.classList.remove("is-locked");
+    this.querySelectorAll("[data-viewer-frame].is-zoomed").forEach((frame) => {
+      const button = frame.querySelector("[data-viewer-zoom]");
+
+      frame.classList.remove("is-zoomed");
+      frame.scrollTo(0, 0);
+      button.style.removeProperty("width");
+      button.style.removeProperty("height");
+      button.querySelector("img").sizes = "100vw";
+      button.setAttribute("aria-pressed", "false");
+    });
+  }
+
+  static prefersReducedMotion() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+}
+
+customElements.define("ks-product-gallery-viewer", KsProductGalleryViewer);
+
+
+/* Options */
 document.addEventListener("change", async (event) => {
   const input = event.target;
 
