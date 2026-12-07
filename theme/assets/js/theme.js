@@ -3,8 +3,9 @@
 
   PrestaShop loads assets/js/theme.js on every storefront page, deferred from the head (see
   _partials/javascript.tpl), so it runs once the page has been read. It holds the components the
-  other scripts and templates build on: collapsible panels, dropdowns, and dialogs. header.js adds
-  the menus on every page, listing.js the filters on product listing pages (config/theme.yml).
+  other scripts and templates build on: collapsible panels, dropdowns, dialogs, and quantity
+  inputs. header.js adds the menus on every page, listing.js the filters on product listing pages,
+  and product.js the product page's script (config/theme.yml).
   The theme does not load PrestaShop's themes/core.js, so these files use no jQuery and no
   `prestashop` object.
 
@@ -286,3 +287,78 @@ class KsDialog extends HTMLElement {
 }
 
 customElements.define("ks-dialog", KsDialog);
+
+
+/*
+  Quantity input: a number field between a minus and a plus button
+  (catalog/_partials/product-add-to-cart.tpl). The buttons step the field by its step (1 by
+  default) within its min and max, and are disabled at the limits. A typed value is brought back
+  within them when the field changes. Stepping fires the field's input and change events.
+*/
+class KsQuantityInput extends HTMLElement {
+  connectedCallback() {
+    this.input = this.querySelector("[data-quantity-input]");
+    this.decreaseButton = this.querySelector("[data-quantity-decrease]");
+    this.increaseButton = this.querySelector("[data-quantity-increase]");
+
+    if (!this.input || !this.decreaseButton || !this.increaseButton) return;
+
+    this.abortController = new AbortController();
+    const options = { signal: this.abortController.signal };
+
+    this.decreaseButton.addEventListener("click", () => this.step(-1), options);
+    this.increaseButton.addEventListener("click", () => this.step(1), options);
+    this.input.addEventListener("input", () => this.sync(), options);
+    this.input.addEventListener("change", () => this.normalize(), options);
+
+    this.sync();
+  }
+
+  disconnectedCallback() {
+    this.abortController?.abort();
+  }
+
+  getLimits() {
+    const minimum = Number.parseFloat(this.input.min) || 1;
+    const increment = Number.parseFloat(this.input.step) || 1;
+    const maximum = Number.parseFloat(this.input.max);
+
+    return { minimum, increment, maximum: Number.isFinite(maximum) ? maximum : Infinity };
+  }
+
+  clamp(value) {
+    const { minimum, maximum } = this.getLimits();
+
+    if (!Number.isFinite(value)) return minimum;
+
+    return Math.max(minimum, Math.min(maximum, Math.floor(value)));
+  }
+
+  step(direction) {
+    const previous = this.input.value;
+    const { increment } = this.getLimits();
+
+    this.input.value = String(this.clamp(this.input.valueAsNumber + direction * increment));
+    this.sync();
+
+    if (this.input.value === previous) return;
+
+    this.input.dispatchEvent(new Event("input", { bubbles: true }));
+    this.input.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  normalize() {
+    this.input.value = String(this.clamp(this.input.valueAsNumber));
+    this.sync();
+  }
+
+  sync() {
+    const value = this.input.valueAsNumber;
+    const { minimum, increment, maximum } = this.getLimits();
+
+    this.decreaseButton.disabled = this.input.disabled || value <= minimum;
+    this.increaseButton.disabled = this.input.disabled || value + increment > maximum;
+  }
+}
+
+customElements.define("ks-quantity-input", KsQuantityInput);

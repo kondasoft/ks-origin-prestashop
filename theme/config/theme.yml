@@ -105,6 +105,11 @@ assets:
         path: assets/css/lazy.css
         media: print
         priority: 70
+    # Product page
+    product:
+      - id: theme-product
+        path: assets/css/product.css
+        priority: 60
     # Homepage
     index:
       - id: theme-hero
@@ -129,6 +134,11 @@ assets:
       - id: theme-header
         path: assets/js/header.js
         priority: 52
+    # Product page
+    product:
+      - id: theme-product
+        path: assets/js/product.js
+        priority: 60
     # Product listing pages
     category: &listing_js
       - id: theme-listing

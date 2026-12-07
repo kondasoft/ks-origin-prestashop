@@ -4,12 +4,14 @@
   PrestaShop loads assets/css/theme.css on every storefront page, before the page renders. This
   file holds what the other stylesheets build on: the design tokens, element defaults,
   typography, utilities (container, visually hidden, aspect ratios, skip link), the shared
-  components (icons, collapsible panels, buttons, dropdown buttons, text fields, checkboxes,
-  badges, star rating, breadcrumb, notifications), and the page's spacing and title.
+  components (icons, collapsible panels, buttons, dropdown buttons, text fields, drop-down lists,
+  quantity inputs, checkboxes, badges, star rating, breadcrumb, notifications), and the page's
+  spacing and title.
 
   The other stylesheets (config/theme.yml): header.css, footer.css, and product-card.css on every
-  page; listing.css on product listing pages; lazy.css on every page, deferred, for what stays
-  hidden until the shopper opens it and what sits below the first screen.
+  page; listing.css on product listing pages; product.css on product pages; lazy.css on every
+  page, deferred, for what stays hidden until the shopper opens it and what sits below the first
+  screen.
 */
 
 
@@ -426,6 +428,104 @@ ks-collapse + ks-collapse {
   border-color: rgb(var(--color-text));
   outline-color: rgb(var(--color-text));
 }
+
+textarea.input {
+  min-height: 120px;
+  padding: 1em;
+  resize: vertical;
+}
+
+/* Drop-down lists: a select.input followed by a chevron (svg-icon.tpl), in a wrapper with this
+   class */
+.select {
+  position: relative;
+}
+
+.select select.input {
+  padding-right: 2.5em;
+  cursor: pointer;
+  appearance: none;
+}
+
+.select .svg-icon {
+  position: absolute;
+  top: 50%;
+  right: 0.85em;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+
+/* Quantity inputs (ks-quantity-input in theme.js): a number field between minus and plus
+   buttons */
+.quantity-input {
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  width: 120px;
+}
+
+.quantity-input .input {
+  height: 100%;
+  padding-right: 40px;
+  padding-left: 40px;
+  text-align: center;
+  appearance: textfield;
+}
+
+.quantity-input .input::-webkit-inner-spin-button,
+.quantity-input .input::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.quantity-input-button {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 100%;
+  padding: 0;
+  color: rgb(var(--color-text));
+  background-color: transparent;
+  border: 0;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  transition: color 200ms ease-out;
+}
+
+.quantity-input-button-decrease {
+  left: 0;
+}
+
+.quantity-input-button-increase {
+  right: 0;
+}
+
+.quantity-input-button:hover:not(:disabled) {
+  color: rgb(var(--color-text) / 0.7);
+}
+
+.quantity-input-button:focus-visible {
+  outline-color: currentcolor;
+}
+
+.quantity-input-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+@media (min-width: 1200px) {
+  .quantity-input {
+    width: 140px;
+  }
+}
+
 
 /* Checkboxes and radio buttons, filled with the accent color when checked. A whole-pixel size (18px) keeps the check mark centered. */
 input[type="checkbox"]:not(.visually-hidden),

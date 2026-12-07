@@ -7,9 +7,10 @@
  * allowlists below and writes the rest itself. When the theme needs one, add its id or variable
  * name here with the reason (find them with {$javascript|@print_r} and {$vars|@print_r}).
  *
- * Not allowed yet: PrestaShop's themes/core.js (id `corejs`), which holds jQuery and the core
+ * Not allowed: PrestaShop's themes/core.js (id `corejs`), which holds jQuery and the core
  * storefront behavior (AJAX add to cart, product options, checkout, address forms), and the
- * `prestashop` variable it reads. Decide on them when building the product, cart, and checkout.
+ * `prestashop` variable it reads. The product page's product.js calls the endpoints core uses
+ * instead. The cart and checkout decide again when they are built.
  *
  * The ks_origin module applies the script allowlist before PrestaShop merges the files: with
  * "Combine, compress and cache" on (Advanced Parameters > Performance), it puts them in one file
@@ -28,8 +29,9 @@
 {* theme-main: assets/js/theme.js
    theme-header: assets/js/header.js, on every page (config/theme.yml)
    theme-listing: assets/js/listing.js, on product listing pages (config/theme.yml)
+   theme-product: assets/js/product.js, on product pages (config/theme.yml)
    theme-custom: assets/js/custom.js, a merchant's own additions (only if the file exists) *}
-{$allowed_scripts = ['theme-main', 'theme-header', 'theme-listing', 'theme-custom']}
+{$allowed_scripts = ['theme-main', 'theme-header', 'theme-listing', 'theme-product', 'theme-custom']}
 {$allowed_vars = []}
 
 {widget_block name='ks_origin' hook='ksOriginAssets' allowed_scripts=$allowed_scripts}

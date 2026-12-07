@@ -1,5 +1,232 @@
 {**
- * Product page.
- * Not built yet: shows the layout and the page title.
+ * Product page: the breadcrumb, then the images (product-cover-thumbnails.tpl) next to the
+ * product's details: brand, title, rating, price, short description, customization, options,
+ * pack contents, quantity discounts, quantity and Add to cart with the stock status, modules'
+ * additional info, the reassurance hook, and the description, details, data sheet, attachments,
+ * and modules' extra tabs in collapsible panels. Below them, the accessories (Catalog > Products >
+ * Options > Related products) and the modules on displayFooterProduct. From 1200px the images
+ * column stays in view while the details scroll.
+ *
+ * The parts in catalog/_partials/product-*.tpl are also rendered on their own by PrestaShop's
+ * product refresh (index.php?controller=product&action=refresh), which returns the parts for
+ * another combination; each part's wrapper has the js- class core uses for it
+ * (js-product-prices, ...). For now, choosing an option asks the refresh for the combination's
+ * URL and loads that page (assets/js/product.js, with the form's data-refresh-url).
+ *
+ * Add to cart posts the form to the cart page (add=1), which adds the product and shows the cart;
+ * the chosen options (group[...]) pick the combination.
+ *
+ * $product is PrestaShop's product data for the page (name, images, price, availability,
+ * combinations' groups in $groups, ...); $product_manufacturer is its brand, $packItems the
+ * products in a pack, and $accessories the related products.
  *}
 {extends file='page.tpl'}
+
+{block name='head' append}
+  <meta property="og:type" content="product">
+  {if $product.cover}
+    <meta property="og:image" content="{$product.cover.large.url}">
+  {/if}
+  {if $product.show_price}
+    <meta property="product:pretax_price:amount" content="{$product.price_tax_exc}">
+    <meta property="product:pretax_price:currency" content="{$currency.iso_code}">
+    <meta property="product:price:amount" content="{$product.price_amount}">
+    <meta property="product:price:currency" content="{$currency.iso_code}">
+  {/if}
+{/block}
+
+{block name='page_header'}{/block}
+
+{block name='page_content'}
+  {include file='_partials/breadcrumb.tpl'}
+
+  <div class="product js-product-container" data-product-id="{$product.id}">
+    <a class="skip-link product-skip-link" href="#product-details">
+      {l s='Skip to product information' d='Shop.Theme.Catalog'}
+    </a>
+
+    <div class="product-media">
+      {block name='product_cover_thumbnails'}
+        {include file='catalog/_partials/product-cover-thumbnails.tpl'}
+      {/block}
+    </div>
+
+    <div id="product-details" class="product-details" tabindex="-1">
+      {block name='product_header'}
+        {block name='product_header_manufacturer'}
+          {if isset($product_manufacturer->id) && $product_manufacturer->active}
+            <p class="product-brand">
+              <a href="{$product_manufacturer->url}">{$product_manufacturer->name}</a>
+            </p>
+          {/if}
+        {/block}
+
+        <h1 class="product-title">{block name='page_title'}{$product.name}{/block}</h1>
+      {/block}
+
+      {* The Product Comments module's average rating and number of reviews. *}
+      {block name='product_rating'}
+        {if !empty($product.productComments.nbComments)}
+          {include
+            file='_partials/product-rating.tpl'
+            rating=$product.productComments.averageRating
+            count=$product.productComments.nbComments
+            class='product-main-rating'
+          }
+        {/if}
+      {/block}
+
+      {block name='product_prices'}
+        {include file='catalog/_partials/product-prices.tpl'}
+      {/block}
+
+      {block name='product_description_short'}
+        {if $product.description_short}
+          <div class="product-description-short rte">{$product.description_short nofilter}</div>
+        {/if}
+      {/block}
+
+      {* A form of its own, which saves the customization before the product goes in the cart. *}
+      {block name='product_customization'}
+        {if $product.is_customizable && count($product.customizations.fields)}
+          {include file='catalog/_partials/product-customization.tpl' customizations=$product.customizations}
+        {/if}
+      {/block}
+
+      <div class="product-actions js-product-actions">
+        {block name='product_buy'}
+          <form
+            class="product-form"
+            action="{$urls.pages.cart}"
+            method="post"
+            id="add-to-cart-or-refresh"
+            data-refresh-url="{$urls.pages.product}"
+          >
+            <input type="hidden" name="token" value="{$static_token}">
+            <input type="hidden" name="id_product" value="{$product.id}" id="product_page_product_id">
+            <input type="hidden" name="id_customization" value="{$product.id_customization}" id="product_customization_id" class="js-product-customization-id">
+            <input type="hidden" name="add" value="1">
+
+            {block name='product_variants'}
+              {include file='catalog/_partials/product-variants.tpl'}
+            {/block}
+
+            {block name='product_pack'}
+              {include file='catalog/_partials/product-pack.tpl'}
+            {/block}
+
+            {block name='product_discounts'}
+              {include file='catalog/_partials/product-discounts.tpl'}
+            {/block}
+
+            {block name='product_add_to_cart'}
+              {include file='catalog/_partials/product-add-to-cart.tpl'}
+            {/block}
+
+            {block name='product_additional_info'}
+              {include file='catalog/_partials/product-additional-info.tpl'}
+            {/block}
+
+            {block name='product_out_of_stock'}
+              {hook h='actionProductOutOfStock' product=$product}
+            {/block}
+
+            {* Kept for child themes and modules that fill it. *}
+            {block name='product_refresh'}{/block}
+          </form>
+        {/block}
+      </div>
+
+      {block name='hook_display_reassurance'}
+        {capture name='product_reassurance'}{hook h='displayReassurance'}{/capture}
+        {if $smarty.capture.product_reassurance|trim}
+          <div class="product-reassurance">{$smarty.capture.product_reassurance nofilter}</div>
+        {/if}
+      {/block}
+
+      {block name='product_tabs'}
+        <div class="product-panels">
+          {block name='product_description'}
+            {if $product.description}
+              <ks-collapse class="product-panel">
+                <details class="collapse-details" open>
+                  <summary class="collapse-summary">
+                    <h2 class="product-panel-title">{l s='Description' d='Shop.Theme.Catalog'}</h2>
+                    <span class="collapse-icon" aria-hidden="true">
+                      {include file='_partials/svg-icon.tpl' icon='chevron-down' size=18}
+                    </span>
+                  </summary>
+                  <div class="collapse-content product-description rte">
+                    {$product.description nofilter}
+                  </div>
+                </details>
+              </ks-collapse>
+            {/if}
+          {/block}
+
+          {block name='product_details'}
+            {include file='catalog/_partials/product-details.tpl'}
+          {/block}
+
+          {block name='product_attachments'}
+            {if $product.attachments}
+              <ks-collapse class="product-panel">
+                <details class="collapse-details">
+                  <summary class="collapse-summary">
+                    <h2 class="product-panel-title">{l s='Download' d='Shop.Theme.Actions'}</h2>
+                    <span class="collapse-icon" aria-hidden="true">
+                      {include file='_partials/svg-icon.tpl' icon='chevron-down' size=18}
+                    </span>
+                  </summary>
+                  <ul class="collapse-content product-attachments" role="list">
+                    {foreach $product.attachments as $attachment}
+                      <li class="product-attachment">
+                        <a href="{url entity='attachment' params=['id_attachment' => $attachment.id_attachment]}">
+                          {$attachment.name}
+                        </a>
+                        <span class="product-attachment-size">({$attachment.file_size_formatted})</span>
+                        {if $attachment.description}
+                          <p class="product-attachment-description">{$attachment.description}</p>
+                        {/if}
+                      </li>
+                    {/foreach}
+                  </ul>
+                </details>
+              </ks-collapse>
+            {/if}
+          {/block}
+
+          {* Tabs that modules add (displayProductExtraContent). *}
+          {foreach $product.extraContent as $extraKey => $extra}
+            <ks-collapse class="product-panel" id="extra-{$extraKey}" {foreach $extra.attr as $key => $val} {$key}="{$val}"{/foreach}>
+              <details class="collapse-details">
+                <summary class="collapse-summary">
+                  <h2 class="product-panel-title">{$extra.title}</h2>
+                  <span class="collapse-icon" aria-hidden="true">
+                    {include file='_partials/svg-icon.tpl' icon='chevron-down' size=18}
+                  </span>
+                </summary>
+                <div class="collapse-content">
+                  {$extra.content nofilter}
+                </div>
+              </details>
+            </ks-collapse>
+          {/foreach}
+        </div>
+      {/block}
+    </div>
+  </div>
+
+  {block name='product_accessories'}
+    {if $accessories}
+      <section class="product-accessories">
+        <h2 class="product-section-title">{l s='You might also like' d='Shop.Theme.Catalog'}</h2>
+        {include file='catalog/_partials/productlist.tpl' products=$accessories}
+      </section>
+    {/if}
+  {/block}
+
+  {block name='product_footer'}
+    {hook h='displayFooterProduct' product=$product category=$category}
+  {/block}
+{/block}
