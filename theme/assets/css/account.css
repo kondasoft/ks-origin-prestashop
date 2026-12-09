@@ -1,0 +1,395 @@
+/*
+  Customer account stylesheet
+
+  Loaded on the My account pages (config/theme.yml). Styles the My account dashboard grid,
+  address cards, and responsive account tables (vouchers, orders, returns, credit slips). The
+  back-to-account link and the module pages' parts are in theme.css: module pages don't load
+  this file.
+*/
+
+/* My account dashboard (customer/my-account.tpl) */
+.account-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.account-header .page-title {
+  margin-bottom: 0;
+}
+
+.account-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.account-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  color: rgb(var(--color-text));
+  text-decoration: none;
+  background-color: rgb(var(--color-background));
+  border: 1px solid rgb(var(--color-text) / var(--border-opacity));
+  border-radius: var(--border-radius);
+  transition: border-color 200ms ease-out, background-color 200ms ease-out;
+}
+
+.account-card:hover {
+  background-color: rgb(var(--color-surface));
+  border-color: rgb(var(--color-text) / calc(var(--border-opacity) * 2));
+}
+
+.account-card:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
+}
+
+.account-card-title {
+  font-weight: 500;
+}
+
+.account-card .svg-icon {
+  color: rgb(var(--color-text) / 0.5);
+}
+
+/* Saved addresses (customer/addresses.tpl, customer/_partials/block-address.tpl) */
+.addresses-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.address-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid rgb(var(--color-text) / var(--border-opacity));
+  border-radius: var(--border-radius);
+}
+
+.address-card-alias {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+
+.address-card-body {
+  flex-grow: 1;
+  font-style: normal;
+  color: rgb(var(--color-text) / 0.85);
+}
+
+.address-card-extra {
+  font-size: var(--fs-sm);
+  color: rgb(var(--color-text) / 0.75);
+}
+
+.address-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px var(--divider-style) rgb(var(--color-text) / var(--border-opacity));
+  font-size: var(--fs-sm);
+}
+
+.address-card-delete {
+  color: rgb(var(--alert-error-color));
+}
+
+.address-card-add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 10rem;
+  padding: 1.5rem;
+  color: rgb(var(--color-text));
+  font-weight: 500;
+  text-decoration: none;
+  border: 1px dashed rgb(var(--color-text) / calc(var(--border-opacity) * 1.5));
+  border-radius: var(--border-radius);
+  transition: border-color 200ms ease-out, background-color 200ms ease-out;
+}
+
+.address-card-add:hover {
+  background-color: rgb(var(--color-surface));
+  border-color: rgb(var(--color-text) / 0.5);
+}
+
+.address-card-add:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
+}
+
+/* Responsive data tables (vouchers, orders, credit slips, returns): stacked cards on phones,
+   regular table on wider screens */
+.account-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.account-table thead {
+  display: none;
+}
+
+.account-table tbody {
+  display: grid;
+  gap: 1rem;
+}
+
+.account-table tr {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  border: 1px solid rgb(var(--color-text) / var(--border-opacity));
+  border-radius: var(--border-radius);
+}
+
+.account-table td {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0;
+  text-align: right;
+}
+
+.account-table td::before {
+  content: attr(data-label);
+  color: rgb(var(--color-text) / 0.65);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  text-align: left;
+}
+
+.account-table-muted {
+  color: rgb(var(--color-text) / 0.7);
+  font-size: var(--fs-sm);
+}
+
+.account-table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* Order status badge: PrestaShop sets the background color; contrast is "dark" or "light" */
+.order-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3em 0.65em;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.2;
+  border-radius: var(--border-radius);
+}
+
+.order-status-badge-light {
+  color: #fff;
+}
+
+.order-status-badge-dark {
+  color: #0a0a0a;
+}
+
+/* Order detail sections (customer/order-detail.tpl, customer/guest-tracking.tpl) */
+.order-section + .order-section {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px var(--divider-style) rgb(var(--color-text) / var(--border-opacity));
+}
+
+.order-section-title {
+  margin: 0 0 1rem;
+  font-size: var(--fs-xl);
+}
+
+.order-meta {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.25rem 1.5rem;
+  background-color: rgb(var(--color-surface));
+  border-radius: var(--border-radius);
+}
+
+.order-meta p {
+  margin: 0;
+}
+
+.order-meta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.order-addresses-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.order-product-cell {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  text-align: left;
+}
+
+.order-product-thumb {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: var(--border-radius);
+  background-color: rgb(var(--color-surface));
+}
+
+.order-product-info {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.order-product-name {
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.order-product-name:hover {
+  text-decoration: underline;
+}
+
+.order-totals {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 24rem;
+  margin-top: 1.25rem;
+  margin-left: auto;
+  padding: 1rem 1.25rem;
+  background-color: rgb(var(--color-surface));
+  border-radius: var(--border-radius);
+}
+
+.order-total-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.order-total-row-grand {
+  padding-top: 0.5rem;
+  margin-top: 0.25rem;
+  border-top: 1px var(--divider-style) rgb(var(--color-text) / var(--border-opacity));
+  font-weight: 600;
+  font-size: var(--fs-lg);
+}
+
+.order-return-box {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px var(--divider-style) rgb(var(--color-text) / var(--border-opacity));
+}
+
+.order-return-qty {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.order-return-qty .select {
+  width: 4.5rem;
+}
+
+.order-messages-list {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.order-message {
+  padding: 1rem 1.25rem;
+  border: 1px solid rgb(var(--color-text) / var(--border-opacity));
+  border-radius: var(--border-radius);
+}
+
+.order-message-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-size: var(--fs-sm);
+}
+
+.order-message-date {
+  color: rgb(var(--color-text) / 0.65);
+}
+
+.order-message-body {
+  font-size: var(--fs-sm);
+}
+
+@media (min-width: 600px) {
+  .account-grid,
+  .addresses-grid,
+  .order-addresses-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .account-grid,
+  .addresses-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .account-table thead {
+    display: table-header-group;
+  }
+
+  .account-table tbody {
+    display: table-row-group;
+  }
+
+  .account-table tr {
+    display: table-row;
+    padding: 0;
+    border: 0;
+  }
+
+  .account-table th,
+  .account-table td {
+    display: table-cell;
+    padding: 0.85rem 1rem;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid rgb(var(--color-text) / var(--border-opacity));
+  }
+
+  .account-table th {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: rgb(var(--color-text) / 0.75);
+  }
+
+  .account-table td::before {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-card,
+  .address-card-add {
+    transition: none;
+  }
+}

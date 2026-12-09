@@ -5,8 +5,9 @@
   file holds what the other stylesheets build on: the design tokens, element defaults,
   typography, utilities (container, visually hidden, aspect ratios, skip link), the shared
   components (icons, collapsible panels, buttons, dropdown buttons, text fields, drop-down lists,
-  quantity inputs, checkboxes, badges, star rating, reassurance, breadcrumb, notifications), and
-  the page's spacing and title.
+  quantity inputs, checkboxes, badges, star rating, reassurance, breadcrumb, notifications), the
+  page's spacing and title, and the parts of My account that module pages share (the back link,
+  ps_emailalerts's and psgdpr's pages).
 
   The other stylesheets (config/theme.yml): header.css, footer.css, and product-card.css on every
   page; listing.css on product listing pages; product.css on product pages; lazy.css on every
@@ -1272,7 +1273,7 @@ h6, .h6 { font-size: calc(1em * var(--heading-size-scale)); }
 
 /* Page */
 .page {
-  padding-top: 2rem;
+  padding-top: 3rem;
   padding-bottom: 3rem;
 }
 
@@ -1289,6 +1290,97 @@ h6, .h6 { font-size: calc(1em * var(--heading-size-scale)); }
 @media (min-width: 600px) {
   .page-title {
     font-size: calc(2.5rem * var(--heading-size-scale));
+  }
+}
+
+/* The "Back to your account" link above the title of the My account pages (customer/page.tpl),
+   here because module pages extend that template too, without account.css */
+.account-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin-bottom: 1rem;
+  color: rgb(var(--color-text) / 0.75);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+  transition: color 200ms ease-out;
+}
+
+.account-back:hover {
+  color: rgb(var(--color-text));
+}
+
+/* Module pages in My account, which load only the shared stylesheets: a section of text with its
+   buttons (psgdpr's GDPR page), and the list of back-in-stock alerts (ps_emailalerts's My alerts,
+   <ks-mail-alerts> in theme.js) */
+.account-module-section + .account-module-section {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px var(--divider-style) rgb(var(--color-text) / var(--border-opacity));
+}
+
+.account-module-section p a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.account-module-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.mail-alerts {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  margin: 0 0 1.5rem;
+  list-style: none;
+}
+
+.mail-alert {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem;
+  border: 1px solid rgb(var(--color-text) / var(--border-opacity));
+  border-radius: var(--border-radius);
+}
+
+.mail-alert-image {
+  flex: 0 0 4rem;
+}
+
+.mail-alert-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--border-radius);
+}
+
+.mail-alert-name {
+  display: grid;
+  flex: 1;
+  gap: 0.125rem;
+  min-width: 0;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.mail-alert-name:hover {
+  text-decoration: underline;
+}
+
+.mail-alert-options {
+  color: rgb(var(--color-text) / 0.7);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-back {
+    transition: none;
   }
 }
 
@@ -1332,7 +1424,7 @@ h6, .h6 { font-size: calc(1em * var(--heading-size-scale)); }
 .notifications:has(.alert) {
   display: grid;
   gap: 0.5rem;
-  padding-top: 2rem;
+  padding-top: 3rem;
   padding-bottom: 1.5rem;
 }
 

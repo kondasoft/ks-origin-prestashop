@@ -4,10 +4,12 @@
   PrestaShop loads assets/js/theme.js on every storefront page, deferred from the head (see
   _partials/javascript.tpl), so it runs once the page has been read. It holds the components the
   other scripts and templates build on: collapsible panels, dropdowns, dialogs, quantity
-  inputs, password fields, address forms, and the share button. header.js adds the menus on every page, listing.js the filters
-  on product listing pages, and product.js the product page's script (config/theme.yml).
-  The theme does not load PrestaShop's themes/core.js, so these files use no jQuery and no
-  `prestashop` object.
+  inputs, password fields, address forms, and the share button, and the My alerts list of
+  ps_emailalerts's page in My account (module pages load no page script of their own). header.js
+  adds the menus on every page, listing.js the filters on product listing pages, and product.js
+  the product page's script (config/theme.yml). The theme does not load PrestaShop's
+  themes/core.js, so these files use no jQuery, and the `prestashop` object only on the checkout
+  (checkout.js).
 
   They are plain scripts, not ES modules: PrestaShop can't register modules, and "Combine,
   compress and cache" joins the files into one. Their top-level names share one global scope, so
@@ -554,3 +556,54 @@ class KsShare extends HTMLElement {
 }
 
 customElements.define("ks-share", KsShare);
+
+
+/*
+  My alerts (ps_emailalerts's page in My account, theme/modules/ps_emailalerts/views/templates/
+  front/mailalerts-account.tpl). A Remove button (.js-remove-email-alert) posts its product and
+  combination to the module's remove action (data-url), which answers "0" once the alert is
+  gone; the alert then leaves the list, and the empty message shows when none are left.
+*/
+class KsMailAlerts extends HTMLElement {
+  connectedCallback() {
+    this.controller = new AbortController();
+    this.addEventListener("click", (event) => {
+      const button = event.target.closest(".js-remove-email-alert");
+
+      if (button) this.removeAlert(button);
+    }, { signal: this.controller.signal });
+  }
+
+  disconnectedCallback() {
+    this.controller?.abort();
+  }
+
+  async removeAlert(button) {
+    const body = new FormData();
+
+    body.set("id_product", button.dataset.idProduct);
+    body.set("id_product_attribute", button.dataset.idProductAttribute);
+    button.disabled = true;
+
+    try {
+      const response = await fetch(button.dataset.url, {
+        method: "POST",
+        body,
+        headers: { "X-Requested-With": "XMLHttpRequest" },
+      });
+
+      if ((await response.text()).trim() !== "0") throw new Error("Alert not removed");
+
+      button.closest(".mail-alert")?.remove();
+
+      if (!this.querySelector(".mail-alert")) {
+        this.querySelector(".mail-alerts")?.remove();
+        this.querySelector("[data-mail-alerts-empty]")?.removeAttribute("hidden");
+      }
+    } catch {
+      button.disabled = false;
+    }
+  }
+}
+
+customElements.define("ks-mail-alerts", KsMailAlerts);

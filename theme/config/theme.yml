@@ -155,6 +155,21 @@ assets:
       - id: theme-contact
         path: assets/css/contact.css
         priority: 60
+    # Customer account pages
+    my-account: &account_css
+      - id: theme-account
+        path: assets/css/account.css
+        priority: 60
+    identity: *account_css
+    addresses: *account_css
+    address: *account_css
+    discount: *account_css
+    history: *account_css
+    order-detail: *account_css
+    order-follow: *account_css
+    order-return: *account_css
+    order-slip: *account_css
+    guest-tracking: *account_css
     # Product listing pages
     category: &listing_css
       - id: theme-listing
