@@ -1,6 +1,7 @@
 {**
- * Order history in My account: lists the shopper's orders with reference, date, total, payment,
- * status badge, PDF invoice link, and Details/Reorder actions.
+ * Order history in My account: lists the shopper's orders with reference (a link to the order),
+ * date, status, total with the payment method below it, PDF invoice link, and Details/Reorder
+ * actions.
  *}
 {extends file='customer/page.tpl'}
 
@@ -19,9 +20,8 @@
         <tr>
           <th scope="col">{l s='Order reference' d='Shop.Theme.Checkout'}</th>
           <th scope="col">{l s='Date' d='Shop.Theme.Checkout'}</th>
-          <th scope="col">{l s='Total price' d='Shop.Theme.Checkout'}</th>
-          <th scope="col">{l s='Payment' d='Shop.Theme.Checkout'}</th>
           <th scope="col">{l s='Status' d='Shop.Theme.Checkout'}</th>
+          <th scope="col">{l s='Total price' d='Shop.Theme.Checkout'}</th>
           <th scope="col">{l s='Invoice' d='Shop.Theme.Checkout'}</th>
           <th scope="col"><span class="visually-hidden">{l s='Actions' d='Shop.Theme.Checkout'}</span></th>
         </tr>
@@ -30,23 +30,20 @@
         {foreach $orders as $order}
           <tr>
             <td data-label="{l s='Order reference' d='Shop.Theme.Checkout'}">
-              <strong>{$order.details.reference}</strong>
+              <a class="account-table-key" href="{$order.details.details_url}">{$order.details.reference}</a>
             </td>
             <td data-label="{l s='Date' d='Shop.Theme.Checkout'}">
               <span class="account-table-muted">{$order.details.order_date}</span>
             </td>
-            <td data-label="{l s='Total price' d='Shop.Theme.Checkout'}">
-              <strong>{$order.totals.total.value}</strong>
-            </td>
-            <td data-label="{l s='Payment' d='Shop.Theme.Checkout'}">
-              {$order.details.payment}
-            </td>
             <td data-label="{l s='Status' d='Shop.Theme.Checkout'}">
-              <span
-                class="order-status-badge order-status-badge-{$order.history.current.contrast}"
-                style="background-color: {$order.history.current.color}"
-              >
+              <span class="order-status" style="--order-status-color: {$order.history.current.color}">
                 {$order.history.current.ostate_name}
+              </span>
+            </td>
+            <td data-label="{l s='Total price' d='Shop.Theme.Checkout'}">
+              <span class="account-table-stack">
+                <span>{$order.totals.total.value}</span>
+                <span class="account-table-muted">{$order.details.payment}</span>
               </span>
             </td>
             <td data-label="{l s='Invoice' d='Shop.Theme.Checkout'}">
@@ -58,7 +55,7 @@
             </td>
             <td data-label="{l s='Actions' d='Shop.Theme.Checkout'}">
               <div class="account-table-actions">
-                <a class="btn btn-sm btn-text-outline" href="{$order.details.details_url}" data-link-action="view-order-details">
+                <a class="btn btn-sm btn-surface" href="{$order.details.details_url}" data-link-action="view-order-details">
                   {l s='Details' d='Shop.Theme.Customeraccount'}
                 </a>
                 {if $order.details.reorder_url}

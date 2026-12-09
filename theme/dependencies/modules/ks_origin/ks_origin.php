@@ -13,7 +13,8 @@
  *   reads the footer's with {widget_block name='ks_origin'}.
  * - KsOriginFooterDefaults: footer content it fills in other modules on install.
  * - KsOriginAssets: the page's assets reduced to the theme's allowlists, for
- *   _partials/stylesheets.tpl and _partials/javascript.tpl.
+ *   _partials/stylesheets.tpl and _partials/javascript.tpl, and the My account files on module
+ *   pages (actionFrontControllerSetMedia).
  * - KsOriginProductCard: what the product card needs and PrestaShop doesn't give it.
  */
 if (!defined('_PS_VERSION_')) {
@@ -70,7 +71,7 @@ class Ks_Origin extends Module implements WidgetInterface
 
     public function install()
     {
-        if (!parent::install() || !$this->registerHook(['actionFrontControllerSetVariables', 'actionPresentProductListing'])) {
+        if (!parent::install() || !$this->registerHook(['actionFrontControllerSetVariables', 'actionFrontControllerSetMedia', 'actionPresentProductListing'])) {
             return false;
         }
 
@@ -163,6 +164,14 @@ class Ks_Origin extends Module implements WidgetInterface
             'header' => KsOriginHeaderSettings::getVariables(),
             'product_card' => KsOriginProductCardSettings::getVariables(),
         ];
+    }
+
+    /**
+     * Gives module pages the My account files (see KsOriginAssets::registerModuleAccountAssets()).
+     */
+    public function hookActionFrontControllerSetMedia(): void
+    {
+        KsOriginAssets::registerModuleAccountAssets($this->context);
     }
 
     /**

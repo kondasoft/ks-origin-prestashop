@@ -155,7 +155,8 @@ assets:
       - id: theme-contact
         path: assets/css/contact.css
         priority: 60
-    # Customer account pages
+    # Customer account pages (on module pages, such as My alerts, the ks_origin module registers
+    # account.css and account.js: they have no php_self to key them by)
     my-account: &account_css
       - id: theme-account
         path: assets/css/account.css
@@ -202,6 +203,21 @@ assets:
       - id: theme-checkout
         path: assets/js/checkout.js
         priority: 60
+    # Customer account pages
+    my-account: &account_js
+      - id: theme-account
+        path: assets/js/account.js
+        priority: 60
+    identity: *account_js
+    addresses: *account_js
+    address: *account_js
+    discount: *account_js
+    history: *account_js
+    order-detail: *account_js
+    order-follow: *account_js
+    order-return: *account_js
+    order-slip: *account_js
+    guest-tracking: *account_js
     # Product listing pages
     category: &listing_js
       - id: theme-listing

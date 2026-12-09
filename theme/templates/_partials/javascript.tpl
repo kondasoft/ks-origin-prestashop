@@ -32,8 +32,10 @@
    theme-listing: assets/js/listing.js, on product listing pages (config/theme.yml)
    theme-product: assets/js/product.js, on product pages (config/theme.yml)
    theme-checkout: assets/js/checkout.js, on the checkout (config/theme.yml)
+   theme-account: assets/js/account.js, on the My account pages (config/theme.yml; on module
+     pages, the ks_origin module)
    theme-custom: assets/js/custom.js, a merchant's own additions (only if the file exists) *}
-{$allowed_scripts = ['theme-main', 'theme-header', 'theme-cart', 'theme-listing', 'theme-product', 'theme-checkout', 'theme-custom']}
+{$allowed_scripts = ['theme-main', 'theme-header', 'theme-cart', 'theme-listing', 'theme-product', 'theme-checkout', 'theme-account', 'theme-custom']}
 {$allowed_vars = []}
 {$allowed_var_prefixes = []}
 

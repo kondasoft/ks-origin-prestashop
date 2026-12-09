@@ -13,7 +13,7 @@
 {block name='content'}
   {block name='page_hero'}{/block}
 
-  <div class="{block name='page_container_class'}container page{/block}">
+  <div class="{block name='page_container_class'}container page-main{/block}">
     {block name='page_header'}
       <h1 class="page-title">{block name='page_title'}{$page.meta.title}{/block}</h1>
       {block name='page_description'}{/block}

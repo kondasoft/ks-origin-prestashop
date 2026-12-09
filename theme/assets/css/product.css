@@ -4,8 +4,8 @@
   The product page (catalog/product.tpl and its catalog/_partials/product-*.tpl parts): the
   image gallery next to the details (its full-screen viewer is in product-lazy.css), the
   breadcrumb and title, price, options, quantity and Add to cart, stock status, pack contents,
-  quantity discounts, customization, reassurance, collapsible panels, and the related products
-  below. Loads on product pages (config/theme.yml). The two-column layout starts at 1200px.
+  quantity discounts, customization, the back-in-stock alert, reassurance, collapsible panels,
+  and the related products below. Loads on product pages (config/theme.yml). The two-column layout starts at 1200px.
 */
 
 
@@ -766,6 +766,38 @@
    something */
 .product-additional-info:has(*) {
   margin-bottom: 1.5rem;
+}
+
+/* Back-in-stock alert (ps_emailalerts's product.tpl) of a sold-out combination: a line of text,
+   the email field for guests, the GDPR consent, the button, and the answer in their place */
+.mail-alert-form {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  background-color: rgb(var(--color-surface));
+  border-radius: var(--border-radius);
+}
+
+.mail-alert-form [hidden] {
+  display: none;
+}
+
+.mail-alert-intro {
+  margin: 0;
+  font-weight: 500;
+}
+
+.mail-alert-form .field,
+.mail-alert-consent .field {
+  margin: 0;
+}
+
+.mail-alert-form .btn {
+  width: 100%;
+}
+
+.mail-alert-form .alert {
+  margin: 0;
 }
 
 /* Share button (_partials/share-button.tpl), after the panels */

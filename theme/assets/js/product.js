@@ -8,6 +8,7 @@
     replace the current ones without loading the page (KsProductRefresh). Without the script, the
     options still choose the combination added to the cart.
   - <ks-product-options>: the filled block that slides to the chosen option button.
+  - <ks-mail-alert-form>: the back-in-stock alert of a sold-out combination (ps_emailalerts).
 
   Add to cart and Buy it now are in cart.js.
 */
@@ -762,3 +763,103 @@ document.addEventListener("change", (event) => {
 
   KsProductRefresh.refresh(input.form);
 });
+
+
+/*
+  Back-in-stock alert (ps_emailalerts, theme/modules/ps_emailalerts/views/templates/hook/
+  product.tpl), shown while the chosen combination is sold out. It sits inside the Add to cart
+  form, so its button sends the alert itself, as does Enter in its email field: it checks the
+  email and the GDPR consent, posts the product, combination, and email to the module's add action
+  (data-url), which answers with { error, message }, and shows the message. Once the alert is set,
+  only the message stays. With psgdpr's consent checkbox, it also logs the consent, with the data
+  the checkbox carries, as psgdpr does when a form is sent. The product refresh renders it again
+  for each combination.
+*/
+class KsMailAlertForm extends HTMLElement {
+  connectedCallback() {
+    this.controller = new AbortController();
+    const { signal } = this.controller;
+
+    this.email = this.querySelector("[data-mail-alert-email]");
+    this.submitButton = this.querySelector("[data-mail-alert-submit]");
+    this.message = this.querySelector("[data-mail-alert-message]");
+
+    this.submitButton?.addEventListener("click", () => this.send(), { signal });
+    this.email?.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      this.send();
+    }, { signal });
+  }
+
+  disconnectedCallback() {
+    this.controller?.abort();
+  }
+
+  async send() {
+    const consent = this.querySelector(".gdpr_consent");
+    const consentBox = consent?.querySelector('input[type="checkbox"]');
+
+    if (this.email && !this.email.reportValidity()) return;
+    if (consentBox && !consentBox.reportValidity()) return;
+
+    const body = new URLSearchParams({
+      id_product: this.dataset.idProduct,
+      id_product_attribute: this.dataset.idProductAttribute,
+      customer_email: this.email?.value.trim() || "",
+    });
+
+    this.submitButton.disabled = true;
+
+    try {
+      const response = await fetch(this.dataset.url, {
+        method: "POST",
+        body,
+        headers: { "X-Requested-With": "XMLHttpRequest" },
+      });
+      const result = JSON.parse(await response.text());
+
+      this.showMessage(result.message, !result.error);
+
+      if (!result.error) {
+        this.querySelectorAll("[data-mail-alert-hide]").forEach((element) => {
+          element.hidden = true;
+        });
+        if (consent) this.logConsent(consent);
+      }
+    } catch {
+      this.showMessage(this.dataset.errorMessage || "", false);
+    } finally {
+      this.submitButton.disabled = false;
+    }
+  }
+
+  showMessage(text, success) {
+    if (!this.message || !text) return;
+
+    this.message.textContent = text;
+    this.message.classList.toggle("alert-success", success);
+    this.message.classList.toggle("alert-error", !success);
+    this.message.hidden = false;
+  }
+
+  logConsent(consent) {
+    const { logUrl, idModule, idCustomer, customerToken, idGuest, guestToken } = consent.dataset;
+
+    if (!logUrl) return;
+
+    const body = new URLSearchParams({
+      ajax: "1",
+      action: "AddLog",
+      id_module: idModule,
+      id_customer: idCustomer,
+      customer_token: customerToken,
+      id_guest: idGuest,
+      guest_token: guestToken,
+    });
+
+    fetch(logUrl, { method: "POST", body, keepalive: true }).catch(() => {});
+  }
+}
+
+customElements.define("ks-mail-alert-form", KsMailAlertForm);

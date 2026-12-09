@@ -3,7 +3,7 @@
  *}
 {extends file='page.tpl'}
 
-{block name='page_container_class'}container container-content page{/block}
+{block name='page_container_class'}container container-content page-main{/block}
 
 {block name='page_title'}
   {$cms_category.name}

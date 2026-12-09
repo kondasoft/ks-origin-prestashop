@@ -108,4 +108,40 @@
   <svg aria-hidden="true" class="svg-icon svg-icon-expand" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
   </svg>
+{elseif $icon == 'grid'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-grid" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="7" height="7" x="3" y="3" rx="1" stroke="currentColor" stroke-width="{$stroke}"></rect>
+    <rect width="7" height="7" x="14" y="3" rx="1" stroke="currentColor" stroke-width="{$stroke}"></rect>
+    <rect width="7" height="7" x="14" y="14" rx="1" stroke="currentColor" stroke-width="{$stroke}"></rect>
+    <rect width="7" height="7" x="3" y="14" rx="1" stroke="currentColor" stroke-width="{$stroke}"></rect>
+  </svg>
+{elseif $icon == 'package'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-package" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73zM12 22V12M3.29 7 12 12l8.71-5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+  </svg>
+{elseif $icon == 'map-pin'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-map-pin" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 0 1 16 0Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+    <circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="{$stroke}"></circle>
+  </svg>
+{elseif $icon == 'receipt'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-receipt" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1ZM16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8M12 17.5v-11" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+  </svg>
+{elseif $icon == 'return'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-return" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+  </svg>
+{elseif $icon == 'bell'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-bell" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M10.268 21a2 2 0 0 0 3.464 0M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+  </svg>
+{elseif $icon == 'shield'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-shield" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+  </svg>
+{elseif $icon == 'log-out'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-log-out" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+  </svg>
 {/if}

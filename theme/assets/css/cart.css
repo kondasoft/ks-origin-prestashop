@@ -349,7 +349,7 @@ ks-cart-contents[aria-busy="true"] .cart-summary-actions {
 
 /* While the cart is empty, its message stands in for the page title, which only screen readers
    read (as .visually-hidden). */
-.page:has(.cart-page .cart-empty) > .page-title {
+.page-main:has(.cart-page .cart-empty) > .page-title {
   position: absolute;
   width: 1px;
   height: 1px;

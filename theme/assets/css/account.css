@@ -1,61 +1,88 @@
 /*
   Customer account stylesheet
 
-  Loaded on the My account pages (config/theme.yml). Styles the My account dashboard grid,
-  address cards, and responsive account tables (vouchers, orders, returns, credit slips). The
-  back-to-account link and the module pages' parts are in theme.css: module pages don't load
-  this file.
+  Loaded on the My account pages (config/theme.yml) and, through the ks_origin module, on module
+  pages while a customer is signed in (ps_emailalerts's My alerts, psgdpr's personal data). Styles
+  the account layout and menu (customer/page.tpl, customer/_partials/account-nav.tpl), the
+  dashboard, address cards, responsive account tables (vouchers, orders, returns, credit slips),
+  order details, and the module pages' parts.
 */
 
-/* My account dashboard (customer/my-account.tpl) */
-.account-header {
+/* Account layout: the title above the menu and the page's content, which sit side by side from
+   1200px */
+.container-account {
+  --container-width: 1200px;
+}
+
+.account-layout {
+  display: grid;
+  gap: 2rem;
+}
+
+.account-content {
+  min-width: 0;
+}
+
+/* The content's first element lines up with the top of the menu */
+.account-content > :first-child {
+  margin-top: 0;
+}
+
+/* Account menu: wrapping links below the title on phones and tablets, a sidebar from 1200px.
+   Module links (displayCustomerAccount) without the theme's markup are direct links of the menu
+   too. */
+.account-nav {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 2rem;
+  gap: 0.375rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px var(--divider-style) rgb(var(--color-text) / var(--border-opacity));
 }
 
-.account-header .page-title {
-  margin-bottom: 0;
-}
-
-.account-grid {
-  display: grid;
-  gap: 1rem;
-}
-
-.account-card {
+.account-nav > a {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.25rem 1.5rem;
-  color: rgb(var(--color-text));
+  gap: 0.75rem;
+  padding: 0.5rem 0.875rem;
+  color: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 500;
   text-decoration: none;
-  background-color: rgb(var(--color-background));
-  border: 1px solid rgb(var(--color-text) / var(--border-opacity));
   border-radius: var(--border-radius);
-  transition: border-color 200ms ease-out, background-color 200ms ease-out;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
 }
 
-.account-card:hover {
+.account-nav > a:hover {
   background-color: rgb(var(--color-surface));
-  border-color: rgb(var(--color-text) / calc(var(--border-opacity) * 2));
 }
 
-.account-card:focus-visible {
+.account-nav > a[aria-current="page"] {
+  color: rgb(var(--color-accent));
+  background-color: rgb(var(--color-surface));
+}
+
+.account-nav > a:focus-visible {
   outline: 2px solid currentcolor;
   outline-offset: 2px;
 }
 
-.account-card-title {
-  font-weight: 500;
+.account-nav-link .svg-icon {
+  flex-shrink: 0;
 }
 
-.account-card .svg-icon {
-  color: rgb(var(--color-text) / 0.5);
+/* Icon fonts of module links written for other themes, which this theme doesn't load */
+.account-nav .material-icons {
+  display: none;
+}
+
+/* Dashboard (customer/my-account.tpl) */
+.account-dashboard p {
+  margin: 0 0 1rem;
+}
+
+.account-dashboard p a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 /* Saved addresses (customer/addresses.tpl, customer/_partials/block-address.tpl) */
@@ -129,11 +156,13 @@
   outline-offset: 2px;
 }
 
-/* Responsive data tables (vouchers, orders, credit slips, returns): stacked cards on phones,
-   regular table on wider screens */
+/* Account tables (orders, vouchers, credit slips, returns, an order's products and statuses): a
+   bordered table from 600px, a card for each row with its column names on phones */
 .account-table {
   width: 100%;
-  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  border-collapse: separate;
+  border-spacing: 0;
 }
 
 .account-table thead {
@@ -147,32 +176,51 @@
 
 .account-table tr {
   display: grid;
-  gap: 0.5rem;
-  padding: 1.25rem;
+  padding: 0.25rem 1rem;
   border: 1px solid rgb(var(--color-text) / var(--border-opacity));
   border-radius: var(--border-radius);
 }
 
 .account-table td {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem 0.5rem;
+  padding: 0.5rem 0;
   text-align: right;
 }
 
-.account-table td::before {
+.account-table td + td {
+  border-top: 1px var(--divider-style) rgb(var(--color-text) / var(--border-opacity));
+}
+
+.account-table td[data-label]::before {
   content: attr(data-label);
-  color: rgb(var(--color-text) / 0.65);
-  font-size: var(--fs-sm);
-  font-weight: 500;
+  margin-right: auto;
+  padding-right: 0.75rem;
+  color: rgb(var(--color-text) / 0.7);
   text-align: left;
+}
+
+/* A row's own name or number, such as the order reference */
+.account-table-key {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.account-table-key:hover {
+  text-decoration: underline;
 }
 
 .account-table-muted {
   color: rgb(var(--color-text) / 0.7);
-  font-size: var(--fs-sm);
+}
+
+/* Two lines in one cell, such as an order's total and its payment method */
+.account-table-stack {
+  display: grid;
+  gap: 0.125rem;
 }
 
 .account-table-actions {
@@ -182,23 +230,33 @@
   gap: 0.5rem;
 }
 
-/* Order status badge: PrestaShop sets the background color; contrast is "dark" or "light" */
-.order-status-badge {
+.account-table-actions .btn-sm {
+  padding: 0.375rem 0.75rem;
+}
+
+/* Order status: a pill tinted with the status's color (Orders > Statuses in the back office),
+   with a dot in that color */
+.order-status {
+  --order-status-color: rgb(var(--color-text));
   display: inline-flex;
   align-items: center;
-  padding: 0.3em 0.65em;
-  font-size: var(--fs-xs);
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  color: rgb(var(--color-text) / 0.85);
+  font-size: var(--fs-sm);
   font-weight: 500;
-  line-height: 1.2;
-  border-radius: var(--border-radius);
+  line-height: 1.25;
+  background-color: color-mix(in srgb, var(--order-status-color) 14%, transparent);
+  border-radius: 999px;
 }
 
-.order-status-badge-light {
-  color: #fff;
-}
-
-.order-status-badge-dark {
-  color: #0a0a0a;
+.order-status::before {
+  flex: 0 0 auto;
+  width: 0.375rem;
+  height: 0.375rem;
+  content: "";
+  background-color: var(--order-status-color);
+  border-radius: 50%;
 }
 
 /* Order detail sections (customer/order-detail.tpl, customer/guest-tracking.tpl) */
@@ -339,18 +397,78 @@
   font-size: var(--fs-sm);
 }
 
-@media (min-width: 600px) {
-  .account-grid,
-  .addresses-grid,
-  .order-addresses-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+/* Module pages in My account: a section of text with its buttons (psgdpr's GDPR page), and the
+   list of back-in-stock alerts (ps_emailalerts's My alerts, <ks-mail-alerts> in account.js) */
+.account-module-section + .account-module-section {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px var(--divider-style) rgb(var(--color-text) / var(--border-opacity));
 }
 
-@media (min-width: 1200px) {
-  .account-grid,
-  .addresses-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+.account-module-section p a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.account-module-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.mail-alerts {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  margin: 0 0 1.5rem;
+  list-style: none;
+}
+
+.mail-alert {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem;
+  border: 1px solid rgb(var(--color-text) / var(--border-opacity));
+  border-radius: var(--border-radius);
+}
+
+.mail-alert-image {
+  flex: 0 0 4rem;
+}
+
+.mail-alert-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--border-radius);
+}
+
+.mail-alert-name {
+  display: grid;
+  flex: 1;
+  gap: 0.125rem;
+  min-width: 0;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.mail-alert-name:hover {
+  text-decoration: underline;
+}
+
+.mail-alert-options {
+  color: rgb(var(--color-text) / 0.7);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+}
+
+@media (min-width: 600px) {
+  .account-table {
+    overflow: hidden;
+    border: 1px solid rgb(var(--color-text) / var(--border-opacity));
+    border-radius: var(--border-radius);
   }
 
   .account-table thead {
@@ -363,32 +481,97 @@
 
   .account-table tr {
     display: table-row;
-    padding: 0;
-    border: 0;
   }
 
   .account-table th,
   .account-table td {
     display: table-cell;
-    padding: 0.85rem 1rem;
+    padding: 0.875rem 1rem;
     text-align: left;
     vertical-align: middle;
-    border-bottom: 1px solid rgb(var(--color-text) / var(--border-opacity));
+    border-bottom: 1px var(--divider-style) rgb(var(--color-text) / var(--border-opacity));
+  }
+
+  .account-table td + td {
+    border-top: 0;
+  }
+
+  .account-table tbody tr:last-child td {
+    border-bottom: 0;
   }
 
   .account-table th {
-    font-size: var(--fs-sm);
     font-weight: 600;
-    color: rgb(var(--color-text) / 0.75);
+    white-space: nowrap;
+    background-color: rgb(var(--color-surface));
+  }
+
+  .account-table th:last-child,
+  .account-table td:last-child {
+    text-align: right;
   }
 
   .account-table td::before {
     display: none;
   }
+
+  .account-table .order-status {
+    white-space: nowrap;
+  }
+
+  .account-table-actions {
+    flex-wrap: nowrap;
+  }
+
+  .addresses-grid,
+  .order-addresses-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .account-layout {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  .account-nav {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    padding: 0.75rem;
+    border: 1px solid rgb(var(--color-text) / var(--border-opacity));
+    border-radius: var(--border-radius);
+  }
+
+  .account-nav > a {
+    padding: 0.625rem 0.875rem;
+    font-size: inherit;
+  }
+
+  /* Sign out sits below a divider, 0.75rem under the link above it and 0.5rem above its own */
+  .account-nav-logout {
+    position: relative;
+    margin-top: 1rem;
+  }
+
+  .account-nav-logout::before {
+    content: "";
+    position: absolute;
+    top: -0.5rem;
+    right: 0;
+    left: 0;
+    border-top: 1px var(--divider-style) rgb(var(--color-text) / var(--border-opacity));
+  }
+
+  .addresses-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .account-card,
+  .account-nav > a,
   .address-card-add {
     transition: none;
   }

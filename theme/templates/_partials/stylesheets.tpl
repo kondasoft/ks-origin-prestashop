@@ -19,7 +19,8 @@
    theme-product-lazy: assets/css/product-lazy.css, the full-screen image viewer, on product
      pages, deferred (below)
    theme-contact: assets/css/contact.css, on the contact page (config/theme.yml)
-   theme-account: assets/css/account.css, on the My account pages (config/theme.yml)
+   theme-account: assets/css/account.css, on the My account pages (config/theme.yml; on module
+     pages, the ks_origin module)
    theme-checkout: assets/css/checkout.css, on the checkout and the order confirmation
      (config/theme.yml)
    theme-lazy: assets/css/lazy.css, on every page, deferred (below)

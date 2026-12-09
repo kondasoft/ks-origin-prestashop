@@ -4,7 +4,7 @@
  *}
 {extends file='customer/page.tpl'}
 
-{block name='page_container_class'}container container-narrow page{/block}
+{block name='page_container_class'}container container-narrow page-main{/block}
 
 {block name='page_title'}{l s='Forgot your password?' d='Shop.Theme.Customeraccount'}{/block}
 

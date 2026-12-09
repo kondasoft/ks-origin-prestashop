@@ -1,8 +1,8 @@
 {**
- * My account's link to the shopper's back-in-stock alerts (ps_emailalerts,
- * displayCustomerAccount), as a card like the account's own links (customer/my-account.tpl).
+ * The account menu's link to the shopper's back-in-stock alerts (ps_emailalerts,
+ * displayCustomerAccount), with the menu's own markup (customer/_partials/account-nav.tpl).
  *}
-<a class="account-card" id="emailalerts-link" href="{url entity='module' name='ps_emailalerts' controller='account'}">
-  <span class="account-card-title">{l s='My alerts' d='Modules.Emailalerts.Shop'}</span>
-  {include file='_partials/svg-icon.tpl' icon='chevron-right' size=18}
+<a class="account-nav-link" id="emailalerts-link" href="{url entity='module' name='ps_emailalerts' controller='account'}"{if $page.page_name == 'module-ps_emailalerts-account'} aria-current="page"{/if}>
+  {include file='_partials/svg-icon.tpl' icon='bell' size=18}
+  <span>{l s='My alerts' d='Modules.Emailalerts.Shop'}</span>
 </a>

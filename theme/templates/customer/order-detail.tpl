@@ -73,10 +73,7 @@
                 <span class="account-table-muted">{$state.history_date}</span>
               </td>
               <td data-label="{l s='Status' d='Shop.Theme.Global'}">
-                <span
-                  class="order-status-badge order-status-badge-{$state.contrast}"
-                  style="background-color: {$state.color}"
-                >
+                <span class="order-status" style="--order-status-color: {$state.color}">
                   {$state.ostate_name}
                 </span>
               </td>

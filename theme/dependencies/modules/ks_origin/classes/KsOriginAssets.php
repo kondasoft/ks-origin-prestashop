@@ -12,6 +12,13 @@
  * from the controller and asks for the list again, which then merges only the allowed files. It
  * runs while the templates render, after every module has registered its files. The controller
  * keeps its full lists in protected properties, read here by reflection.
+ *
+ * It also gives module pages the My account files. config/theme.yml assigns files by the
+ * controller's php_self, which module pages (index.php?fc=module) don't have, so the module pages
+ * of My account (ps_emailalerts's My alerts, psgdpr's GDPR page, and other modules' pages that
+ * extend customer/page.tpl) would get no account.css or account.js. They are registered on every
+ * module page while a customer is signed in, the only time customer/page.tpl shows the account
+ * menu.
  */
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -62,6 +69,22 @@ class KsOriginAssets
         }
 
         return $variables;
+    }
+
+    /**
+     * Registers account.css and account.js (the ids and priority config/theme.yml gives them on
+     * the My account pages) on a module page while a signed-in customer, not a guest, views it.
+     */
+    public static function registerModuleAccountAssets(Context $context): void
+    {
+        $controller = $context->controller;
+
+        if (!$controller instanceof ModuleFrontController || !$context->customer || !$context->customer->isLogged()) {
+            return;
+        }
+
+        $controller->registerStylesheet('theme-account', '/assets/css/account.css', ['media' => 'all', 'priority' => 60]);
+        $controller->registerJavascript('theme-account', '/assets/js/account.js', ['position' => 'bottom', 'priority' => 60]);
     }
 
     /**
