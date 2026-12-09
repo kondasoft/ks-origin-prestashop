@@ -2,14 +2,20 @@
  * One field of the forms PrestaShop builds (sign in, customer details, address, and modules'
  * forms). PrestaShop renders this file for each field with {form_field field=$field}.
  *
- * - Text fields, dropdowns, and text areas: the label above the control, marked Optional when the
- *   field isn't required, then the help text (availableValues.comment) and the field's errors.
+ * - Text fields, dropdowns, and text areas: the label above the control, then the help text
+ *   (availableValues.comment) and the field's errors.
+ * - A required field's label ends with an asterisk, hidden from screen readers, which announce the
+ *   control's required attribute instead. A checkbox label with help text below it (PrestaShop
+ *   puts it after a <br>) gets the asterisk before the help text.
  * - Password: a Show button beside the field (<ks-password-input> in theme.js). A new password
  *   (autocomplete new-password) gets the shop's length limits.
  * - Checkbox: the box beside its label, which may hold links (the privacy policy).
  * - Radio buttons: a group under its legend (the Social title).
  * - The country dropdown keeps core's js-country class, which the address form's script uses to
  *   load the fields of the chosen country.
+ *
+ * Each field's wrapper has data-field-name, for layouts that place fields by name (the address
+ * form's columns in theme.css).
  *
  * Errors and help text are tied to the control with aria-describedby, and a field with errors is
  * marked aria-invalid. Modules add HTML attributes to fields through $field.attr.
@@ -26,6 +32,16 @@
   {if isset($field.availableValues.placeholder)}{$placeholder = $field.availableValues.placeholder}{/if}
 {/if}
 {$has_errors = !empty($field.errors)}
+{$required_marker = ''}
+{if $field.required}{$required_marker = '<span class="field-required" aria-hidden="true">*</span>'}{/if}
+{$choice_label = $field.label}
+{if $field.required && $field.type == 'checkbox'}
+  {if strpos($choice_label, '<br>') !== false}
+    {$choice_label = $choice_label|replace:'<br>':"`$required_marker`<br>"}
+  {else}
+    {$choice_label = "`$choice_label``$required_marker`"}
+  {/if}
+{/if}
 
 {capture assign='field_attr'}{foreach $field.attr|default:[] as $attr_name => $attr_value} {$attr_name|escape:'html'}="{$attr_value|escape:'html'}"{/foreach}{/capture}
 {capture assign='described_by'}{strip}
@@ -45,7 +61,7 @@
 
 {elseif $field.type == 'checkbox'}
   {block name='form_field_item_checkbox'}
-    <div class="field field-checkbox">
+    <div class="field field-checkbox" data-field-name="{$field.name}">
       <label class="field-choice" for="{$field_id}">
         <input
           id="{$field_id}"
@@ -56,7 +72,7 @@
           {$control_attr nofilter}
           {$field_attr nofilter}
         >
-        <span class="field-choice-label">{$field.label nofilter}</span>
+        <span class="field-choice-label">{$choice_label nofilter}</span>
       </label>
       {include file='_partials/form-field-errors.tpl'}
     </div>
@@ -64,11 +80,8 @@
 
 {elseif $field.type == 'radio-buttons'}
   {block name='form_field_item_radio'}
-    <fieldset class="field field-radios"{if $has_errors} aria-describedby="{$field_id}-error"{/if}>
-      <legend class="field-label">
-        {$field.label}
-        {if !$field.required}<span class="field-optional">{l s='Optional' d='Shop.Forms.Labels'}</span>{/if}
-      </legend>
+    <fieldset class="field field-radios" data-field-name="{$field.name}"{if $has_errors} aria-describedby="{$field_id}-error"{/if}>
+      <legend class="field-label">{$field.label}{$required_marker nofilter}</legend>
       <div class="field-choices">
         {foreach $field.availableValues as $value => $label}
           <label class="field-choice" for="{$field_id}-{$value}">
@@ -90,11 +103,8 @@
   {/block}
 
 {else}
-  <div class="field">
-    <label class="field-label" for="{$field_id}">
-      {$field.label}
-      {if !$field.required}<span class="field-optional">{l s='Optional' d='Shop.Forms.Labels'}</span>{/if}
-    </label>
+  <div class="field" data-field-name="{$field.name}">
+    <label class="field-label" for="{$field_id}">{$field.label}{$required_marker nofilter}</label>
 
     {if $field.type == 'select' || $field.type == 'countrySelect'}
       {block name='form_field_item_select'}

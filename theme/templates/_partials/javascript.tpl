@@ -9,8 +9,8 @@
  *
  * Not allowed: PrestaShop's themes/core.js (id `corejs`), which holds jQuery and the core
  * storefront behavior (AJAX add to cart, product options, checkout, address forms), and the
- * `prestashop` variable it reads. The product page's product.js calls the endpoints core uses
- * instead. The cart and checkout decide again when they are built.
+ * `prestashop` variable it reads. product.js, cart.js, and checkout.js call the endpoints core
+ * uses instead.
  *
  * The ks_origin module applies the script allowlist before PrestaShop merges the files: with
  * "Combine, compress and cache" on (Advanced Parameters > Performance), it puts them in one file
@@ -31,8 +31,9 @@
    theme-cart: assets/js/cart.js, on every page (config/theme.yml)
    theme-listing: assets/js/listing.js, on product listing pages (config/theme.yml)
    theme-product: assets/js/product.js, on product pages (config/theme.yml)
+   theme-checkout: assets/js/checkout.js, on the checkout (config/theme.yml)
    theme-custom: assets/js/custom.js, a merchant's own additions (only if the file exists) *}
-{$allowed_scripts = ['theme-main', 'theme-header', 'theme-cart', 'theme-listing', 'theme-product', 'theme-custom']}
+{$allowed_scripts = ['theme-main', 'theme-header', 'theme-cart', 'theme-listing', 'theme-product', 'theme-checkout', 'theme-custom']}
 {$allowed_vars = []}
 
 {widget_block name='ks_origin' hook='ksOriginAssets' allowed_scripts=$allowed_scripts}

@@ -19,22 +19,7 @@
 {widget_block name='ps_mainmenu'}
   {$menu_items = $children}
 {/widget_block}
-{capture name='header_logo'}
-  <a class="header-logo" href="{$urls.pages.index}">
-    {if !empty($shop.logo_details)}
-      <img
-        class="header-logo-image"
-        src="{$shop.logo_details.src}"
-        alt="{$shop.name}"
-        width="{$shop.logo_details.width}"
-        height="{$shop.logo_details.height}"
-        fetchpriority="high"
-      >
-    {else}
-      <span class="header-logo-text">{$shop.name}</span>
-    {/if}
-  </a>
-{/capture}
+{capture name='header_logo'}{include file='_partials/header-logo.tpl'}{/capture}
 
 {capture name='header_search'}
   <a class="icon-button header-icon-link" href="{$urls.pages.search}" aria-label="{l s='Search' d='Shop.Theme.Catalog'}">

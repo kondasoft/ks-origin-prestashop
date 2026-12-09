@@ -19,19 +19,23 @@
    theme-product-lazy: assets/css/product-lazy.css, the full-screen image viewer, on product
      pages, deferred (below)
    theme-contact: assets/css/contact.css, on the contact page (config/theme.yml)
+   theme-checkout: assets/css/checkout.css, on the checkout and the order confirmation
+     (config/theme.yml)
    theme-lazy: assets/css/lazy.css, on every page, deferred (below)
-   theme-cart: assets/css/cart.css, the cart's products and totals (the cart drawer), on every
-     page, deferred except on the cart page (below)
+   theme-cart: assets/css/cart.css, the cart's products and totals (the cart drawer, the cart
+     page, the checkout's order summary), on every page, deferred except on the cart page, the
+     checkout, and the order confirmation (below)
    theme-custom: assets/css/custom.css, a merchant's own additions (only if the file exists)
    theme-rtl: assets/css/rtl.css, for right-to-left languages (only if the file exists) *}
-{$allowed_stylesheets = ['theme-main', 'theme-header', 'theme-product-card', 'theme-footer', 'theme-listing', 'theme-hero', 'theme-product', 'theme-product-lazy', 'theme-contact', 'theme-lazy', 'theme-cart', 'theme-custom', 'theme-rtl']}
+{$allowed_stylesheets = ['theme-main', 'theme-header', 'theme-product-card', 'theme-footer', 'theme-listing', 'theme-hero', 'theme-product', 'theme-product-lazy', 'theme-contact', 'theme-checkout', 'theme-lazy', 'theme-cart', 'theme-custom', 'theme-rtl']}
 
 {* Loaded without holding up the first render: registered with media "print" (config/theme.yml),
    which the browser fetches at low priority, then switched to all once loaded. Without
-   JavaScript, the <noscript> copy loads it normally. The cart page shows the cart's products
-   from the start, so it loads theme-cart normally. *}
+   JavaScript, the <noscript> copy loads it normally. The cart page, the checkout, and the order
+   confirmation show the cart's or the order's products from the start, so they load theme-cart
+   normally. *}
 {$deferred_stylesheets = ['theme-lazy', 'theme-product-lazy']}
-{if $page.page_name != 'cart'}{$deferred_stylesheets[] = 'theme-cart'}{/if}
+{if !in_array($page.page_name, ['cart', 'checkout', 'order-confirmation'])}{$deferred_stylesheets[] = 'theme-cart'}{/if}
 
 {widget_block name='ks_origin' hook='ksOriginAssets' allowed_stylesheets=$allowed_stylesheets}
   {$page_stylesheets = $ks_origin_stylesheets|default:$stylesheets}

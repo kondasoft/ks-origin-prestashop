@@ -1,8 +1,8 @@
 {**
  * GDPR consent checkbox (psgdpr module override), which psgdpr adds to the forms it's turned on
  * for (displayGDPRConsent: the contact form, the newsletter, and other modules' forms). The
- * checkbox uses the theme's form field markup (_partials/form-fields.tpl) and is required, so the
- * form can't be sent without consent.
+ * checkbox uses the theme's form field markup (_partials/form-fields.tpl) and is required, with an
+ * asterisk, so the form can't be sent without consent.
  *
  * The module's own script needs jQuery, which the storefront doesn't load. The script below does
  * the same without it: when the form is sent, it logs the consent with psgdpr's AddLog action,
@@ -29,7 +29,7 @@
         value="1"
         required
       >
-      <span class="field-choice-label psgdpr_consent_message">{$psgdpr_consent_message nofilter}</span>
+      <span class="field-choice-label psgdpr_consent_message">{$psgdpr_consent_message nofilter}<span class="field-required" aria-hidden="true">*</span></span>
     </label>
   </div>
 {/block}

@@ -46,6 +46,9 @@ global_settings:
       # The homepage (templates/index.tpl), in this order.
       displayHome:
         - ks_hero
+      # Below the order confirmation: nothing, so the page stays on the order (PrestaShop puts the
+      # featured products there). Merchants can attach modules in Design > Positions.
+      displayOrderConfirmation2: []
 
   # Product, category, and other image sizes PrestaShop generates. Enabling the theme replaces
   # the shop's image types with this list. The six below are required by PrestaShop.
@@ -118,8 +121,9 @@ assets:
         path: assets/css/lazy.css
         media: print
         priority: 70
-      # The cart's products and totals: the cart drawer, and later the cart page. Registered like
-      # theme-lazy; stylesheets.tpl defers it except on the cart page.
+      # The cart's products and totals: the cart drawer, the cart page, and the checkout's order
+      # summary. Registered like theme-lazy; stylesheets.tpl defers it except on the cart page
+      # and the checkout.
       - id: theme-cart
         path: assets/css/cart.css
         media: print
@@ -139,6 +143,13 @@ assets:
       - id: theme-hero
         path: assets/css/hero.css
         priority: 60
+    # Checkout (assets are keyed by the controller, order, not the page name, checkout), and the
+    # order confirmation, which shares its layout and order summary
+    order: &checkout_css
+      - id: theme-checkout
+        path: assets/css/checkout.css
+        priority: 60
+    order-confirmation: *checkout_css
     # Contact page
     contact:
       - id: theme-contact
@@ -170,6 +181,11 @@ assets:
     product:
       - id: theme-product
         path: assets/js/product.js
+        priority: 60
+    # Checkout (assets are keyed by the controller, order, not the page name, checkout)
+    order:
+      - id: theme-checkout
+        path: assets/js/checkout.js
         priority: 60
     # Product listing pages
     category: &listing_js

@@ -3,8 +3,8 @@
  * subject (when the shop has several contacts), email, order reference (for a signed-in customer
  * with orders), attachment (when the shop allows it), and message, the GDPR consent
  * (displayGDPRConsent), and the submit button. The fields use the theme's form field markup and
- * styles (_partials/form-fields.tpl, theme.css): the label above the control, marked Optional
- * when the field isn't required.
+ * styles (_partials/form-fields.tpl, theme.css): the label above the control, with an asterisk
+ * when the field is required.
  *}
 <div class="contact-form">
   <form
@@ -43,7 +43,7 @@
         {if $has_multiple_contacts}
           <div class="field">
             <label class="field-label" for="contact-subject">
-              {l s='Subject' d='Shop.Forms.Labels'}
+              {l s='Subject' d='Shop.Forms.Labels'}<span class="field-required" aria-hidden="true">*</span>
             </label>
             <div class="select">
               <select id="contact-subject" name="id_contact" class="input">
@@ -63,7 +63,7 @@
 
         <div class="field">
           <label class="field-label" for="contact-email">
-            {l s='Email address' d='Shop.Forms.Labels'}
+            {l s='Email address' d='Shop.Forms.Labels'}<span class="field-required" aria-hidden="true">*</span>
           </label>
           <input
             id="contact-email"
@@ -84,7 +84,6 @@
         <div class="field">
           <label class="field-label" for="contact-order">
             {l s='Order reference' d='Shop.Forms.Labels'}
-            <span class="field-optional">{l s='Optional' d='Shop.Forms.Labels'}</span>
           </label>
           <div class="select">
             <select id="contact-order" name="id_order" class="input">
@@ -107,7 +106,6 @@
         <div class="field">
           <label class="field-label" for="contact-attachment">
             {l s='Attachment' d='Shop.Forms.Labels'}
-            <span class="field-optional">{l s='Optional' d='Shop.Forms.Labels'}</span>
           </label>
           <input
             id="contact-attachment"
@@ -120,7 +118,7 @@
 
       <div class="field">
         <label class="field-label" for="contact-message">
-          {l s='Message' d='Shop.Forms.Labels'}
+          {l s='Message' d='Shop.Forms.Labels'}<span class="field-required" aria-hidden="true">*</span>
         </label>
         <textarea
           id="contact-message"

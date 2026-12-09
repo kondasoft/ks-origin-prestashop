@@ -1,15 +1,18 @@
 {**
- * Address form: the fields of the address format of the chosen country (_partials/form-fields.tpl),
- * then the Save button. Rendered with {render file='customer/_partials/address-form.tpl'
+ * Address form: the country, then the other fields of its address format
+ * (_partials/form-fields.tpl) in the format's order, then the Save button. The format
+ * (International > Locations > Countries) puts the country near the end, as on a printed address;
+ * the form asks for it first, because the fields after it depend on it. Rendered with {render file='customer/_partials/address-form.tpl'
  * ui=$address_form} on the address page in My account, and extended by the checkout's addresses
  * step (checkout/_partials/address-form.tpl).
  *
- * The wrapper keeps core's js-address-form class, and the form its data-id-address and
- * data-refresh-url: when the country changes (js-country), the address script asks that URL for
- * the new country's fields and swaps the form in, keeping what the shopper typed.
+ * When the country changes (js-country), <ks-address-form> in assets/js/theme.js asks the form's
+ * data-refresh-url for the new country's fields and swaps the form in, keeping what the shopper
+ * typed. The wrapper keeps core's js-address-form class, and the form its data-id-address, which
+ * modules look for.
  *}
 {block name='address_form'}
-  <div class="js-address-form">
+  <ks-address-form class="address-form js-address-form">
     {include file='_partials/form-errors.tpl' errors=$errors['']}
 
     {block name='address_form_url'}
@@ -25,7 +28,16 @@
       {block name='address_form_fields'}
         <div class="form-fields">
           {block name='form_fields'}
+            {* The country first: its fields (state, postcode format) depend on it. *}
+            {$address_fields = []}
             {foreach $formFields as $field}
+              {if $field.name == 'id_country'}{$address_fields[] = $field}{/if}
+            {/foreach}
+            {foreach $formFields as $field}
+              {if $field.name != 'id_country'}{$address_fields[] = $field}{/if}
+            {/foreach}
+
+            {foreach $address_fields as $field}
               {block name='form_field'}
                 {form_field field=$field}
               {/block}
@@ -43,5 +55,5 @@
         </div>
       {/block}
     </form>
-  </div>
+  </ks-address-form>
 {/block}

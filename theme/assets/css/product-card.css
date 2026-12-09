@@ -1,8 +1,9 @@
 /*
   KS Origin product card stylesheet
 
-  The product grid (catalog/_partials/productlist.tpl) and the product card
-  (catalog/_partials/miniatures/product.tpl). PrestaShop loads it on every page, before the page
+  The product grid (catalog/_partials/productlist.tpl), the product card
+  (catalog/_partials/miniatures/product.tpl), and the titled row of products
+  (catalog/_partials/product-list-section.tpl). PrestaShop loads it on every page, before the page
   renders (config/theme.yml): listing pages show products, and so do modules on other pages
   (featured products on the home page, related products, the cart).
 */
@@ -238,5 +239,26 @@
   .product-card-image,
   .product-card-swatch {
     transition: none;
+  }
+}
+
+
+/* A titled row of products (catalog/_partials/product-list-section.tpl): the accessories and
+   related products below the product page's details, and the featured products */
+.product-list-section {
+  margin-top: 2.75rem;
+}
+
+.product-list-section-title {
+  margin-bottom: 1.25rem;
+}
+
+@media (min-width: 600px) {
+  .product-list-section {
+    margin-top: 3.75rem;
+  }
+
+  .product-list-section-title {
+    margin-bottom: 1.75rem;
   }
 }

@@ -8,7 +8,8 @@
     header's cart count in step, and sends ks:cart-updated, for the parts that show the cart.
   - Add to cart for the forms marked data-cart-add, which opens the cart drawer.
   - <ks-buy-now>: Buy it now, which adds the product and goes to checkout.
-  - <ks-cart-contents>: the cart's products and totals, in the cart drawer and on the cart page.
+  - <ks-cart-contents>: the cart's products and totals, in the cart drawer, on the cart page, and
+    in the checkout's order summary.
 */
 
 
@@ -243,18 +244,18 @@ customElements.define("ks-buy-now", KsBuyNow);
 
 
 /*
-  The cart's contents, in the cart drawer (_partials/cart-drawer.tpl) and on the cart page
-  (checkout/cart.tpl). A quantity change (after a short pause, so several clicks on + or − make one request), a
-  click on a remove link, and the promo code form and its remove links change the cart (KsCart)
-  without leaving the page. After each change, here or elsewhere (ks:cart-updated),
-  it asks PrestaShop's cart refresh (data-refresh-url) for the products, totals, promo code, and
-  checkout button, rendered by the theme's checkout/_partials templates, and swaps in those it
-  shows (js-cart, js-cart-detailed-totals, js-cart-voucher, js-cart-detailed-actions), keeping
-  open panels open; the footer hides while the
-  cart is empty. Changes run one at a time, and settled() waits for the last one. When the cart
-  refuses a change, the alert shows PrestaShop's message; a refused promo code's message shows
-  below its form, which keeps the code. Focus stays on the control the shopper used
-  (data-cart-focus-id), or moves to the next one when its line is gone.
+  The cart's contents, in the cart drawer (_partials/cart-drawer.tpl), on the cart page
+  (checkout/cart.tpl), and in the checkout's order summary (checkout/checkout.tpl). A quantity
+  change (after a short pause, so several clicks on + or − make one request), a click on a remove
+  link, and the promo code form and its remove links change the cart (KsCart) without leaving the
+  page. After each change, here or elsewhere (ks:cart-updated), it asks PrestaShop's cart refresh
+  (data-refresh-url) for the cart's parts, rendered by the theme's checkout/_partials templates,
+  swaps in those it shows (parts below), keeping open panels open, and sends ks:cart-rendered,
+  which bubbles; the footer hides while the cart is empty. Changes run one at a time, and
+  settled() waits for the last one. When the cart refuses a change, the alert shows PrestaShop's
+  message; a refused promo code's message shows below its form, which keeps the code. Focus stays
+  on the control the shopper used (data-cart-focus-id), or moves to the next one when its line is
+  gone.
 */
 class KsCartContents extends HTMLElement {
   static quantityDelayMs = 400;
@@ -264,6 +265,10 @@ class KsCartContents extends HTMLElement {
     cart_detailed_totals: ".js-cart-detailed-totals",
     cart_voucher: ".js-cart-voucher",
     cart_detailed_actions: ".js-cart-detailed-actions",
+    cart_summary_top: ".js-cart-summary-top",
+    cart_summary_products: ".js-cart-summary-products",
+    cart_summary_subtotals_container: ".js-cart-summary-subtotals-container",
+    cart_summary_totals: ".js-cart-summary-totals",
   };
 
   connectedCallback() {
@@ -418,6 +423,7 @@ class KsCartContents extends HTMLElement {
 
     if (this.footer) this.footer.hidden = Boolean(this.querySelector(".js-cart[data-cart-empty]"));
     if (focusId) this.restoreFocus(focusId, focusIndex);
+    this.dispatchEvent(new CustomEvent("ks:cart-rendered", { bubbles: true }));
   }
 
   parse(html, selector) {

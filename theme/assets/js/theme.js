@@ -4,7 +4,7 @@
   PrestaShop loads assets/js/theme.js on every storefront page, deferred from the head (see
   _partials/javascript.tpl), so it runs once the page has been read. It holds the components the
   other scripts and templates build on: collapsible panels, dropdowns, dialogs, quantity
-  inputs, password fields, and the share button. header.js adds the menus on every page, listing.js the filters
+  inputs, password fields, address forms, and the share button. header.js adds the menus on every page, listing.js the filters
   on product listing pages, and product.js the product page's script (config/theme.yml).
   The theme does not load PrestaShop's themes/core.js, so these files use no jQuery and no
   `prestashop` object.
@@ -397,6 +397,89 @@ class KsPasswordInput extends HTMLElement {
 }
 
 customElements.define("ks-password-input", KsPasswordInput);
+
+
+/*
+  Address form (customer/_partials/address-form.tpl, and the checkout's). Each country has its
+  own fields (a state, a postcode format), so when the country (.js-country) changes, it asks the
+  form's data-refresh-url for the form with the new country's fields, sending the country, the
+  address id, and the form's saveAddress (the checkout's delivery or invoice form), and puts it in
+  its place. The new form keeps what the shopper typed and ticked, and the country keeps focus.
+  document then gets a ks:address-form-updated event with the new form. While the request runs,
+  the submit buttons are off; when it fails, the form stays as it was.
+*/
+class KsAddressForm extends HTMLElement {
+  connectedCallback() {
+    this.controller = new AbortController();
+    this.addEventListener("change", (event) => {
+      if (event.target.matches(".js-country")) this.changeCountry(event.target);
+    }, { signal: this.controller.signal });
+  }
+
+  disconnectedCallback() {
+    this.controller?.abort();
+  }
+
+  async changeCountry(select) {
+    const form = select.form;
+
+    if (!form?.dataset.refreshUrl) return;
+
+    const body = new FormData();
+    const buttons = [...form.querySelectorAll("[type='submit']")];
+
+    body.set("id_country", select.value);
+    body.set("id_address", form.dataset.idAddress || "");
+    if (form.elements.saveAddress) body.set("saveAddress", form.elements.saveAddress.value);
+
+    buttons.forEach((button) => { button.disabled = true; });
+    this.setAttribute("aria-busy", "true");
+
+    try {
+      const response = await fetch(form.dataset.refreshUrl, {
+        method: "POST",
+        body,
+        headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" },
+      });
+      const data = await response.json();
+      const template = document.createElement("template");
+
+      template.innerHTML = data.address_form;
+
+      const next = template.content.querySelector("ks-address-form");
+
+      if (!next) throw new Error("No address form");
+
+      this.copyValues(next);
+      this.replaceWith(next);
+      next.querySelector(".js-country")?.focus();
+      document.dispatchEvent(new CustomEvent("ks:address-form-updated", { detail: { form: next } }));
+    } catch {
+      buttons.forEach((button) => { button.disabled = false; });
+      this.removeAttribute("aria-busy");
+    }
+  }
+
+  // Copies the typed values and ticked boxes to the fields of the same name in the new form, but
+  // not the country, the hidden fields, or the dropdowns, whose options belong to the new country.
+  copyValues(next) {
+    this.querySelectorAll("input[name], textarea[name]").forEach((field) => {
+      if (field.type === "hidden" || field.classList.contains("js-country")) return;
+
+      const target = next.querySelector(`[name="${CSS.escape(field.name)}"]`);
+
+      if (!target) return;
+
+      if (field.type === "checkbox" || field.type === "radio") {
+        if (target.value === field.value) target.checked = field.checked;
+      } else {
+        target.value = field.value;
+      }
+    });
+  }
+}
+
+customElements.define("ks-address-form", KsAddressForm);
 
 
 /*

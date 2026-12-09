@@ -5,8 +5,8 @@
   file holds what the other stylesheets build on: the design tokens, element defaults,
   typography, utilities (container, visually hidden, aspect ratios, skip link), the shared
   components (icons, collapsible panels, buttons, dropdown buttons, text fields, drop-down lists,
-  quantity inputs, checkboxes, badges, star rating, breadcrumb, notifications), and the page's
-  spacing and title.
+  quantity inputs, checkboxes, badges, star rating, reassurance, breadcrumb, notifications), and
+  the page's spacing and title.
 
   The other stylesheets (config/theme.yml): header.css, footer.css, and product-card.css on every
   page; listing.css on product listing pages; product.css on product pages; lazy.css on every
@@ -121,11 +121,6 @@ a.active {
   padding-left: 1rem;
   margin-right: auto;
   margin-left: auto;
-}
-
-.container-content {
-  --container-width: 720px;
-  max-width: var(--container-width);
 }
 
 /* Short forms, such as Sign in and Create account */
@@ -536,20 +531,17 @@ input[type="file"].input::file-selector-button {
 }
 
 .field-label {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25em 0.5em;
+  display: block;
   padding: 0;
   margin-bottom: 0.5em;
   font-weight: 500;
   line-height: 1.3;
 }
 
-.field-optional {
-  color: rgb(var(--color-text) / 0.6);
-  font-size: var(--fs-sm);
-  font-weight: 400;
+/* The asterisk of a required field */
+.field-required {
+  margin-left: 0.125em;
+  color: rgb(var(--alert-error-color));
 }
 
 .field-hint {
@@ -592,7 +584,9 @@ input[type="file"].input::file-selector-button {
 }
 
 /* Centers the box on the label's first line. */
-.field-choice input {
+/* Centered on the label's first line. [type] and :not() outweigh the checkbox and radio rules
+   below, which set no margin. */
+.field-choice input[type]:not(.visually-hidden) {
   margin-top: calc((1.4em - 1.125rem) / 2);
 }
 
@@ -602,6 +596,25 @@ input[type="file"].input::file-selector-button {
 
 .field-choice-label p {
   margin: 0;
+}
+
+/* A checkbox's label, and below it the help text PrestaShop puts in an <em> after a <br>
+   (customer data privacy, newsletter) */
+.field-checkbox .field-choice-label {
+  font-weight: 500;
+}
+
+.field-choice-label br:has(+ em) {
+  display: none;
+}
+
+.field-choice-label em {
+  display: block;
+  margin-top: 0.25em;
+  color: rgb(var(--color-text) / 0.7);
+  font-size: var(--fs-sm);
+  font-style: normal;
+  font-weight: 400;
 }
 
 .field-choice-label a {
@@ -639,6 +652,36 @@ input[type="file"].input::file-selector-button {
 .form-errors ul,
 .form-errors p {
   margin: 0;
+}
+
+/* Address form (customer/_partials/address-form.tpl, and the checkout's): one column, then from
+   600px a six-column grid where short fields share a row, in the order of the country's address
+   format: first and last name, postcode and city, and city, state, and postcode when the country
+   has states; company and VAT number when the country asks for both. The other fields take the
+   full width. */
+@media (min-width: 600px) {
+  .address-form .form-fields {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    column-gap: 1rem;
+  }
+
+  .address-form .form-fields > * {
+    grid-column: span 6;
+  }
+
+  .address-form [data-field-name="firstname"],
+  .address-form [data-field-name="lastname"],
+  .address-form [data-field-name="postcode"],
+  .address-form [data-field-name="city"],
+  .address-form .form-fields:has([data-field-name="vat_number"]) [data-field-name="company"],
+  .address-form .form-fields:has([data-field-name="company"]) [data-field-name="vat_number"] {
+    grid-column: span 3;
+  }
+
+  .address-form .form-fields:has([data-field-name="id_state"]) :is([data-field-name="city"], [data-field-name="id_state"], [data-field-name="postcode"]) {
+    grid-column: span 2;
+  }
 }
 
 /* A form's buttons below its fields, and a small link between them (Forgot your password?) */
@@ -931,6 +974,62 @@ input[type="range"]::-moz-range-thumb {
 .product-rating-count {
   color: rgb(var(--color-text) / 0.7);
   white-space: nowrap;
+}
+
+
+/* Reassurance (modules/blockreassurance), on the product page and below the checkout's order
+   summary: up to three items side by side, each an icon over a title and a description. No
+   space below: what follows sets the space between. */
+.reassurance-list {
+  display: grid;
+  grid-template-columns: repeat(var(--reassurance-columns, 3), minmax(0, 1fr));
+  gap: 1.25rem 0.75rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.reassurance-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+.reassurance-icon {
+  display: block;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+/* An SVG icon cut out of a text-colored square */
+.reassurance-icon-mask {
+  background-color: currentcolor;
+  mask: var(--reassurance-icon) center / contain no-repeat;
+}
+
+.reassurance-title {
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.reassurance-title a {
+  color: inherit;
+}
+
+.reassurance-description {
+  color: rgb(var(--color-text) / 0.7);
+  overflow-wrap: anywhere;
+}
+
+.reassurance-description > * {
+  margin: 0;
 }
 
 
