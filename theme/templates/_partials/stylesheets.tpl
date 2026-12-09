@@ -26,8 +26,14 @@
      page, the checkout's order summary), on every page, deferred except on the cart page, the
      checkout, and the order confirmation (below)
    theme-custom: assets/css/custom.css, a merchant's own additions (only if the file exists)
-   theme-rtl: assets/css/rtl.css, for right-to-left languages (only if the file exists) *}
+   theme-rtl: assets/css/rtl.css, for right-to-left languages (only if the file exists)
+   ps-checkout-css-paymentOptions: PrestaShop Checkout's (ps_checkout) styles, on the checkout:
+     its loading overlay, dialogs, and card form (checkout.css overrides its option labels) *}
 {$allowed_stylesheets = ['theme-main', 'theme-header', 'theme-product-card', 'theme-footer', 'theme-listing', 'theme-hero', 'theme-product', 'theme-product-lazy', 'theme-contact', 'theme-checkout', 'theme-lazy', 'theme-cart', 'theme-custom', 'theme-rtl']}
+{* The error and maintenance pages (layouts/layout-error.tpl) have no $page *}
+{$page_name = ''}
+{if isset($page.page_name)}{$page_name = $page.page_name}{/if}
+{if $page_name == 'checkout'}{$allowed_stylesheets[] = 'ps-checkout-css-paymentOptions'}{/if}
 
 {* Loaded without holding up the first render: registered with media "print" (config/theme.yml),
    which the browser fetches at low priority, then switched to all once loaded. Without
@@ -35,7 +41,7 @@
    confirmation show the cart's or the order's products from the start, so they load theme-cart
    normally. *}
 {$deferred_stylesheets = ['theme-lazy', 'theme-product-lazy']}
-{if !in_array($page.page_name, ['cart', 'checkout', 'order-confirmation'])}{$deferred_stylesheets[] = 'theme-cart'}{/if}
+{if !in_array($page_name, ['cart', 'checkout', 'order-confirmation'])}{$deferred_stylesheets[] = 'theme-cart'}{/if}
 
 {widget_block name='ks_origin' hook='ksOriginAssets' allowed_stylesheets=$allowed_stylesheets}
   {$page_stylesheets = $ks_origin_stylesheets|default:$stylesheets}

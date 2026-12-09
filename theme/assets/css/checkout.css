@@ -712,6 +712,13 @@ body#order-confirmation {
   display: none;
 }
 
+/* PrestaShop Checkout (ps_checkout) styles its options' labels inline, with !important; its
+   options keep the card's row */
+.checkout-payment-option.ps_checkout-payment-option .checkout-payment-choice {
+  display: flex !important;
+  line-height: inherit;
+}
+
 .checkout-payment-free,
 .checkout-payment-alert {
   margin: 0 0 1.5rem;
@@ -728,6 +735,12 @@ body#order-confirmation {
 
 .checkout-payment-confirmation .btn {
   gap: 0.5em;
+}
+
+/* A payment module's own pay button (displayPaymentByBinaries: PrestaShop Checkout's PayPal
+   button), in place of Place order, with its space above */
+.checkout-payment .js-payment-binary {
+  margin-top: 1.5rem;
 }
 
 .checkout-terms-dialog {

@@ -10,9 +10,9 @@
  * <ks-checkout-payment> in assets/js/checkout.js turns Place order on once an option is chosen and
  * every condition is ticked, and on click asks PrestaShop whether the cart can still be ordered
  * (checkCartStillOrderable): if not, it goes back to the cart; if so, it submits the chosen
- * option's form. The terms link opens the terms page in a dialog. The ids and js- classes
- * (#payment-confirmation, #conditions-to-approve, pay-with-…-form) are the ones payment modules
- * look for.
+ * option's form. The terms link opens the terms page in a dialog. The ids and classes
+ * (.payment-options, #payment-confirmation and its submit button, #conditions-to-approve,
+ * pay-with-…-form, …-container) are the ones payment modules look for.
  *
  * Hooks for modules: displayPaymentTop, displayCheckoutBeforeConfirmation, and
  * displayPaymentByBinaries.
@@ -37,7 +37,7 @@
       <p class="checkout-payment-free">{l s='No payment needed for this order' d='Shop.Theme.Checkout'}</p>
     {/if}
 
-    <div class="checkout-payment-options" role="radiogroup" aria-label="{l s='Payment' d='Shop.Theme.Checkout'}"{if $is_free} hidden{/if}>
+    <div class="checkout-payment-options payment-options" role="radiogroup" aria-label="{l s='Payment' d='Shop.Theme.Checkout'}"{if $is_free} hidden{/if}>
       {foreach $payment_options as $module_options}
         {foreach $module_options as $option}
           <div id="{$option.id}-container" class="checkout-payment-option">
@@ -104,7 +104,8 @@
     {hook h='displayCheckoutBeforeConfirmation'}
 
     <div id="payment-confirmation" class="form-buttons checkout-payment-confirmation js-payment-confirmation">
-      <button class="btn btn-accent-solid btn-lg" type="button" disabled data-checkout-place-order>
+      {* type="submit" for the modules that look for it; it is in no form, so it submits nothing *}
+      <button class="btn btn-accent-solid btn-lg" type="submit" disabled data-checkout-place-order>
         {include file='_partials/svg-icon.tpl' icon='lock' size=18}
         {l s='Place order' d='Shop.Theme.Checkout'}
       </button>

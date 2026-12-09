@@ -8,9 +8,9 @@
  * name here with the reason (find them with {$javascript|@print_r} and {$vars|@print_r}).
  *
  * Not allowed: PrestaShop's themes/core.js (id `corejs`), which holds jQuery and the core
- * storefront behavior (AJAX add to cart, product options, checkout, address forms), and the
- * `prestashop` variable it reads. product.js, cart.js, and checkout.js call the endpoints core
- * uses instead.
+ * storefront behavior (AJAX add to cart, product options, checkout, address forms). product.js,
+ * cart.js, and checkout.js call the endpoints core uses instead. The `prestashop` variable (the
+ * shop, cart, and customer data core.js reads) is printed only where a module needs it.
  *
  * The ks_origin module applies the script allowlist before PrestaShop merges the files: with
  * "Combine, compress and cache" on (Advanced Parameters > Performance), it puts them in one file
@@ -35,6 +35,18 @@
    theme-custom: assets/js/custom.js, a merchant's own additions (only if the file exists) *}
 {$allowed_scripts = ['theme-main', 'theme-header', 'theme-cart', 'theme-listing', 'theme-product', 'theme-checkout', 'theme-custom']}
 {$allowed_vars = []}
+{$allowed_var_prefixes = []}
+
+{* PrestaShop Checkout (ps_checkout, PayPal and cards), on the checkout: its script
+   (ps_checkoutFront, from PrestaShop's CDN), its settings (the variables starting with
+   ps_checkout), and the prestashop variable, whose cart total and customer it reads and on which
+   it listens for cart and carrier changes (checkout.js adds the on and emit methods core.js
+   would). *}
+{if isset($page.page_name) && $page.page_name == 'checkout'}
+  {$allowed_scripts[] = 'ps_checkoutFront'}
+  {$allowed_vars[] = 'prestashop'}
+  {$allowed_var_prefixes[] = 'ps_checkout'}
+{/if}
 
 {widget_block name='ks_origin' hook='ksOriginAssets' allowed_scripts=$allowed_scripts}
   {if isset($ks_origin_javascript)}
@@ -65,7 +77,11 @@
 {if isset($vars) && $vars|@count}
   {capture name='js_vars'}
     {foreach from=$vars key=var_name item=var_value}
-      {if $var_name|in_array:$allowed_vars}
+      {$var_allowed = $var_name|in_array:$allowed_vars}
+      {foreach $allowed_var_prefixes as $prefix}
+        {if $var_name|strpos:$prefix === 0}{$var_allowed = true}{/if}
+      {/foreach}
+      {if $var_allowed}
         var {$var_name} = {$var_value|json_encode nofilter};
       {/if}
     {/foreach}

@@ -4,10 +4,63 @@
   PrestaShop loads assets/js/checkout.js on the checkout (config/theme.yml), after theme.js and
   cart.js, whose collapsible panels and cart contents the checkout uses (checkout/checkout.tpl).
 
+  - The `prestashop` object's events, for payment modules.
   - <ks-checkout-steps>: moves between the checkout's steps.
   - <ks-checkout-payment>: the Payment step's options, terms, and Place order.
   - The order summary's toggle shows the total the summary shows.
 */
+
+
+/*
+  Payment modules written for PrestaShop's own checkout script (PrestaShop Checkout's) read the
+  `prestashop` object (the shop, cart, and customer, printed on the checkout by
+  _partials/javascript.tpl) and listen on it with prestashop.on(). The theme doesn't load
+  core.js, which adds those methods, so they are added here: on, once, off, and emit. The
+  checkout emits updatedDeliveryForm when a carrier change has updated the order summary, and
+  updatedCart when the cart's contents render again (a promo code).
+*/
+const KsPrestashopEvents = {
+  init() {
+    const prestashop = window.prestashop;
+
+    if (!prestashop || typeof prestashop.on === "function") return;
+
+    const listeners = new Map();
+
+    prestashop.on = (name, listener) => {
+      if (!listeners.has(name)) listeners.set(name, []);
+      listeners.get(name).push(listener);
+      return prestashop;
+    };
+    prestashop.once = (name, listener) => {
+      const wrapper = (...args) => {
+        prestashop.off(name, wrapper);
+        listener(...args);
+      };
+
+      return prestashop.on(name, wrapper);
+    };
+    prestashop.off = (name, listener) => {
+      listeners.set(name, (listeners.get(name) || []).filter((other) => other !== listener));
+      return prestashop;
+    };
+    prestashop.emit = (name, ...args) => {
+      (listeners.get(name) || []).slice().forEach((listener) => {
+        try {
+          listener(...args);
+        } catch (error) {
+          console.error(error);
+        }
+      });
+      return prestashop;
+    };
+
+    document.addEventListener("ks:checkout-delivery-updated", () => prestashop.emit("updatedDeliveryForm", {}));
+    document.addEventListener("ks:cart-rendered", () => prestashop.emit("updatedCart", { reason: {}, resp: {} }));
+  },
+};
+
+KsPrestashopEvents.init();
 
 
 /*
@@ -214,7 +267,9 @@ class KsCheckoutPayment extends HTMLElement {
         this.openTerms(termsLink);
       }
 
-      if (event.target.closest("[data-checkout-place-order]")) this.confirm();
+      // Only the button in #payment-confirmation: a payment module may copy it into its own
+      // form (PrestaShop Checkout's card payment does) and handle the copy's clicks itself.
+      if (event.target.closest("#payment-confirmation [data-checkout-place-order]")) this.confirm();
     }, { signal });
     document.addEventListener("ks:cart-rendered", () => {
       if (this.closest(".checkout-step")?.classList.contains("-current")) this.reloadForNewTotal();
