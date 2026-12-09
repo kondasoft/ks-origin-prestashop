@@ -86,6 +86,11 @@
     <rect x="3" y="11" width="18" height="11" rx="2" ry="2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></rect>
     <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
   </svg>
+{elseif $icon == 'tag'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-tag" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+    <path d="M7 7h.01" stroke="currentColor" stroke-linecap="round" stroke-width="{$stroke}"></path>
+  </svg>
 {elseif $icon == 'expand'}
   <svg aria-hidden="true" class="svg-icon svg-icon-expand" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>

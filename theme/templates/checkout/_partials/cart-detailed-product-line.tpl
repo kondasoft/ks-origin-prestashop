@@ -25,7 +25,7 @@
           {$image.bySize.cart_default.url} {$image.bySize.cart_default.width}w,
           {$image.bySize.home_default.url} {$image.bySize.home_default.width}w
         "
-        sizes="90px"
+        sizes="(min-width: 1200px) 120px, 90px"
         width="{$image.bySize.cart_default.width}"
         height="{$image.bySize.cart_default.height}"
         alt=""

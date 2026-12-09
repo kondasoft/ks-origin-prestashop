@@ -20,12 +20,15 @@
   - changeQuantity(url, quantity, previous) calls a cart line's update URL with the difference
     (qty) and its direction (op: up or down).
   - remove(url) calls a cart line's remove URL.
+  - applyVoucher(form) sends the promo code form (addDiscount and discount_name).
+  - removeVoucher(url) calls an applied voucher's remove URL (deleteDiscount).
 
   Each returns the cart. When the cart refuses the change, it throws a CartError whose message is
-  PrestaShop's (out of stock, below the minimum quantity); when the request itself fails, the
-  browser's error. The header's cart counts (.cart-count-badge) show the new number of products,
-  and after a change document gets a ks:cart-updated event with the cart, the action (add,
-  change, remove), and the detail the caller passed (such as source, the element that made it).
+  PrestaShop's (out of stock, below the minimum quantity, an unknown promo code); when the request
+  itself fails, the browser's error. The header's cart counts (.cart-count-badge) show the new
+  number of products, and after a change document gets a ks:cart-updated event with the cart, the
+  action (add, change, remove, voucher), and the detail the caller passed (such as source, the
+  element that made it).
 */
 const KsCart = {
   async request(url, fields = {}) {
@@ -86,6 +89,22 @@ const KsCart = {
     const data = await this.request(url);
 
     this.dispatch("remove", data, detail);
+
+    return data.cart;
+  },
+
+  async applyVoucher(form, detail = {}) {
+    const data = await this.request(form.action, new FormData(form));
+
+    this.dispatch("voucher", data, detail);
+
+    return data.cart;
+  },
+
+  async removeVoucher(url, detail = {}) {
+    const data = await this.request(url);
+
+    this.dispatch("voucher", data, detail);
 
     return data.cart;
   },
@@ -224,15 +243,18 @@ customElements.define("ks-buy-now", KsBuyNow);
 
 
 /*
-  The cart's contents (checkout/_partials/cart-contents.tpl), in the cart drawer and on the cart
-  page. A quantity change (after a short pause, so several clicks on + or − make one request) and
-  a click on a remove link change the cart (KsCart) without leaving the page. After each change,
-  here or elsewhere (ks:cart-updated), it asks PrestaShop's cart refresh (data-refresh-url) for the
-  products and totals, rendered by the theme's checkout/_partials templates, and swaps them in
-  (js-cart, js-cart-detailed-totals); the footer hides while the cart is empty. Changes run one at
-  a time, and settled() waits for the last one. When the cart refuses a change, the alert shows
-  PrestaShop's message. Focus stays on the control the shopper used (data-cart-focus-id), or moves
-  to the next one when its line is gone.
+  The cart's contents, in the cart drawer (_partials/cart-drawer.tpl) and on the cart page
+  (checkout/cart.tpl). A quantity change (after a short pause, so several clicks on + or − make one request), a
+  click on a remove link, and the promo code form and its remove links change the cart (KsCart)
+  without leaving the page. After each change, here or elsewhere (ks:cart-updated),
+  it asks PrestaShop's cart refresh (data-refresh-url) for the products, totals, promo code, and
+  checkout button, rendered by the theme's checkout/_partials templates, and swaps in those it
+  shows (js-cart, js-cart-detailed-totals, js-cart-voucher, js-cart-detailed-actions), keeping
+  open panels open; the footer hides while the
+  cart is empty. Changes run one at a time, and settled() waits for the last one. When the cart
+  refuses a change, the alert shows PrestaShop's message; a refused promo code's message shows
+  below its form, which keeps the code. Focus stays on the control the shopper used
+  (data-cart-focus-id), or moves to the next one when its line is gone.
 */
 class KsCartContents extends HTMLElement {
   static quantityDelayMs = 400;
@@ -240,6 +262,8 @@ class KsCartContents extends HTMLElement {
   static parts = {
     cart_detailed: ".js-cart",
     cart_detailed_totals: ".js-cart-detailed-totals",
+    cart_voucher: ".js-cart-voucher",
+    cart_detailed_actions: ".js-cart-detailed-actions",
   };
 
   connectedCallback() {
@@ -261,13 +285,27 @@ class KsCartContents extends HTMLElement {
     }, { signal });
     this.addEventListener("click", (event) => {
       const link = event.target.closest("[data-cart-line-remove]");
+      const voucherLink = event.target.closest("[data-cart-voucher-remove]");
 
       if (link) {
         event.preventDefault();
         this.remove(link);
       }
 
+      if (voucherLink) {
+        event.preventDefault();
+        this.removeVoucher(voucherLink);
+      }
+
       if (event.target.closest("[data-cart-alert-close]")) this.hideAlert();
+    }, { signal });
+    this.addEventListener("submit", (event) => {
+      const form = event.target.closest("[data-cart-voucher-form]");
+
+      if (form) {
+        event.preventDefault();
+        this.applyVoucher(form);
+      }
     }, { signal });
   }
 
@@ -310,19 +348,38 @@ class KsCartContents extends HTMLElement {
     return this.change(() => KsCart.remove(link.href, { source: this }));
   }
 
-  change(request) {
+  applyVoucher(form) {
+    const code = form.elements.discount_name?.value || "";
+
+    return this.change(
+      () => KsCart.applyVoucher(form, { source: this }),
+      (message) => this.showVoucherError(message, code),
+    );
+  }
+
+  removeVoucher(link) {
+    return this.change(() => KsCart.removeVoucher(link.href, { source: this }));
+  }
+
+  // Runs the request, renders the cart again, then shows the error, if any, with showError (the
+  // alert by default), so a part rendered again can show it.
+  change(request, showError = (message) => this.showAlert(message)) {
     return this.run(async () => {
+      let message = "";
+
       this.hideAlert();
       this.setAttribute("aria-busy", "true");
 
       try {
         await request();
       } catch (error) {
-        this.showAlert(error.name === "CartError" && error.message ? error.message : this.dataset.errorText);
+        message = error.name === "CartError" && error.message ? error.message : this.dataset.errorText;
       }
 
       await this.render();
       this.removeAttribute("aria-busy");
+
+      if (message) showError(message);
     });
   }
 
@@ -351,7 +408,12 @@ class KsCartContents extends HTMLElement {
       const current = this.querySelector(selector);
       const next = typeof data[key] === "string" ? this.parse(data[key], selector) : null;
 
-      if (current && next) current.replaceWith(next);
+      if (!current || !next) return;
+
+      // A panel the shopper opened (the promo code's) stays open.
+      if (current.querySelector("details[open]")) next.querySelector("details")?.setAttribute("open", "");
+
+      current.replaceWith(next);
     });
 
     if (this.footer) this.footer.hidden = Boolean(this.querySelector(".js-cart[data-cart-empty]"));
@@ -389,6 +451,27 @@ class KsCartContents extends HTMLElement {
 
     this.alert.hidden = true;
     this.alertMessage.textContent = "";
+  }
+
+  // Shows a refused promo code's message below its form, puts the code back, and focuses it.
+  showVoucherError(message, code) {
+    const voucher = this.querySelector(".js-cart-voucher");
+    const error = voucher?.querySelector("[data-cart-voucher-error]");
+    const input = voucher?.querySelector('[name="discount_name"]');
+
+    if (!error) {
+      this.showAlert(message);
+      return;
+    }
+
+    error.textContent = message;
+    error.hidden = false;
+
+    if (input) {
+      input.value = code;
+      input.setAttribute("aria-invalid", "true");
+      input.focus({ preventScroll: true });
+    }
   }
 }
 

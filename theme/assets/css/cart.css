@@ -1,10 +1,11 @@
 /*
   KS Origin cart stylesheet
 
-  The cart's contents (checkout/_partials/cart-contents.tpl: the products and totals), in the cart
-  drawer (_partials/cart-drawer.tpl) and on the cart page. PrestaShop loads it on every page
-  (config/theme.yml); outside the cart page, where it only styles the closed drawer,
-  _partials/stylesheets.tpl loads it without holding up the first render. It uses the tokens and
+  The cart's contents (<ks-cart-contents>: the products, totals, and promo code), in the cart
+  drawer (_partials/cart-drawer.tpl) and on the cart page (checkout/cart.tpl), with its order
+  summary. PrestaShop loads it on every page (config/theme.yml); outside the cart page, where it
+  only styles the closed drawer, _partials/stylesheets.tpl loads it without holding up the first
+  render. It uses the tokens and
   components of theme.css and the dialogs and drawers of lazy.css.
 */
 
@@ -15,14 +16,14 @@ ks-cart-contents {
   display: block;
 }
 
-.cart-drawer ks-cart-contents {
+.cart-drawer-contents {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   min-height: 0;
 }
 
-.cart-contents-body {
+.cart-drawer-body {
   display: flex;
   flex-direction: column;
 }
@@ -44,12 +45,14 @@ ks-cart-contents {
 
 /* While a change is on its way, the products and totals fade and take no clicks. */
 .cart-items,
-.cart-summary {
+.cart-summary,
+.cart-summary-actions {
   transition: opacity 200ms ease-out;
 }
 
 ks-cart-contents[aria-busy="true"] .cart-items,
-ks-cart-contents[aria-busy="true"] .cart-summary {
+ks-cart-contents[aria-busy="true"] .cart-summary,
+ks-cart-contents[aria-busy="true"] .cart-summary-actions {
   pointer-events: none;
   opacity: 0.5;
 }
@@ -303,11 +306,13 @@ ks-cart-contents[aria-busy="true"] .cart-summary {
 }
 
 .cart-summary-discount {
+  margin: 0.25em 0 0.125em;
   color: rgb(var(--color-accent));
 }
 
 .cart-summary-subtotal {
   margin-bottom: 0.125em;
+  font-size: var(--fs-lg);
   font-weight: 500;
 }
 
@@ -329,7 +334,155 @@ ks-cart-contents[aria-busy="true"] .cart-summary {
   margin-top: 0.75rem;
 }
 
+
+/* Cart page: the alert above everything, the products, and the order summary in a box below
+   them; from 1200px the summary sits beside the products and stays in view below the header
+   (header.js sets --header-height and .header-hidden). While the cart is empty, its message takes
+   the full width. */
+.cart-page .cart-alert {
+  margin-bottom: 1.5rem;
+}
+
+.cart-page .cart-empty {
+  padding: 3rem 0;
+}
+
+/* While the cart is empty, its message stands in for the page title, which only screen readers
+   read (as .visually-hidden). */
+.page:has(.cart-page .cart-empty) > .page-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+}
+
+.cart-page-summary {
+  padding: 1rem;
+  margin-top: 2rem;
+  border: 1px solid rgb(var(--color-text) / var(--border-opacity));
+  border-radius: var(--border-radius);
+}
+
+@media (min-width: 1200px) {
+  .cart-page {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+    align-items: start;
+    column-gap: 2.5rem;
+  }
+
+  .cart-page:has(> .cart-page-summary[hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cart-page .cart-alert {
+    grid-column: 1 / -1;
+  }
+
+  .cart-page-summary {
+    position: sticky;
+    top: 1rem;
+    padding: 1.5rem;
+    margin-top: 0;
+    transition: top 300ms ease-out;
+  }
+
+  body:has(.header[data-header-behavior="sticky"]) .cart-page-summary,
+  body:has(.header[data-header-behavior="reveal"]:not(.header-hidden)) .cart-page-summary {
+    top: calc(var(--header-height, 0px) + 1rem);
+  }
+
+  .cart-page .cart-item {
+    grid-template-columns: 120px minmax(0, 1fr);
+  }
+}
+
+
+/* Promo code (checkout/_partials/cart-voucher.tpl): a collapsible panel between lines, below the
+   products in the drawer and between the totals and Check out on the cart page, with the code
+   field and Apply side by side, the refused code's message, and the applied codes as tags with a
+   remove button. */
+.cart-voucher {
+  margin: 0 0 1rem;
+}
+
+/* In the drawer, space after the last product's line keeps its top line apart. Panels that
+   follow it share its bottom line (ks-collapse + ks-collapse in theme.css). */
+.cart-drawer .cart-voucher {
+  margin: 1rem 0 0;
+}
+
+.cart-voucher .collapse-content {
+  padding: 0.25rem 2px 1rem;
+}
+
+.cart-voucher-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75em;
+}
+
+.cart-voucher-form {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.cart-voucher-form .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.cart-voucher-apply {
+  flex: 0 0 auto;
+}
+
+.cart-voucher-error {
+  margin: 0.75rem 0 0;
+}
+
+.cart-voucher-codes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  list-style: none;
+}
+
+.cart-voucher-code {
+  gap: 0.375em;
+  color: rgb(var(--color-accent));
+  background-color: rgb(var(--color-accent) / 0.1);
+}
+
+.cart-voucher-code > .svg-icon {
+  flex: 0 0 auto;
+}
+
+.cart-voucher-remove {
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  margin: -0.25em -0.5em -0.25em 0;
+  color: inherit;
+}
+
+.cart-voucher-remove:hover,
+.cart-voucher-remove:active {
+  color: inherit;
+  opacity: 0.7;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .cart-page-summary,
   .cart-items,
   .cart-summary,
   .cart-item-remove-icon-lid,

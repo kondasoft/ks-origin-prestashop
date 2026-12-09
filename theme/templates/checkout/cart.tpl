@@ -1,5 +1,47 @@
 {**
- * Shopping cart page.
- * Not built yet: shows the layout and the page title.
+ * Cart page: the title, then the cart's products (checkout/_partials/cart-detailed.tpl) and the
+ * order summary, a box below them, beside them from 1200px: the totals
+ * (cart-detailed-totals.tpl), the promo code (cart-voucher.tpl), and the checkout button
+ * (cart-detailed-actions.tpl). While the cart is empty, the summary hides, and the products' part
+ * shows a message and a Continue shopping link in place of the title. The layout leaves out the
+ * cart drawer here.
+ *
+ * <ks-cart-contents> in assets/js/cart.js changes quantities, removes products, and applies and
+ * removes promo codes without leaving the page, and after each change renders those parts again
+ * with PrestaShop's cart refresh (data-refresh-url).
+ *
+ * Hooks for modules: displayShoppingCartFooter below the products, displayShoppingCart and
+ * displayCartBelowSummary at the top and bottom of the summary.
  *}
 {extends file='page.tpl'}
+
+{block name='page_title'}{l s='Cart' d='Shop.Theme.Checkout'}{/block}
+
+{block name='page_content'}
+  {block name='cart_overview'}
+    <ks-cart-contents
+      class="cart-page"
+      data-refresh-url="{url entity='cart' params=['ajax' => 1, 'action' => 'refresh']}"
+      data-error-text="{l s='The cart could not be updated. Please try again.' d='Shop.Theme.Checkout'}"
+    >
+      {include file='checkout/_partials/cart-alert.tpl'}
+
+      <div class="cart-page-products">
+        {include file='checkout/_partials/cart-detailed.tpl' cart=$cart}
+
+        {block name='hook_shopping_cart_footer'}
+          {hook h='displayShoppingCartFooter'}
+        {/block}
+      </div>
+
+      <div class="cart-page-summary" data-cart-footer{if !$cart.products} hidden{/if}>
+        <h2 class="visually-hidden">{l s='Order summary' d='Shop.Theme.Checkout'}</h2>
+        {hook h='displayShoppingCart'}
+        {include file='checkout/_partials/cart-detailed-totals.tpl' cart=$cart}
+        {include file='checkout/_partials/cart-voucher.tpl' cart=$cart}
+        {include file='checkout/_partials/cart-detailed-actions.tpl' cart=$cart}
+        {hook h='displayCartBelowSummary'}
+      </div>
+    </ks-cart-contents>
+  {/block}
+{/block}

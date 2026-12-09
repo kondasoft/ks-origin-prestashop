@@ -1,6 +1,7 @@
 {**
  * The cart's products, one line each (cart-detailed-product-line.tpl), or, when the cart is empty,
- * a message and a Continue shopping link. Part of the cart's contents (cart-contents.tpl).
+ * a message and a Continue shopping link, in the cart drawer (_partials/cart-drawer.tpl) and on
+ * the cart page (checkout/cart.tpl).
  * PrestaShop's cart refresh (index.php?controller=cart&action=refresh) renders it on its own
  * (cart_detailed) after each change, and <ks-cart-contents> in assets/js/cart.js swaps it in
  * (js-cart).
