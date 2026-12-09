@@ -4,7 +4,7 @@
   PrestaShop loads assets/js/theme.js on every storefront page, deferred from the head (see
   _partials/javascript.tpl), so it runs once the page has been read. It holds the components the
   other scripts and templates build on: collapsible panels, dropdowns, dialogs, quantity
-  inputs, and the share button. header.js adds the menus on every page, listing.js the filters
+  inputs, password fields, and the share button. header.js adds the menus on every page, listing.js the filters
   on product listing pages, and product.js the product page's script (config/theme.yml).
   The theme does not load PrestaShop's themes/core.js, so these files use no jQuery and no
   `prestashop` object.
@@ -363,6 +363,40 @@ class KsQuantityInput extends HTMLElement {
 }
 
 customElements.define("ks-quantity-input", KsQuantityInput);
+
+
+/*
+  Password field with a Show button (_partials/form-fields.tpl). The button, hidden until this
+  script runs, switches the field between hidden and plain text; aria-pressed says which, and the
+  icon follows it (theme.css). The password is hidden again before the form is sent, so the
+  browser doesn't save it as plain text.
+*/
+class KsPasswordInput extends HTMLElement {
+  connectedCallback() {
+    this.input = this.querySelector("input");
+    this.button = this.querySelector("[data-password-toggle]");
+
+    if (!this.input || !this.button) return;
+
+    this.abortController = new AbortController();
+    const options = { signal: this.abortController.signal };
+
+    this.button.hidden = false;
+    this.button.addEventListener("click", () => this.toggle(), options);
+    this.input.form?.addEventListener("submit", () => this.toggle(false), options);
+  }
+
+  disconnectedCallback() {
+    this.abortController?.abort();
+  }
+
+  toggle(show = this.input.type === "password") {
+    this.input.type = show ? "text" : "password";
+    this.button.setAttribute("aria-pressed", String(show));
+  }
+}
+
+customElements.define("ks-password-input", KsPasswordInput);
 
 
 /*

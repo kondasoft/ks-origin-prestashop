@@ -5,15 +5,18 @@
  *
  * `page_hero` is a full-width band above the page's container, empty by default; a page that
  * fills it (such as catalog/listing/category.tpl with its header) usually empties `page_header`.
+ * `page_description`, empty by default, holds a short text below the title
+ * (<p class="page-description">, as on the contact page).
  *}
 {extends file=$layout}
 
 {block name='content'}
   {block name='page_hero'}{/block}
 
-  <div class="container page">
+  <div class="{block name='page_container_class'}container page{/block}">
     {block name='page_header'}
       <h1 class="page-title">{block name='page_title'}{$page.meta.title}{/block}</h1>
+      {block name='page_description'}{/block}
     {/block}
 
     {block name='page_content'}{/block}

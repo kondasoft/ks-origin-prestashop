@@ -91,6 +91,15 @@
     <path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
     <path d="M7 7h.01" stroke="currentColor" stroke-linecap="round" stroke-width="{$stroke}"></path>
   </svg>
+{elseif $icon == 'eye'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-eye" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+    <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="{$stroke}"></circle>
+  </svg>
+{elseif $icon == 'eye-off'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-eye-off" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24M1 1l22 22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+  </svg>
 {elseif $icon == 'expand'}
   <svg aria-hidden="true" class="svg-icon svg-icon-expand" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>

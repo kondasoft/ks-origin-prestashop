@@ -1,0 +1,32 @@
+/*
+  Contact page stylesheet
+
+  Loaded on the contact page (config/theme.yml). Lays out the contact form
+  (modules/contactform/views/templates/widget/contactform.tpl): the subject and email side by side
+  from 600px when the shop has several contacts, and the submit button. The fields and their
+  spacing are theme.css's form fields.
+*/
+
+.contact-form-status {
+  margin-bottom: 1.5rem;
+}
+
+.contact-form-status ul {
+  margin: 0;
+}
+
+@media (min-width: 600px) {
+  .contact-form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.25rem;
+  }
+}
+
+.contact-form-actions {
+  margin-top: 1.5rem;
+}
+
+.contact-form-actions .btn {
+  min-width: 12rem;
+}

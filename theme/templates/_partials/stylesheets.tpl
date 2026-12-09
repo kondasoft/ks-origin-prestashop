@@ -18,12 +18,13 @@
    theme-product: assets/css/product.css, on product pages (config/theme.yml)
    theme-product-lazy: assets/css/product-lazy.css, the full-screen image viewer, on product
      pages, deferred (below)
+   theme-contact: assets/css/contact.css, on the contact page (config/theme.yml)
    theme-lazy: assets/css/lazy.css, on every page, deferred (below)
    theme-cart: assets/css/cart.css, the cart's products and totals (the cart drawer), on every
      page, deferred except on the cart page (below)
    theme-custom: assets/css/custom.css, a merchant's own additions (only if the file exists)
    theme-rtl: assets/css/rtl.css, for right-to-left languages (only if the file exists) *}
-{$allowed_stylesheets = ['theme-main', 'theme-header', 'theme-product-card', 'theme-footer', 'theme-listing', 'theme-hero', 'theme-product', 'theme-product-lazy', 'theme-lazy', 'theme-cart', 'theme-custom', 'theme-rtl']}
+{$allowed_stylesheets = ['theme-main', 'theme-header', 'theme-product-card', 'theme-footer', 'theme-listing', 'theme-hero', 'theme-product', 'theme-product-lazy', 'theme-contact', 'theme-lazy', 'theme-cart', 'theme-custom', 'theme-rtl']}
 
 {* Loaded without holding up the first render: registered with media "print" (config/theme.yml),
    which the browser fetches at low priority, then switched to all once loaded. Without

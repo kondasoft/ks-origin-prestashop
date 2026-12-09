@@ -139,6 +139,11 @@ assets:
       - id: theme-hero
         path: assets/css/hero.css
         priority: 60
+    # Contact page
+    contact:
+      - id: theme-contact
+        path: assets/css/contact.css
+        priority: 60
     # Product listing pages
     category: &listing_css
       - id: theme-listing
