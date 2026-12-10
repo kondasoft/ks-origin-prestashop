@@ -8,6 +8,8 @@
  * mobile-menu.tpl on mobile. The modules that usually draw these (ps_searchbar,
  * ps_customersignin, ps_shoppingcart, ps_mainmenu) are excluded from the displayTop hook below;
  * other modules on that hook still run, such as pagesnotfound, which records 404 pages there.
+ * The displayBanner, displayNav1, displayNav2, and displayNavFullWidth hooks show around it,
+ * each only when a module outputs something there.
  *}
 
 {* The menu links, from the ps_mainmenu module (Modules > Main menu), which merchants edit in the
@@ -59,6 +61,23 @@
 {if $smarty.capture.header_banner|trim}
   <div class="header-banner">
     {$smarty.capture.header_banner nofilter}
+  </div>
+{/if}
+
+{* The nav hooks: displayNav1 and displayNav2, a row above the header's own (empty unless a
+   merchant attaches modules in Design > Positions; config/theme.yml clears them when the theme is
+   enabled), and displayNavFullWidth, full width below the header. The header draws the sign-in
+   link and the cart itself, so ps_customersignin and ps_shoppingcart are excluded. A hook with
+   excl and no modules makes core warn, so displayNav2 runs only when it has some. *}
+{capture name='header_nav1'}{hook h='displayNav1'}{/capture}
+{capture name='header_nav2'}{if Hook::getHookModuleExecList('displayNav2')}{hook h='displayNav2' excl='ps_customersignin,ps_shoppingcart'}{/if}{/capture}
+{capture name='header_nav_full_width'}{hook h='displayNavFullWidth'}{/capture}
+{if $smarty.capture.header_nav1|trim || $smarty.capture.header_nav2|trim}
+  <div class="header-nav-row">
+    <div class="container header-nav-row-inner">
+      <div class="header-nav-row-start">{$smarty.capture.header_nav1 nofilter}</div>
+      <div class="header-nav-row-end">{$smarty.capture.header_nav2 nofilter}</div>
+    </div>
   </div>
 {/if}
 
@@ -127,3 +146,9 @@
     </div>
   {/if}
 </header>
+
+{if $smarty.capture.header_nav_full_width|trim}
+  <div class="header-nav-full-width">
+    {$smarty.capture.header_nav_full_width nofilter}
+  </div>
+{/if}

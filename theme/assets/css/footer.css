@@ -1,7 +1,8 @@
 /*
   KS Origin footer stylesheet
 
-  The site footer (_partials/footer.tpl): the brand column, the link columns, and the bottom row.
+  The site footer (_partials/footer.tpl): the brand column, the link columns, the bottom row, and
+  the displayFooterBefore and displayFooterAfter hooks.
   PrestaShop loads it on every page, before the page renders (config/theme.yml): on short pages
   the footer is on the first screen. The social and payment icons are in lazy.css.
 */
@@ -244,4 +245,17 @@
   .footer a {
     transition: none;
   }
+}
+
+
+/* Modules on the displayFooterBefore hook (_partials/footer.tpl), above the footer in the page's
+   colors, and on displayFooterAfter, below the footer's bottom row. Shown only when a module
+   outputs something there. */
+.footer-before {
+  padding-top: 2.5rem;
+  padding-bottom: 2.5rem;
+}
+
+.footer-after {
+  margin-top: 2rem;
 }

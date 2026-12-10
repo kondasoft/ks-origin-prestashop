@@ -55,6 +55,16 @@ global_settings:
       # Below the order confirmation: nothing, so the page stays on the order (PrestaShop puts the
       # featured products there). Merchants can attach modules in Design > Positions.
       displayOrderConfirmation2: []
+      # The nav row above the header, below it, and above and below the footer: nothing. A
+      # PrestaShop install puts there the sign-in, cart, language and currency selectors,
+      # contact details, newsletter, social links, and reassurance blocks, which the header and
+      # footer draw themselves or the theme doesn't style yet. Merchants can attach modules in
+      # Design > Positions.
+      displayNav1: []
+      displayNav2: []
+      displayNavFullWidth: []
+      displayFooterBefore: []
+      displayFooterAfter: []
 
   # Product, category, and other image sizes PrestaShop generates. Enabling the theme replaces
   # the shop's image types with this list. The six below are required by PrestaShop.

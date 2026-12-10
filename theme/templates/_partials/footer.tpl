@@ -21,6 +21,9 @@
  * (Design > Link List; ks_origin adds a "Legal" block there on install), shown as one row of links.
  * The credits and the payment icons and message are ks_origin settings (Modules > KS Origin >
  * Configure).
+ *
+ * The displayFooterBefore and displayFooterAfter hooks show above the footer and below its bottom
+ * row, for modules merchants attach there.
  *}
 
 {* ps_contactinfo: company, address (address1, address2, postcode, city, state, country), phone,
@@ -54,6 +57,20 @@
 {/widget_block}
 
 {capture name='footer_columns'}{hook h='displayFooter' excl='ps_contactinfo,blockwishlist'}{/capture}
+
+{* displayFooterBefore, above the footer in the page's colors, and displayFooterAfter, below the
+   footer's bottom row: empty unless a merchant attaches modules in Design > Positions
+   (config/theme.yml clears them when the theme is enabled). The footer draws ps_socialfollow's
+   links, ps_contactinfo's details, and ps_linklist's policy links itself, so those are excluded.
+   A hook with excl and no modules makes core warn, so each runs only when it has some. *}
+{capture name='footer_before'}{if Hook::getHookModuleExecList('displayFooterBefore')}{hook h='displayFooterBefore' excl='ps_socialfollow,ps_contactinfo'}{/if}{/capture}
+{capture name='footer_after'}{if Hook::getHookModuleExecList('displayFooterAfter')}{hook h='displayFooterAfter' excl='ps_linklist,ps_contactinfo'}{/if}{/capture}
+
+{if $smarty.capture.footer_before|trim}
+  <div class="footer-before">
+    <div class="container">{$smarty.capture.footer_before nofilter}</div>
+  </div>
+{/if}
 
 <footer class="footer">
   <div class="container">
@@ -184,5 +201,9 @@
         </div>
       {/if}
     </div>
+
+    {if $smarty.capture.footer_after|trim}
+      <div class="footer-after">{$smarty.capture.footer_after nofilter}</div>
+    {/if}
   </div>
 </footer>

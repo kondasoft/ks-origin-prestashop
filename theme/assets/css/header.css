@@ -2,7 +2,8 @@
   KS Origin header stylesheet
 
   The announcement bar and the site header (_partials/header.tpl): the mobile and desktop rows,
-  the desktop menu's links and toggles, the menu button, and the cart count. PrestaShop loads it
+  the desktop menu's links and toggles, the menu button, the cart count, and the nav row of the
+  displayNav1 and displayNav2 hooks. PrestaShop loads it
   on every page, before the page renders (config/theme.yml). The desktop menu panels and the
   mobile menu are in lazy.css.
 */
@@ -341,6 +342,35 @@
 /* Output of modules on the displayTop hook, such as tracking tags */
 .header-hook:empty {
   display: none;
+}
+
+/* The nav row above the header (displayNav1 at the start, displayNav2 at the end), shown only
+   when a module outputs something there */
+.header-nav-row {
+  font-size: var(--fs-sm);
+  border-bottom: 1px solid rgb(var(--color-text) / var(--border-opacity));
+}
+
+.header-nav-row-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.header-nav-row-start,
+.header-nav-row-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.header-nav-row-end {
+  margin-left: auto;
 }
 
 /* Cart item count on the header's cart icon */
