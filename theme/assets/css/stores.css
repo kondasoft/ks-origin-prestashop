@@ -1,0 +1,98 @@
+/*
+  Stores page stylesheet
+
+  Loaded on the stores page (config/theme.yml). Lays out the stores (cms/stores.tpl) in a grid of
+  cards, one column, two from 600px, three from 1200px: each card has the store's photo on top,
+  then its address, contact details, and opening hours. The collapsible panels are theme.css's
+  (ks-collapse).
+*/
+
+
+.stores-list {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.store-card {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  border: 1px solid rgb(var(--color-text) / var(--border-opacity));
+  border-radius: var(--border-radius);
+}
+
+/* The photo fills the card's width, cropped to 4:3 */
+.store-card-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background-color: rgb(var(--color-surface));
+  border-radius: var(--border-radius);
+}
+
+.store-card-name {
+  margin: 0 0 0.5rem;
+}
+
+.store-card-address {
+  margin: 0 0 1rem;
+  font-style: normal;
+  color: rgb(var(--color-text) / 0.8);
+}
+
+.store-card-note {
+  margin: 0 0 0.75rem;
+}
+
+.store-card-contacts {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.store-card-contact-label {
+  color: rgb(var(--color-text) / 0.65);
+}
+
+/* Opening hours: a bordered table, a row per day, the day in the surface color and its hours
+   beside it */
+.store-card-hours {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.store-card-hours th,
+.store-card-hours td {
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+  border: 1px solid rgb(var(--color-text) / var(--border-opacity));
+}
+
+.store-card-hours th {
+  width: 1%;
+  font-weight: 500;
+  white-space: nowrap;
+  background-color: rgb(var(--color-surface));
+}
+
+.store-card-hours td {
+  color: rgb(var(--color-text) / 0.8);
+}
+
+@media (min-width: 600px) {
+  .stores-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .stores-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

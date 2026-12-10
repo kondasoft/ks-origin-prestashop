@@ -1293,6 +1293,28 @@ h6, .h6 { font-size: calc(1em * var(--heading-size-scale)); }
   }
 }
 
+/* Error pages (errors/404.tpl, errors/410.tpl): centred, with the error code above the title.
+   Here rather than in a page's own file, as the product and category controllers show the 410
+   page and config/theme.yml can't load a file for it alone. */
+.error-page {
+  padding-top: 5rem;
+  padding-bottom: 5rem;
+  text-align: center;
+}
+
+.error-page-code {
+  margin: 0 0 0.75rem;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  color: rgb(var(--color-accent));
+  letter-spacing: var(--ls-loose);
+}
+
+.error-page .page-title {
+  margin-bottom: 1.75rem;
+}
+
 
 /* Breadcrumb (_partials/breadcrumb.tpl) */
 .breadcrumb {

@@ -1,0 +1,50 @@
+/*
+  Sitemap page stylesheet
+
+  Loaded on the sitemap page (config/theme.yml). Lays out its groups of links (cms/sitemap.tpl) in
+  one column, two from 600px, and four from 1200px, with nested categories indented
+  (cms/_partials/sitemap-nested-list.tpl).
+*/
+
+
+.sitemap-grid {
+  display: grid;
+  gap: 2rem;
+}
+
+.sitemap-group-title {
+  margin: 0 0 0.75rem;
+}
+
+.sitemap-list {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.sitemap-list-nested {
+  padding-left: 1.25rem;
+  margin-top: 0.4rem;
+}
+
+.sitemap-link {
+  text-decoration: none;
+}
+
+.sitemap-link:hover {
+  text-decoration: underline;
+}
+
+@media (min-width: 600px) {
+  .sitemap-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .sitemap-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

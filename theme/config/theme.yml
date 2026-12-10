@@ -95,6 +95,13 @@ global_settings:
       width: 1200
       height: 1200
       scope: [categories]
+    # The store photos on the stores page (cms/stores.tpl), at the top of each card: the photo in
+    # its own shape, up to 800x600, never enlarged; stores.css crops it to 4:3.
+    stores_default:
+      width: 800
+      height: 600
+      scope: [stores]
+      image_fitment: bound
 
 theme_settings:
   default_layout: layout-full-width
@@ -154,6 +161,16 @@ assets:
     contact:
       - id: theme-contact
         path: assets/css/contact.css
+        priority: 60
+    # Stores page
+    stores:
+      - id: theme-stores
+        path: assets/css/stores.css
+        priority: 60
+    # Sitemap page
+    sitemap:
+      - id: theme-sitemap
+        path: assets/css/sitemap.css
         priority: 60
     # Customer account pages (on module pages, such as My alerts, the ks_origin module registers
     # account.css and account.js: they have no php_self to key them by)
