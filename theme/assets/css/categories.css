@@ -1,0 +1,132 @@
+/*
+  Categories section stylesheet
+
+  Loaded on the homepage (config/theme.yml) for the ks_categories module, and by the module on
+  every page while a merchant places it on another hook. Styles the section's background, the grid,
+  and the category cards (in the grid or the carousel). The heading and text are theme.css's
+  section header; the carousel is theme.css's too.
+*/
+
+.categories-section {
+  color: rgb(var(--color-text));
+  background-color: rgb(var(--color-background));
+}
+
+/* The theme's surface color (the Surface background setting, when custom colors are off) */
+.categories-section-surface {
+  background-color: rgb(var(--color-surface));
+}
+
+.categories-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--mobile-columns, 2), minmax(0, 1fr));
+  gap: 2rem 1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.categories-item {
+  min-width: 0;
+}
+
+/* A tile in the page's background color, with 1rem of padding (three quarters of it on phones,
+   with the section's spacing scale), which stands out on the surface background */
+.category-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  padding: calc(1rem * var(--spacing-scale, 1));
+  color: rgb(var(--color-text));
+  text-align: left;
+  background-color: rgb(var(--color-background));
+  border-radius: var(--border-radius);
+}
+
+.category-card[data-text-alignment="center"] {
+  text-align: center;
+}
+
+.category-card[data-text-alignment="right"] {
+  text-align: right;
+}
+
+.category-card-image-block {
+  position: relative;
+  margin-bottom: 0.75rem;
+}
+
+.category-card-image,
+.category-card-placeholder {
+  display: block;
+  width: 100%;
+  height: auto;
+  background-color: rgb(var(--color-text) / 0.06);
+  border-radius: var(--border-radius);
+  transition: opacity 200ms ease-out;
+}
+
+.category-card-title {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+
+.category-card-title-link {
+  text-decoration: none;
+  outline: 0;
+}
+
+/* The title link covers the whole card. */
+.category-card-title-link::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  border-radius: var(--border-radius);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+.ks-carousel .category-card-title-link::after {
+  outline-offset: -2px;
+}
+
+.category-card-title-link:focus-visible::after {
+  outline-color: currentcolor;
+}
+
+.category-card-count {
+  margin: 0.25rem 0 0;
+  color: rgb(var(--color-text) / 0.65);
+  font-size: var(--fs-sm);
+}
+
+@media (hover: hover) {
+  .category-card:has(.category-card-title-link:hover) .category-card-image {
+    opacity: 0.85;
+  }
+}
+
+.category-card:has(.category-card-title-link:active) .category-card-image {
+  opacity: 0.7;
+}
+
+@media (min-width: 600px) {
+  .categories-grid {
+    grid-template-columns: repeat(var(--tablet-columns, 2), minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .categories-grid {
+    grid-template-columns: repeat(var(--desktop-columns, 3), minmax(0, 1fr));
+    gap: 2.5rem 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-card-image {
+    transition: none;
+  }
+}

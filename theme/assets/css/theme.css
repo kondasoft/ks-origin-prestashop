@@ -1270,6 +1270,27 @@ h6, .h6 { font-size: calc(1em * var(--heading-size-scale)); }
   }
 }
 
+/* A block's heading and short text above its content (the ks_featuredproducts and ks_categories
+   modules) */
+.section-header {
+  margin-bottom: 1.25rem;
+}
+
+.section-title {
+  margin: 0;
+}
+
+.section-text {
+  margin-top: 0.4rem;
+  color: rgb(var(--color-text) / 0.75);
+}
+
+@media (min-width: 600px) {
+  .section-header {
+    margin-bottom: 1.75rem;
+  }
+}
+
 /* Page */
 .page-main {
   padding-top: 3rem;

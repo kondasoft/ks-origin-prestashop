@@ -26,6 +26,7 @@ dependencies:
     - ks_announcementbar
     - ks_hero
     - ks_featuredproducts
+    - ks_categories
 
 # Applied when the theme is enabled.
 global_settings:
@@ -37,6 +38,7 @@ global_settings:
       - ks_announcementbar
       - ks_hero
       - ks_featuredproducts
+      - ks_categories
 
   hooks:
     # Installs, enables, and hooks these modules. Each listed hook gets exactly these modules,
@@ -49,6 +51,7 @@ global_settings:
       displayHome:
         - ks_hero
         - ks_featuredproducts
+        - ks_categories
       # Below the order confirmation: nothing, so the page stays on the order (PrestaShop puts the
       # featured products there). Merchants can attach modules in Design > Positions.
       displayOrderConfirmation2: []
@@ -93,11 +96,14 @@ global_settings:
       width: 180
       height: 180
       scope: [categories]
-    # The category page header image (catalog/_partials/category-header.tpl), cropped there to 16:9.
+    # The category page header image (catalog/_partials/category-header.tpl), cropped there to
+    # 16:9, and the ks_categories module's cards, cropped to their ratio: the image in its own
+    # shape, up to 1200px, never enlarged, so the crops show no padding.
     category_cover:
       width: 1200
       height: 1200
       scope: [categories]
+      image_fitment: bound
     # The store photos on the stores page (cms/stores.tpl), at the top of each card: the photo in
     # its own shape, up to 800x600, never enlarged; stores.css crops it to 4:3.
     stores_default:
@@ -153,6 +159,9 @@ assets:
       - id: theme-hero
         path: assets/css/hero.css
         priority: 60
+      - id: theme-categories
+        path: assets/css/categories.css
+        priority: 61
     # Checkout (assets are keyed by the controller, order, not the page name, checkout), and the
     # order confirmation, which shares its layout and order summary
     order: &checkout_css

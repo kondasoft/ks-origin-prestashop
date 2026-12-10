@@ -17,12 +17,12 @@
   >
     <div class="container">
       {if $fp.heading || $fp.text}
-        <header class="product-list-section-header">
+        <header class="section-header">
           {if $fp.heading}
-            <h2 class="product-list-section-title">{$fp.heading}</h2>
+            <h2 class="section-title">{$fp.heading}</h2>
           {/if}
           {if $fp.text}
-            <div class="product-list-section-text rte">{$fp.text nofilter}</div>
+            <div class="section-text rte">{$fp.text nofilter}</div>
           {/if}
         </header>
       {/if}

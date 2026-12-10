@@ -13,6 +13,8 @@
  * It shows in the displayHome hook (the KS Origin theme hooks it there when enabled, see the
  * theme's config/theme.yml). The theme styles its markup (views/templates/hook/hero.tpl) in
  * assets/css/hero.css and can replace it with modules/ks_hero/views/templates/hook/hero.tpl.
+ * config/theme.yml loads hero.css on the homepage; when a merchant places the module on another
+ * hook, the module loads it on every page (actionFrontControllerSetMedia).
  */
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -131,7 +133,7 @@ class Ks_Hero extends Module implements WidgetInterface
 
     public function install()
     {
-        if (!parent::install() || !$this->registerHook('displayHome')) {
+        if (!parent::install() || !$this->registerHook(['displayHome', 'actionFrontControllerSetMedia'])) {
             return false;
         }
 
@@ -203,6 +205,42 @@ class Ks_Hero extends Module implements WidgetInterface
         }
 
         return $output . $this->renderForm();
+    }
+
+    /**
+     * Loads hero.css on every page while the module is placed on a display hook other than
+     * displayHome (config/theme.yml loads it on the homepage). Same id and priority as theme.yml,
+     * which the stylesheet allowlist (templates/_partials/stylesheets.tpl) lets through.
+     */
+    public function hookActionFrontControllerSetMedia()
+    {
+        if (!$this->context->controller instanceof FrontController || !$this->isPlacedOutsideHome()) {
+            return;
+        }
+
+        $this->context->controller->registerStylesheet('theme-hero', '/assets/css/hero.css', ['media' => 'all', 'priority' => 60]);
+    }
+
+    /**
+     * Whether the module is attached, in the current shop, to a display hook other than
+     * displayHome.
+     */
+    private function isPlacedOutsideHome(): bool
+    {
+        static $placed = null;
+
+        if ($placed === null) {
+            $placed = (bool) Db::getInstance()->getValue(
+                'SELECT COUNT(*) FROM `' . _DB_PREFIX_ . 'hook_module` hm
+                INNER JOIN `' . _DB_PREFIX_ . 'hook` h ON h.`id_hook` = hm.`id_hook`
+                WHERE hm.`id_module` = ' . (int) $this->id . '
+                AND hm.`id_shop` = ' . (int) $this->context->shop->id . '
+                AND h.`name` LIKE \'display%\'
+                AND h.`name` != \'displayHome\''
+            );
+        }
+
+        return $placed;
     }
 
     public function renderWidget($hookName, array $configuration)

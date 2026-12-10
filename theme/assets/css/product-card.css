@@ -263,19 +263,6 @@
   margin-bottom: 1.25rem;
 }
 
-.product-list-section-header {
-  margin-bottom: 1.25rem;
-}
-
-.product-list-section-header .product-list-section-title {
-  margin-bottom: 0;
-}
-
-.product-list-section-text {
-  margin-top: 0.4rem;
-  color: rgb(var(--color-text) / 0.75);
-}
-
 .featured-products-section {
   color: rgb(var(--color-text));
   background-color: rgb(var(--color-background));
@@ -324,8 +311,7 @@
     padding-bottom: 3.75rem;
   }
 
-  .product-list-section-title,
-  .product-list-section-header {
+  .product-list-section-title {
     margin-bottom: 1.75rem;
   }
 
