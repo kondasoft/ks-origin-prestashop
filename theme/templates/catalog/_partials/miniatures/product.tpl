@@ -1,7 +1,7 @@
 {**
  * Product card ("product miniature"): the image with a badge, the brand, the title, the rating,
  * the price, color swatches, and a button. Listing pages render it through
- * catalog/_partials/productlist.tpl, and product modules (ps_featuredproducts, ps_newproducts,
+ * catalog/_partials/productlist.tpl, and product modules (ks_featuredproducts, ps_newproducts,
  * ps_categoryproducts, ...) include this file directly, so it must work on its own.
  *
  * The title link covers the whole card (its ::after), so the card is one link and screen readers
@@ -46,7 +46,7 @@
   data-box-shadow="{if !empty($settings.show_box_shadow)}true{else}false{/if}"
   style="--card-border-opacity: {$border_opacity / 100};"
 >
-  <div class="product-card-image-block">
+  <div class="product-card-image-block" data-carousel-control-alignment>
     {* The image sizes PrestaShop generates for products (theme.yml image_types). Cards are a
        quarter of the container width from 1200px, half below. *}
     {$image = $product.cover|default:$urls.no_picture_image}

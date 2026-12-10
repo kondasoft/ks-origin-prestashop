@@ -135,6 +135,10 @@
   outline-offset: 2px;
 }
 
+.ks-carousel .product-card-title-link::after {
+  outline-offset: -2px;
+}
+
 .product-card-title-link:focus-visible::after {
   outline-color: currentcolor;
 }
@@ -244,13 +248,69 @@
 
 
 /* A titled row of products (catalog/_partials/product-list-section.tpl): the accessories and
-   related products below the product page's details, and the featured products */
+   related products below the product page's details, and homepage product sliders */
 .product-list-section {
   margin-top: 2.75rem;
 }
 
+.product-list-section-band {
+  margin-top: 0;
+  padding-top: 2.75rem;
+  padding-bottom: 2.75rem;
+}
+
 .product-list-section-title {
   margin-bottom: 1.25rem;
+}
+
+.product-list-section-header {
+  margin-bottom: 1.25rem;
+}
+
+.product-list-section-header .product-list-section-title {
+  margin-bottom: 0;
+}
+
+.product-list-section-text {
+  margin-top: 0.4rem;
+  color: rgb(var(--color-text) / 0.75);
+}
+
+.featured-products-section {
+  color: rgb(var(--color-text));
+  background-color: rgb(var(--color-background));
+}
+
+.featured-products-section .ks-carousel-item > .product-card,
+.product-list-section .ks-carousel-item > .product-card {
+  height: 100%;
+}
+
+.featured-products-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--mobile-columns, 2), minmax(0, 1fr));
+  gap: 2rem 1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.featured-products-grid-item {
+  min-width: 0;
+}
+
+.featured-products-grid-item > .product-card {
+  height: 100%;
+}
+
+.product-list-section-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+.product-list-section-view-all {
+  min-width: 11rem;
 }
 
 @media (min-width: 600px) {
@@ -258,7 +318,29 @@
     margin-top: 3.75rem;
   }
 
-  .product-list-section-title {
+  .product-list-section-band {
+    margin-top: 0;
+    padding-top: 3.75rem;
+    padding-bottom: 3.75rem;
+  }
+
+  .product-list-section-title,
+  .product-list-section-header {
     margin-bottom: 1.75rem;
+  }
+
+  .featured-products-grid {
+    grid-template-columns: repeat(var(--tablet-columns, 2), minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .featured-products-grid {
+    grid-template-columns: repeat(var(--desktop-columns, 4), minmax(0, 1fr));
+    gap: 2.5rem 1.5rem;
+  }
+
+  .product-list-section-footer {
+    margin-top: 2.5rem;
   }
 }

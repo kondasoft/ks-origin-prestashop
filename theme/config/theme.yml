@@ -25,6 +25,7 @@ dependencies:
     - ks_origin
     - ks_announcementbar
     - ks_hero
+    - ks_featuredproducts
 
 # Applied when the theme is enabled.
 global_settings:
@@ -35,6 +36,7 @@ global_settings:
       - ks_origin
       - ks_announcementbar
       - ks_hero
+      - ks_featuredproducts
 
   hooks:
     # Installs, enables, and hooks these modules. Each listed hook gets exactly these modules,
@@ -46,6 +48,7 @@ global_settings:
       # The homepage (templates/index.tpl), in this order.
       displayHome:
         - ks_hero
+        - ks_featuredproducts
       # Below the order confirmation: nothing, so the page stays on the order (PrestaShop puts the
       # featured products there). Merchants can attach modules in Design > Positions.
       displayOrderConfirmation2: []
