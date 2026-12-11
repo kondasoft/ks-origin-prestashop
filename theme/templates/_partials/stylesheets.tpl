@@ -14,10 +14,14 @@
    theme-header, theme-product-card, theme-footer: assets/css/header.css, product-card.css, and
      footer.css, on every page (config/theme.yml)
    theme-listing: assets/css/listing.css, on product listing pages (config/theme.yml)
-   theme-hero: assets/css/hero.css, on the homepage, for the ks_hero module (config/theme.yml)
-   theme-categories: assets/css/categories.css, on the homepage, for the ks_categories module
-     (config/theme.yml)
+   theme-hero: assets/css/hero.css, for the ks_hero module's blocks: on the homepage
+     (config/theme.yml), and on the other pages where a block shows (the module)
+   theme-categories: assets/css/categories.css, for the ks_categories module's blocks: on the
+     homepage (config/theme.yml), and on the other pages where a block shows (the module)
    theme-image-with-text: assets/css/image-with-text.css, for the ks_imagewithtext module's
+     blocks: on the homepage (config/theme.yml), and on the other pages where a block shows (the
+     module)
+   theme-video-with-text: assets/css/video-with-text.css, for the ks_videowithtext module's
      blocks: on the homepage (config/theme.yml), and on the other pages where a block shows (the
      module)
    theme-product: assets/css/product.css, on product pages (config/theme.yml)
@@ -48,6 +52,7 @@
   'theme-hero',
   'theme-categories',
   'theme-image-with-text',
+  'theme-video-with-text',
   'theme-product',
   'theme-product-lazy',
   'theme-contact',

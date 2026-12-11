@@ -851,3 +851,196 @@ class KsLocalizationFilter extends HTMLElement {
 
 customElements.define("ks-localization-filter", KsLocalizationFilter);
 
+
+/*
+  Deferred video player (ks_videowithtext and future video sections).
+  Shows a lightweight poster button until clicked (or scrolled near the viewport when autoplay is
+  enabled and prefers-reduced-motion is off), then clones its <template> containing the <video> or
+  YouTube/Vimeo <iframe>. Supports an optional Play/Pause toggle button for looping videos without
+  native controls.
+*/
+class KsDeferredVideo extends HTMLElement {
+  connectedCallback() {
+    this.posterButton = this.querySelector("[data-deferred-video-button]");
+    this.videoTemplate = this.querySelector("template");
+
+    if (!this.posterButton || !this.videoTemplate) return;
+
+    this.controller = new AbortController();
+    const { signal } = this.controller;
+    this.reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    this.toggleButton = this.querySelector("[data-video-toggle]");
+
+    this.posterButton.addEventListener("click", () => {
+      this.shouldMoveMediaFocus = true;
+      this.showVideo(true);
+    }, { signal });
+
+    this.toggleButton?.addEventListener("click", () => this.onToggleClick(), { signal });
+
+    if (this.hasAttribute("autoplay") && !this.reduceMotionQuery.matches) {
+      if ("IntersectionObserver" in window) {
+        this.observer = new IntersectionObserver((entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            this.observer.disconnect();
+            this.showVideo(false);
+          }
+        }, { rootMargin: "300px 0px" });
+        this.observer.observe(this);
+      } else {
+        this.showVideo(false);
+      }
+    }
+  }
+
+  disconnectedCallback() {
+    this.controller?.abort();
+    this.mediaController?.abort();
+    this.observer?.disconnect();
+    this.pause();
+  }
+
+  showVideo(userInitiated = false) {
+    if (!userInitiated && (this.reduceMotionQuery.matches || this.hasAttribute("data-user-paused"))) return;
+    if (this.dataset.mediaLoading === "true") return;
+    if (this.dataset.mediaLoaded === "true") return this.play();
+
+    const content = this.videoTemplate.content.cloneNode(true);
+    const media = content.querySelector("video, iframe");
+
+    if (!media) return;
+
+    this.dataset.mediaLoading = "true";
+    this.posterButton.setAttribute("aria-busy", "true");
+    this.mediaController?.abort();
+    this.mediaController = new AbortController();
+    this.activeMedia = media;
+    this.bindPlaybackEvents(media);
+
+    const readyEvent = media instanceof HTMLVideoElement ? "playing" : "load";
+    const options = { once: true, signal: this.mediaController.signal };
+
+    media.addEventListener(readyEvent, () => this.onMediaReady(media), options);
+    media.addEventListener("error", () => this.onMediaError(media), options);
+    this.videoTemplate.before(content);
+
+    if (media instanceof HTMLVideoElement) {
+      media.play().catch(() => this.onMediaError(media));
+    }
+  }
+
+  bindPlaybackEvents(media) {
+    if (!(media instanceof HTMLVideoElement)) return;
+
+    const { signal } = this.controller;
+
+    media.addEventListener("play", () => this.updatePlaybackState(false), { signal });
+    media.addEventListener("pause", () => this.updatePlaybackState(true), { signal });
+  }
+
+  onToggleClick() {
+    const shouldPlay = this.dataset.paused === "true";
+
+    this.toggleAttribute("data-user-paused", !shouldPlay);
+    shouldPlay ? this.play() : this.pause();
+  }
+
+  play() {
+    const media = this.querySelector("video, iframe");
+
+    if (!media) return;
+
+    if (media instanceof HTMLVideoElement) {
+      media.play().catch(() => this.updatePlaybackState(true));
+    } else {
+      this.sendPlayerCommand(media, true);
+      this.updatePlaybackState(false);
+    }
+  }
+
+  pause() {
+    const media = this.querySelector("video, iframe");
+
+    if (!media) return;
+
+    if (this.dataset.mediaLoading === "true") {
+      this.onMediaError(media);
+      return;
+    }
+
+    if (media instanceof HTMLVideoElement) {
+      media.pause();
+    } else {
+      this.sendPlayerCommand(media, false);
+      this.updatePlaybackState(true);
+    }
+  }
+
+  sendPlayerCommand(media, shouldPlay) {
+    try {
+      const origin = new URL(media.src).origin;
+      const command = origin === "https://www.youtube.com"
+        ? { event: "command", func: shouldPlay ? "playVideo" : "pauseVideo", args: [] }
+        : { method: shouldPlay ? "play" : "pause" };
+
+      media.contentWindow?.postMessage(JSON.stringify(command), origin);
+    } catch {
+      // Ignore invalid iframe URLs.
+    }
+  }
+
+  updatePlaybackState(paused) {
+    this.dataset.paused = String(paused);
+
+    if (!this.toggleButton) return;
+
+    this.toggleButton.setAttribute(
+      "aria-label",
+      paused ? this.toggleButton.dataset.playLabel : this.toggleButton.dataset.pauseLabel,
+    );
+  }
+
+  onMediaReady(media) {
+    if (this.activeMedia !== media || this.dataset.mediaLoading !== "true") return;
+
+    const shouldMoveFocus = this.shouldMoveMediaFocus && document.activeElement === this.posterButton;
+
+    this.mediaController?.abort();
+    delete this.dataset.mediaLoading;
+    this.dataset.mediaLoaded = "true";
+    this.posterButton.removeAttribute("aria-busy");
+    this.posterButton.disabled = true;
+    this.posterButton.setAttribute("aria-hidden", "true");
+    this.activeMedia = undefined;
+    this.shouldMoveMediaFocus = false;
+    this.updatePlaybackState(media instanceof HTMLVideoElement ? media.paused : false);
+
+    if (this.toggleButton) this.toggleButton.hidden = false;
+
+    if (!shouldMoveFocus) return;
+
+    if (this.toggleButton) {
+      this.toggleButton.focus({ preventScroll: true });
+      return;
+    }
+
+    if (media instanceof HTMLVideoElement && !media.controls) media.tabIndex = -1;
+    media.focus({ preventScroll: true });
+  }
+
+  onMediaError(media) {
+    if (this.activeMedia !== media || this.dataset.mediaLoading !== "true") return;
+
+    this.mediaController?.abort();
+    media.remove();
+    delete this.dataset.mediaLoading;
+    this.posterButton.removeAttribute("aria-busy");
+    this.posterButton.disabled = false;
+    this.posterButton.removeAttribute("aria-hidden");
+    this.activeMedia = undefined;
+    this.shouldMoveMediaFocus = false;
+  }
+}
+
+customElements.define("ks-deferred-video", KsDeferredVideo);
+

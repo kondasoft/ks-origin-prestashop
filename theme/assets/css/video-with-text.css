@@ -1,0 +1,248 @@
+/*
+  Video with text stylesheet
+
+  The ks_videowithtext module's blocks. Loaded on the homepage (config/theme.yml), and by the
+  module on the other pages where one of its blocks shows. Styles the two-column video and content
+  layout, deferred video poster and play button, playback toggle, text alignment, and buttons.
+*/
+
+.video-with-text {
+  color: rgb(var(--color-text));
+  background-color: rgb(var(--color-background));
+}
+
+/* The theme's surface color (the Surface background setting, when custom colors are off) */
+.video-with-text-surface {
+  background-color: rgb(var(--color-surface));
+}
+
+.video-with-text-layout {
+  display: grid;
+  gap: var(--mobile-gap, 1.5em);
+}
+
+.video-with-text-media,
+.video-with-text-content {
+  min-width: 0;
+}
+
+.video-with-text-content {
+  text-align: var(--mobile-text-alignment, left);
+}
+
+.video-with-text-subheading {
+  margin: 0 0 0.75rem;
+  color: rgb(var(--color-accent));
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: var(--ls-loose);
+}
+
+.video-with-text-heading {
+  margin: 0 0 0.75rem;
+}
+
+.video-with-text-text {
+  margin-bottom: 1.625rem;
+}
+
+.video-with-text-content > :last-child {
+  margin-bottom: 0;
+}
+
+.video-with-text-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.video-with-text[data-mobile-text-alignment="left"] .video-with-text-buttons {
+  align-items: flex-start;
+}
+
+.video-with-text[data-mobile-text-alignment="center"] .video-with-text-buttons {
+  align-items: center;
+}
+
+.video-with-text[data-mobile-text-alignment="right"] .video-with-text-buttons {
+  align-items: flex-end;
+}
+
+.video-with-text[data-mobile-video-position="bottom"] .video-with-text-media {
+  order: 2;
+}
+
+/* Video media player & deferred poster (<ks-deferred-video> in theme.js) */
+.video-media {
+  position: relative;
+}
+
+.video-media-frame,
+.video-media-deferred,
+.video-media-placeholder {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: var(--video-aspect-ratio, 16 / 9);
+  background-color: rgb(var(--color-text) / 0.06);
+  border-radius: var(--border-radius);
+}
+
+.video-media-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0;
+  border-radius: var(--border-radius);
+}
+
+.video-media-deferred > .video-media-video {
+  position: absolute;
+  inset: 0;
+}
+
+.video-media-deferred[data-media-loaded="true"] .video-media-poster {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.video-media-poster {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  color: inherit;
+  background-color: rgb(var(--color-surface));
+  border: 0;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+}
+
+.video-media-poster:focus-visible {
+  outline-color: currentcolor;
+}
+
+.video-media-poster-image,
+.video-media-poster-placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--border-radius);
+}
+
+.video-media-deferred .video-media-toggle {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 3;
+  color: #fff;
+  background-color: rgb(0 0 0 / 0.8);
+  border-radius: 50%;
+}
+
+.video-media-deferred .video-media-toggle:hover {
+  color: #fff;
+  background-color: #000;
+}
+
+.video-media-deferred[data-paused="true"] .video-media-toggle .svg-icon-pause,
+.video-media-deferred:not([data-paused="true"]) .video-media-toggle .svg-icon-play {
+  display: none;
+}
+
+.video-play-button {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: clamp(44px, 5vw, 54px);
+  aspect-ratio: 1;
+  color: rgb(var(--color-background));
+  background-color: rgb(var(--color-text) / 0.8);
+  backdrop-filter: blur(4px);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: transform 200ms ease-out;
+}
+
+.video-media-poster:hover .video-play-button,
+.video-media-poster:focus-visible .video-play-button {
+  transform: translate(-50%, -50%) scale(1.1);
+}
+
+.video-play-button svg {
+  width: 58%;
+  height: 58%;
+}
+
+.video-with-text-media.aspect-ratio .video-media,
+.video-with-text-media.aspect-ratio .video-media-frame,
+.video-with-text-media.aspect-ratio .video-media-deferred,
+.video-with-text-media.aspect-ratio .video-media-placeholder {
+  height: 100%;
+}
+
+@media (min-width: 600px) {
+  .video-with-text-buttons {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+  }
+
+  .video-with-text[data-mobile-text-alignment="left"] .video-with-text-buttons {
+    justify-content: flex-start;
+  }
+
+  .video-with-text[data-mobile-text-alignment="center"] .video-with-text-buttons {
+    justify-content: center;
+  }
+
+  .video-with-text[data-mobile-text-alignment="right"] .video-with-text-buttons {
+    justify-content: flex-end;
+  }
+}
+
+@media (min-width: 1200px) {
+  .video-with-text-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: var(--desktop-gap, 2.5em);
+  }
+
+  .video-with-text[data-desktop-video-position="left"] .video-with-text-media {
+    order: 0;
+  }
+
+  .video-with-text[data-desktop-video-position="right"] .video-with-text-media {
+    order: 2;
+  }
+
+  .video-with-text-content {
+    text-align: var(--desktop-text-alignment, left);
+  }
+
+  .video-with-text[data-desktop-text-alignment="left"] .video-with-text-buttons {
+    justify-content: flex-start;
+  }
+
+  .video-with-text[data-desktop-text-alignment="center"] .video-with-text-buttons {
+    justify-content: center;
+  }
+
+  .video-with-text[data-desktop-text-alignment="right"] .video-with-text-buttons {
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video-play-button {
+    transition: none;
+  }
+}

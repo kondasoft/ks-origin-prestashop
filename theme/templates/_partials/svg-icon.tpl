@@ -148,4 +148,12 @@
   <svg aria-hidden="true" class="svg-icon svg-icon-translate" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1m14 20-5-10-5 10m2-4h8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
   </svg>
+{elseif $icon == 'play'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-play" width="{$size}" height="{$size}" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="m7 5 7 5-7 5z" fill="currentColor"></path>
+  </svg>
+{elseif $icon == 'pause'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-pause" width="{$size}" height="{$size}" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M6 4h2v12H6zM12 4h2v12h-2z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+  </svg>
 {/if}

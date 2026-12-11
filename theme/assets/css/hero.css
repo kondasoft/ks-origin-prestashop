@@ -1,12 +1,12 @@
 /*
   Hero stylesheet
 
-  The hero of the ks_hero module (modules/ks_hero/views/templates/hook/hero.tpl): a full-width
-  image with an overlay, and the content over it (subheading, heading, text, buttons). Its settings
-  arrive as data attributes (content position, text alignment, height on mobile and desktop) and
-  CSS variables (colors, overlay opacity, the images' aspect ratios). Loads on the homepage
-  (config/theme.yml), where the displayHome hook shows the hero. The desktop layout starts at
-  1200px.
+  The ks_hero module's blocks (modules/ks_hero/views/templates/hook/hero.tpl): a full-width image
+  with an overlay, and the content over it (subheading, heading, text, buttons). Each block's
+  settings arrive as data attributes (content position, text alignment, height on mobile and
+  desktop) and CSS variables (colors, overlay opacity, the images' aspect ratios). Loads on the
+  homepage (config/theme.yml), and by the module on the other pages where one of its blocks shows.
+  The desktop layout starts at 1200px.
 */
 
 .hero {

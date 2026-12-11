@@ -1,8 +1,8 @@
 /*
   Categories section stylesheet
 
-  Loaded on the homepage (config/theme.yml) for the ks_categories module, and by the module on
-  every page while a merchant places it on another hook. Styles the section's background, the grid,
+  The ks_categories module's blocks. Loaded on the homepage (config/theme.yml), and by the module
+  on the other pages where one of its blocks shows. Styles the section's background, the grid,
   and the category cards (in the grid or the carousel). The heading and text are theme.css's
   section header; the carousel is theme.css's too.
 */
