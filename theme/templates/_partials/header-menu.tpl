@@ -15,6 +15,7 @@
           {* Mega menu when a child has links; active when the item or one of its links is the current page. *}
           {$is_mega = false}
           {$is_active = $item.current}
+          {$is_accent = !empty($accent_links) && in_array($item.label|trim|mb_strtolower:'UTF-8', $accent_links)}
           {foreach $item.children as $child}
             {if !empty($child.children)}{$is_mega = true}{/if}
             {if $child.current}{$is_active = true}{/if}
@@ -27,7 +28,7 @@
           <li class="header-nav-item{if $is_mega} header-nav-item-mega{/if}">
             {if empty($item.children)}
               <a
-                class="header-nav-link{if $item.current} active{/if}"
+                class="header-nav-link{if $item.current} active{/if}{if $is_accent} header-nav-link-accent{/if}"
                 href="{$item.url}"
                 {if $item.current}aria-current="page"{/if}
                 {if $item.open_in_new_window}target="_blank" rel="noopener noreferrer"{/if}
@@ -37,7 +38,7 @@
             {else}
               <div class="header-nav-trigger">
                 <a
-                  class="header-nav-link{if $is_active} active{/if}"
+                  class="header-nav-link{if $is_active} active{/if}{if $is_accent} header-nav-link-accent{/if}"
                   href="{$item.url}"
                   {if $item.current}aria-current="page"{/if}
                   {if $item.open_in_new_window}target="_blank" rel="noopener noreferrer"{/if}

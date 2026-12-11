@@ -21,11 +21,16 @@ class KsOriginHeaderSettings extends KsOriginSettings
         'KS_ORIGIN_HEADER_MEGAMENU_IMAGE_RATIO' => 'adapt',
         'KS_ORIGIN_HEADER_BEHAVIOR' => 'sticky',
         'KS_ORIGIN_HEADER_BOTTOM_DECORATION' => 'box-shadow',
+        'KS_ORIGIN_HEADER_ACCENT_LINKS' => '',
         'KS_ORIGIN_HEADER_BACKGROUND_COLOR' => '',
         'KS_ORIGIN_HEADER_TEXT_COLOR' => '',
         'KS_ORIGIN_HEADER_ACCENT_COLOR' => '',
         'KS_ORIGIN_HEADER_PADDING_TOP' => 8,
         'KS_ORIGIN_HEADER_PADDING_BOTTOM' => 8,
+    ];
+
+    protected const MULTILANG_KEYS = [
+        'KS_ORIGIN_HEADER_ACCENT_LINKS',
     ];
 
     private const IMAGE_RATIOS = ['adapt', 'square', 'landscape', 'portrait'];
@@ -46,12 +51,14 @@ class KsOriginHeaderSettings extends KsOriginSettings
 
     private const MAX_PADDING = 80;
 
+    private const MAX_ACCENT_LINKS_LENGTH = 200;
+
     /**
-     * behavior, bottom_decoration, megamenu_image_ratio, and css_vars (inline custom properties
-     * for <header>, containing only values that differ from header.css defaults or set custom
-     * colors).
+     * behavior, bottom_decoration, megamenu_image_ratio, accent_links (lowercased top-level menu
+     * link labels to highlight), and css_vars (inline custom properties for <header>, containing
+     * only values that differ from header.css defaults or set custom colors).
      */
-    public static function getVariables(): array
+    public static function getVariables(int $idLang): array
     {
         $mobileLogoHeight = self::getNumber('KS_ORIGIN_HEADER_MOBILE_LOGO_HEIGHT', self::MIN_LOGO_HEIGHT, self::MAX_LOGO_HEIGHT);
         $desktopLogoHeight = self::getNumber('KS_ORIGIN_HEADER_DESKTOP_LOGO_HEIGHT', self::MIN_LOGO_HEIGHT, self::MAX_LOGO_HEIGHT);
@@ -84,10 +91,17 @@ class KsOriginHeaderSettings extends KsOriginSettings
             }
         }
 
+        $rawAccentLinks = (string) Configuration::get('KS_ORIGIN_HEADER_ACCENT_LINKS', $idLang);
+        $accentLinks = array_values(array_filter(
+            array_map(static fn (string $label): string => mb_strtolower(trim($label), 'UTF-8'), explode(',', $rawAccentLinks)),
+            static fn (string $label): bool => $label !== ''
+        ));
+
         return [
             'behavior' => self::getChoice('KS_ORIGIN_HEADER_BEHAVIOR', self::BEHAVIORS),
             'bottom_decoration' => self::getChoice('KS_ORIGIN_HEADER_BOTTOM_DECORATION', self::BOTTOM_DECORATIONS),
             'megamenu_image_ratio' => self::getChoice('KS_ORIGIN_HEADER_MEGAMENU_IMAGE_RATIO', self::IMAGE_RATIOS),
+            'accent_links' => $accentLinks,
             'css_vars' => $cssVars,
         ];
     }
@@ -137,6 +151,16 @@ class KsOriginHeaderSettings extends KsOriginSettings
             $colors[$key] = $value;
         }
 
+        $accentLinks = [];
+
+        foreach (Language::getIDs(false) as $idLang) {
+            $accentLinks[$idLang] = trim((string) Tools::getValue('KS_ORIGIN_HEADER_ACCENT_LINKS_' . $idLang));
+
+            if (mb_strlen($accentLinks[$idLang]) > self::MAX_ACCENT_LINKS_LENGTH) {
+                $errors['accent_links'] = $this->trans('Keep the accent menu links under %max% characters.', ['%max%' => self::MAX_ACCENT_LINKS_LENGTH], 'Modules.Ksorigin.Admin');
+            }
+        }
+
         if ($errors) {
             return array_values($errors);
         }
@@ -149,6 +173,7 @@ class KsOriginHeaderSettings extends KsOriginSettings
         Configuration::updateValue('KS_ORIGIN_HEADER_DESKTOP_LOGO_HEIGHT', (int) $desktopLogoHeight);
         Configuration::updateValue('KS_ORIGIN_HEADER_PADDING_TOP', (int) $paddingTop);
         Configuration::updateValue('KS_ORIGIN_HEADER_PADDING_BOTTOM', (int) $paddingBottom);
+        Configuration::updateValue('KS_ORIGIN_HEADER_ACCENT_LINKS', $accentLinks);
 
         foreach ($colors as $key => $value) {
             Configuration::updateValue($key, $value);
@@ -217,6 +242,13 @@ class KsOriginHeaderSettings extends KsOriginSettings
                         'label' => $this->trans('Mega menu image aspect ratio', [], 'Modules.Ksorigin.Admin'),
                         'name' => 'KS_ORIGIN_HEADER_MEGAMENU_IMAGE_RATIO',
                         'options' => ['query' => $imageRatios, 'id' => 'id', 'name' => 'name'],
+                    ],
+                    [
+                        'type' => 'text',
+                        'label' => $this->trans('Accent menu links', [], 'Modules.Ksorigin.Admin'),
+                        'name' => 'KS_ORIGIN_HEADER_ACCENT_LINKS',
+                        'lang' => true,
+                        'desc' => $this->trans('Top-level menu link labels to highlight with the accent color, separated by commas (for example: Sale). Leave empty for none.', [], 'Modules.Ksorigin.Admin'),
                     ],
                     [
                         'type' => 'color',

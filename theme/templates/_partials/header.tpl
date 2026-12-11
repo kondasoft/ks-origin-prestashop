@@ -127,7 +127,7 @@
     <div class="header-inner header-inner-desktop">
       {$smarty.capture.header_logo nofilter}
 
-      {include file='_partials/header-menu.tpl' items=$menu_items}
+      {include file='_partials/header-menu.tpl' items=$menu_items accent_links=$header.accent_links|default:[]}
 
       <div class="header-icons">
         {if !empty($show_language_selector)}
@@ -165,7 +165,7 @@
     </div>
   </div>
 
-  {include file='_partials/mobile-menu.tpl' items=$menu_items}
+  {include file='_partials/mobile-menu.tpl' items=$menu_items accent_links=$header.accent_links|default:[]}
 
   {capture name='header_top_hook'}
     {hook h='displayTop' excl='ps_mainmenu,ps_searchbar,ps_customersignin,ps_shoppingcart,ps_languageselector,ps_currencyselector'}

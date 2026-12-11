@@ -164,7 +164,7 @@ class Ks_Origin extends Module implements WidgetInterface
                 'preloads' => $typography['preloads'],
                 'font_faces' => $typography['font_faces'],
             ],
-            'header' => KsOriginHeaderSettings::getVariables(),
+            'header' => KsOriginHeaderSettings::getVariables((int) $this->context->language->id),
             'product_card' => KsOriginProductCardSettings::getVariables(),
         ];
     }

@@ -23,10 +23,11 @@
         {if $items}
           <ul class="mobile-menu-list">
           {foreach $items as $item}
+            {$is_accent = !empty($accent_links) && in_array($item.label|trim|mb_strtolower:'UTF-8', $accent_links)}
             <li>
               {if empty($item.children)}
                 <a
-                  class="mobile-menu-link{if $item.current} active{/if}"
+                  class="mobile-menu-link{if $item.current} active{/if}{if $is_accent} mobile-menu-link-accent{/if}"
                   href="{$item.url}"
                   {if $item.current}aria-current="page"{/if}
                   {if $item.open_in_new_window}target="_blank" rel="noopener noreferrer"{/if}
@@ -45,7 +46,7 @@
                 {$submenu_id = 'mobile-menu-level-2-'|cat:$item@iteration}
 
                 <button
-                  class="mobile-menu-link{if $is_active} active{/if}"
+                  class="mobile-menu-link{if $is_active} active{/if}{if $is_accent} mobile-menu-link-accent{/if}"
                   type="button"
                   aria-controls="{$submenu_id}"
                   aria-expanded="false"

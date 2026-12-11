@@ -458,6 +458,15 @@ ks-mobile-menu[data-open="true"] .mobile-menu-backdrop {
   color: rgb(var(--color-accent));
 }
 
+.mobile-menu-link-accent {
+  color: rgb(var(--color-accent));
+  font-weight: 500;
+}
+
+.mobile-menu-link-accent:hover {
+  color: rgb(var(--color-accent) / 0.8);
+}
+
 .mobile-menu-link:focus-visible {
   outline-color: currentcolor;
 }

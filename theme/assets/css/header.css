@@ -282,8 +282,13 @@
     outline-color: transparent;
   }
 
-  .header-nav-link.active {
+  .header-nav-link.active,
+  .header-nav-link-accent {
     color: rgb(var(--color-accent));
+  }
+
+  .header-nav-link-accent:hover {
+    color: rgb(var(--color-accent) / 0.8);
   }
 
   .header-nav-toggle .svg-icon {
