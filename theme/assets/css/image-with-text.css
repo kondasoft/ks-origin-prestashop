@@ -1,8 +1,8 @@
 /*
   Image with text stylesheet
 
-  Loaded on the homepage (config/theme.yml) for the ks_imagewithtext module, and by the module on
-  every page while a merchant places it on another hook. Styles the two-column media and content
+  The ks_imagewithtext module's blocks. Loaded on the homepage (config/theme.yml), and by the
+  module on the other pages where one of its blocks shows. Styles the two-column media and content
   layout, text alignment, image positioning, and buttons.
 */
 

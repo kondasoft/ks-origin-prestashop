@@ -55,6 +55,13 @@ global_settings:
         - ks_featuredproducts
         - ks_categories
         - ks_imagewithtext
+      # The full-width hooks at the top and bottom of every page (layouts/layout-full-width.tpl):
+      # the blocks that merchants place on product, category, CMS, or all pages. Listing them here
+      # also removes any other module from these hooks when the theme is enabled.
+      displayWrapperTop:
+        - ks_imagewithtext
+      displayWrapperBottom:
+        - ks_imagewithtext
       # Below the order confirmation: nothing, so the page stays on the order (PrestaShop puts the
       # featured products there). Merchants can attach modules in Design > Positions.
       displayOrderConfirmation2: []

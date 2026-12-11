@@ -17,8 +17,9 @@
    theme-hero: assets/css/hero.css, on the homepage, for the ks_hero module (config/theme.yml)
    theme-categories: assets/css/categories.css, on the homepage, for the ks_categories module
      (config/theme.yml)
-   theme-image-with-text: assets/css/image-with-text.css, on the homepage, for the
-     ks_imagewithtext module (config/theme.yml)
+   theme-image-with-text: assets/css/image-with-text.css, for the ks_imagewithtext module's
+     blocks: on the homepage (config/theme.yml), and on the other pages where a block shows (the
+     module)
    theme-product: assets/css/product.css, on product pages (config/theme.yml)
    theme-product-lazy: assets/css/product-lazy.css, the full-screen image viewer, on product
      pages, deferred (below)

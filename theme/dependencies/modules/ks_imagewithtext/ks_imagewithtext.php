@@ -1,40 +1,41 @@
 <?php
 /**
- * KS Image with text: pairs an image with a subheading, heading, rich text, and up to two buttons
- * in a responsive two-column layout on the homepage (displayHome). Its settings (Modules > KS
- * Image with text > Configure) control the image and its aspect ratio, per-language content,
- * button links and styles, mobile and desktop image placement, text alignment, column gap,
- * background (page, surface, or custom colors), and top/bottom spacing.
+ * KS Image with text: blocks that pair an image with a subheading, heading, rich text, and up to
+ * two buttons in a responsive two-column layout. Merchants add as many blocks as they need
+ * (Modules > KS Image with text > Configure), each with its own image, per-language content and
+ * buttons, layout, colors, spacing, and placement, and drag them in the list to order them.
  *
- * PrestaShop doesn't resize module images, so the module saves each uploaded image in several
- * widths (IMAGE_WIDTHS, up to the image's own) in img/ks_imagewithtext/, for the browser to
- * choose from. On install, it prepares views/img/image-with-text.jpg the same way.
+ * Blocks are KsImageWithTextBlock objects (classes/); their images are saved in several widths in
+ * img/ks_imagewithtext/ (KsImageWithTextImage). Each placement shows on one hook:
+ * - Homepage: displayHome. All homepage blocks show together, where the module sits among the
+ *   hook's modules in Design > Positions.
+ * - Top of product, category, or CMS pages: displayWrapperTop, full width at the top of the page,
+ *   above the breadcrumb (layouts/layout-full-width.tpl).
+ * - Bottom of those pages, or of every page but the checkout: displayWrapperBottom, full width
+ *   above the footer.
+ * Product, category, and CMS placements can be limited to some IDs. On other hooks the module
+ * shows nothing.
  *
- * The output is cached per language and shop, and cleared when settings change. config/theme.yml
- * loads assets/css/image-with-text.css on the homepage; when a merchant places the module on
- * another hook, the module loads it on every page (actionFrontControllerSetMedia).
+ * The active blocks are read once per request. The output is cached per set of blocks shown,
+ * language, and shop, and cleared whenever a block changes. config/theme.yml loads
+ * assets/css/image-with-text.css on the homepage; on other pages, actionFrontControllerSetMedia
+ * loads it when a block shows there.
  */
 if (!defined('_PS_VERSION_')) {
     exit;
 }
 
-use PrestaShop\PrestaShop\Core\Domain\ImageSettings\ValueObject\ImageFitment;
+require_once __DIR__ . '/classes/KsImageWithTextBlock.php';
+require_once __DIR__ . '/classes/KsImageWithTextImage.php';
+
 use PrestaShop\PrestaShop\Core\Module\WidgetInterface;
 
 class Ks_Imagewithtext extends Module implements WidgetInterface
 {
     private const TEMPLATE = 'module:ks_imagewithtext/views/templates/hook/image-with-text.tpl';
 
-    // The section's image on install.
+    // The first block's image on install.
     private const DEFAULT_IMAGE = 'views/img/image-with-text.jpg';
-
-    private const IMAGE_KEY = 'KS_IMAGEWITHTEXT_IMAGE';
-
-    // The widths each image is saved in, up to its own width.
-    private const IMAGE_WIDTHS = [320, 640, 960, 1280, 1600, 2000, 2400];
-
-    // Accepted file extensions, and the format each is saved in.
-    private const IMAGE_TYPES = ['jpg' => 'jpg', 'jpeg' => 'jpg', 'png' => 'png', 'webp' => 'webp', 'avif' => 'avif'];
 
     private const IMAGE_RATIOS = ['adapt', 'square', 'landscape', 'widescreen', 'portrait', 'vertical'];
 
@@ -47,78 +48,63 @@ class Ks_Imagewithtext extends Module implements WidgetInterface
     // The theme's button classes (assets/css/theme.css).
     private const BUTTON_STYLES = ['btn-accent-solid', 'btn-accent-outline', 'btn-text-solid', 'btn-text-outline', 'btn-surface'];
 
+    private const PLACEMENTS = [
+        'home',
+        'product_top',
+        'product_bottom',
+        'category_top',
+        'category_bottom',
+        'cms_top',
+        'cms_bottom',
+        'all_bottom',
+    ];
+
+    // The placements that can be limited to some IDs, and the page those IDs belong to.
+    private const TARGET_PAGES = [
+        'product_top' => 'product',
+        'product_bottom' => 'product',
+        'category_top' => 'category',
+        'category_bottom' => 'category',
+        'cms_top' => 'cms',
+        'cms_bottom' => 'cms',
+    ];
+
     private const BUTTONS = [1, 2];
+
+    // The per-language fields; the ones besides the links and text are plain text.
+    private const LANG_FIELDS = ['image_alt', 'subheading', 'heading', 'text', 'button_1_label', 'button_1_link', 'button_2_label', 'button_2_link'];
+
+    private const LINK_FIELDS = ['button_1_link', 'button_2_link'];
 
     private const MAX_GAP = 80;
 
     private const MAX_SPACING = 160;
 
-    /**
-     * Configuration keys and defaults. The keys in MULTILANG_KEYS have one value per language; the
-     * image and default button link are set on install (see getDefaultValue()).
-     */
-    private const DEFAULTS = [
-        'KS_IMAGEWITHTEXT_IMAGE' => '',
-        'KS_IMAGEWITHTEXT_IMAGE_ALT' => 'Mist drifting through a forested mountainside',
-        'KS_IMAGEWITHTEXT_IMAGE_RATIO' => 'adapt',
-        'KS_IMAGEWITHTEXT_SUBHEADING' => 'Pair imagery with content',
-        'KS_IMAGEWITHTEXT_HEADING' => 'Image with text',
-        'KS_IMAGEWITHTEXT_TEXT' => '<p>Combine an image with supporting content and an optional action in a responsive two-column layout.</p>',
-        'KS_IMAGEWITHTEXT_BUTTON_1_LABEL' => 'Learn more',
-        'KS_IMAGEWITHTEXT_BUTTON_1_LINK' => '',
-        'KS_IMAGEWITHTEXT_BUTTON_1_STYLE' => 'btn-accent-solid',
-        'KS_IMAGEWITHTEXT_BUTTON_2_LABEL' => '',
-        'KS_IMAGEWITHTEXT_BUTTON_2_LINK' => '',
-        'KS_IMAGEWITHTEXT_BUTTON_2_STYLE' => 'btn-text-outline',
-        'KS_IMAGEWITHTEXT_MOBILE_IMAGE_POSITION' => 'top',
-        'KS_IMAGEWITHTEXT_MOBILE_TEXT_ALIGNMENT' => 'left',
-        'KS_IMAGEWITHTEXT_MOBILE_GAP' => 24,
-        'KS_IMAGEWITHTEXT_DESKTOP_IMAGE_POSITION' => 'left',
-        'KS_IMAGEWITHTEXT_DESKTOP_TEXT_ALIGNMENT' => 'left',
-        'KS_IMAGEWITHTEXT_DESKTOP_GAP' => 40,
-        'KS_IMAGEWITHTEXT_SURFACE_BACKGROUND' => 0,
-        'KS_IMAGEWITHTEXT_CUSTOM_COLORS' => 0,
-        'KS_IMAGEWITHTEXT_BACKGROUND_COLOR' => '#ffffff',
-        'KS_IMAGEWITHTEXT_TEXT_COLOR' => '#0a0a0a',
-        'KS_IMAGEWITHTEXT_ACCENT_COLOR' => '#0069a9',
-        'KS_IMAGEWITHTEXT_PADDING_TOP' => 60,
-        'KS_IMAGEWITHTEXT_PADDING_BOTTOM' => 60,
+    private const HOOKS = [
+        'displayHome',
+        'displayWrapperTop',
+        'displayWrapperBottom',
+        'actionFrontControllerSetMedia',
     ];
 
-    private const MULTILANG_KEYS = [
-        'KS_IMAGEWITHTEXT_IMAGE_ALT',
-        'KS_IMAGEWITHTEXT_SUBHEADING',
-        'KS_IMAGEWITHTEXT_HEADING',
-        'KS_IMAGEWITHTEXT_TEXT',
-        'KS_IMAGEWITHTEXT_BUTTON_1_LABEL',
-        'KS_IMAGEWITHTEXT_BUTTON_1_LINK',
-        'KS_IMAGEWITHTEXT_BUTTON_2_LABEL',
-        'KS_IMAGEWITHTEXT_BUTTON_2_LINK',
-    ];
-
-    private const BOOL_KEYS = [
-        'KS_IMAGEWITHTEXT_SURFACE_BACKGROUND',
-        'KS_IMAGEWITHTEXT_CUSTOM_COLORS',
-    ];
-
-    // Pages the button links point to by default.
-    private const DEFAULT_LINK_PAGES = [
-        'KS_IMAGEWITHTEXT_BUTTON_1_LINK' => 'new-products',
-    ];
+    // The shop's active blocks in the current language, read once per request (getActiveBlocks()).
+    private ?array $activeBlocks = null;
 
     public function __construct()
     {
         $this->name = 'ks_imagewithtext';
         $this->tab = 'front_office_features';
-        $this->version = '0.1.0';
+        $this->version = '0.2.0';
         $this->author = 'KondaSoft';
         $this->need_instance = 0;
         $this->bootstrap = true;
 
+        Shop::addTableAssociation('ks_imagewithtext', ['type' => 'shop']);
+
         parent::__construct();
 
         $this->displayName = $this->trans('KS Image with text', [], 'Modules.Ksimagewithtext.Admin');
-        $this->description = $this->trans('Pairs an image with a heading, text, and buttons in a two-column layout, for the KS Origin theme\'s homepage.', [], 'Modules.Ksimagewithtext.Admin');
+        $this->description = $this->trans('Image and text blocks in a two-column layout, for the homepage and the product, category, and CMS pages of the KS Origin theme.', [], 'Modules.Ksimagewithtext.Admin');
         $this->ps_versions_compliancy = ['min' => '9.2.0', 'max' => _PS_VERSION_];
     }
 
@@ -129,32 +115,17 @@ class Ks_Imagewithtext extends Module implements WidgetInterface
 
     public function install()
     {
-        if (!parent::install() || !$this->registerHook(['displayHome', 'actionFrontControllerSetMedia'])) {
+        if (!parent::install()
+            || !$this->registerHook(self::HOOKS)
+            || !KsImageWithTextBlock::installTables()
+        ) {
             return false;
         }
 
-        // Keeps settings the shop already has. hasKey() sees a value per language only when
-        // given a language.
-        $idLangDefault = (int) Configuration::get('PS_LANG_DEFAULT');
-
-        foreach (array_keys(self::DEFAULTS) as $key) {
-            $multilang = in_array($key, self::MULTILANG_KEYS, true);
-
-            if (Configuration::hasKey($key, $multilang ? $idLangDefault : null)) {
-                continue;
-            }
-
-            if ($multilang) {
-                $value = [];
-
-                foreach (Language::getIDs(false) as $idLang) {
-                    $value[$idLang] = $this->getDefaultValue($key, (int) $idLang);
-                }
-            } else {
-                $value = $this->getDefaultValue($key, null);
-            }
-
-            Configuration::updateValue($key, $value, $key === 'KS_IMAGEWITHTEXT_TEXT');
+        // Keeps the blocks the shop already has (the tables stay when a module upgrade or a
+        // failed install runs it again).
+        if (KsImageWithTextBlock::countAll() === 0) {
+            $this->seedDefaultBlock();
         }
 
         return true;
@@ -162,66 +133,127 @@ class Ks_Imagewithtext extends Module implements WidgetInterface
 
     public function uninstall()
     {
-        $this->deleteImage($this->getImage());
-
-        $directory = $this->getImageDirectory();
-        @unlink($directory . 'index.php');
-        @rmdir($directory);
-
-        foreach (array_keys(self::DEFAULTS) as $key) {
-            Configuration::deleteByName($key);
+        foreach (KsImageWithTextBlock::getAllImages() as $rawImage) {
+            KsImageWithTextImage::delete(KsImageWithTextImage::parse($rawImage));
         }
+
+        KsImageWithTextImage::deleteDirectory();
+        KsImageWithTextBlock::dropTables();
 
         return parent::uninstall();
     }
 
     /**
-     * Back office settings page. The image field links to it with deleteKsImageWithTextImage=1
-     * to delete the image.
+     * Back office: the list of blocks (add, edit, enable, delete, drag to reorder) and the block
+     * form. Each action redirects back with ksMessage, so reloading the page doesn't repeat it.
      */
     public function getContent()
     {
-        $output = '';
+        $idBlock = (int) Tools::getValue('id_ks_imagewithtext');
 
-        if (Tools::getValue('deleteKsImageWithTextImage')) {
-            $this->deleteImage($this->getImage());
-            Configuration::updateValue(self::IMAGE_KEY, '');
-            $this->_clearCache(self::TEMPLATE);
-            $output = $this->displayConfirmation($this->trans('Image deleted.', [], 'Modules.Ksimagewithtext.Admin'));
+        // The list's drag and drop (js/admin/dnd.js) posts the new order here.
+        if (Tools::getValue('updatePositions') && Tools::getValue('ajax')) {
+            $this->updatePositions();
         }
 
-        if (Tools::isSubmit('submitKsImageWithText')) {
-            $errors = $this->saveSettings();
-            $output = $errors
-                ? $this->displayError($errors)
-                : $this->displayConfirmation($this->trans('Settings updated.', [], 'Admin.Notifications.Success'));
+        if (Tools::isSubmit('statusks_imagewithtext') && $idBlock > 0) {
+            $block = new KsImageWithTextBlock($idBlock);
+
+            if (Validate::isLoadedObject($block)) {
+                $block->active = (int) !$block->active;
+                $block->update();
+                $this->_clearCache(self::TEMPLATE);
+            }
+
+            $this->redirectToConfigure(['ksMessage' => 'status']);
         }
 
-        return $output . $this->renderForm();
+        if (Tools::isSubmit('deleteks_imagewithtext') && $idBlock > 0) {
+            $this->deleteBlock($idBlock);
+            $this->redirectToConfigure(['ksMessage' => 'deleted']);
+        }
+
+        if (Tools::getValue('deleteKsImageWithTextImage') && $idBlock > 0) {
+            $block = new KsImageWithTextBlock($idBlock);
+
+            if (Validate::isLoadedObject($block)) {
+                KsImageWithTextImage::delete(KsImageWithTextImage::parse((string) $block->image));
+                $block->image = '';
+                $block->update();
+                $this->_clearCache(self::TEMPLATE);
+            }
+
+            $this->redirectToConfigure([
+                'updateks_imagewithtext' => 1,
+                'id_ks_imagewithtext' => $idBlock,
+                'ksMessage' => 'image_deleted',
+            ]);
+        }
+
+        if (Tools::isSubmit('submitKsImageWithTextBlock')) {
+            $result = $this->saveBlock();
+
+            if ($result['errors']) {
+                return $this->displayError($result['errors']) . $this->renderForm($result['block']);
+            }
+
+            $this->redirectToConfigure(['ksMessage' => 'saved']);
+        }
+
+        $output = $this->getMessage();
+
+        if (Tools::isSubmit('addks_imagewithtext')) {
+            return $output . $this->renderForm($this->createEmptyBlock());
+        }
+
+        if (Tools::isSubmit('updateks_imagewithtext') && $idBlock > 0) {
+            $block = new KsImageWithTextBlock($idBlock);
+
+            if (Validate::isLoadedObject($block)) {
+                return $output . $this->renderForm($block);
+            }
+        }
+
+        return $output . $this->renderList();
     }
 
     /**
-     * Loads image-with-text.css on every page while the module is placed on a display hook other
-     * than displayHome (config/theme.yml loads it on the homepage). Same id and priority as
-     * theme.yml, which the stylesheet allowlist (templates/_partials/stylesheets.tpl) lets through.
+     * Loads image-with-text.css on the pages other than the homepage (config/theme.yml loads it
+     * there) where a block shows.
      */
     public function hookActionFrontControllerSetMedia()
     {
-        if (!$this->context->controller instanceof FrontController || !$this->isPlacedOutsideHome()) {
+        if (!$this->context->controller instanceof FrontController) {
             return;
         }
 
-        $this->context->controller->registerStylesheet('theme-image-with-text', '/assets/css/image-with-text.css', ['media' => 'all', 'priority' => 62]);
+        $page = $this->getCurrentPageKey();
+
+        if ($page === 'index' || $page === 'order') {
+            return;
+        }
+
+        if ($this->getBlocksForHook('displayWrapperTop') || $this->getBlocksForHook('displayWrapperBottom')) {
+            $this->context->controller->registerStylesheet('theme-image-with-text', '/assets/css/image-with-text.css', ['media' => 'all', 'priority' => 62]);
+        }
     }
 
     public function renderWidget($hookName, array $configuration)
     {
-        $cacheId = $this->getCacheId('ks_imagewithtext');
+        $blocks = $this->getBlocksForHook((string) $hookName);
+
+        if (!$blocks) {
+            return '';
+        }
+
+        // The output depends only on the blocks shown (and the language and shop, which
+        // getCacheId() adds), so pages that show the same blocks share it.
+        $cacheId = $this->getCacheId($this->name . '|' . implode('-', array_column($blocks, 'id_ks_imagewithtext')));
 
         if (!$this->isCached(self::TEMPLATE, $cacheId)) {
-            $variables = $this->getWidgetVariables($hookName, $configuration);
+            $variables = $this->presentBlocks($blocks);
 
-            if (empty($variables)) {
+            if (!$variables) {
                 return '';
             }
 
@@ -233,202 +265,621 @@ class Ks_Imagewithtext extends Module implements WidgetInterface
 
     public function getWidgetVariables($hookName, array $configuration)
     {
-        $idLang = (int) $this->context->language->id;
-        $image = $this->getImageVariables($this->getImage());
-        $subheading = trim((string) Configuration::get('KS_IMAGEWITHTEXT_SUBHEADING', $idLang));
-        $heading = trim((string) Configuration::get('KS_IMAGEWITHTEXT_HEADING', $idLang));
-        $text = trim((string) Configuration::get('KS_IMAGEWITHTEXT_TEXT', $idLang));
+        return $this->presentBlocks($this->getBlocksForHook((string) $hookName));
+    }
+
+    private function presentBlocks(array $rows): array
+    {
+        $blocks = array_values(array_filter(array_map([$this, 'presentBlock'], $rows)));
+
+        return $blocks ? ['ks_image_with_text_blocks' => $blocks] : [];
+    }
+
+    private function presentBlock(array $row): ?array
+    {
+        $image = KsImageWithTextImage::present(KsImageWithTextImage::parse((string) $row['image']), $this->context->link);
+        $subheading = trim((string) ($row['subheading'] ?? ''));
+        $heading = trim((string) ($row['heading'] ?? ''));
+        $text = trim((string) ($row['text'] ?? ''));
         $buttons = [];
 
         foreach (self::BUTTONS as $number) {
-            $label = trim((string) Configuration::get('KS_IMAGEWITHTEXT_BUTTON_' . $number . '_LABEL', $idLang));
+            $label = trim((string) ($row['button_' . $number . '_label'] ?? ''));
 
             if ($label === '') {
                 continue;
             }
 
-            $link = (string) Configuration::get('KS_IMAGEWITHTEXT_BUTTON_' . $number . '_LINK', $idLang);
+            $link = trim((string) ($row['button_' . $number . '_link'] ?? ''));
+            $style = (string) ($row['button_' . $number . '_style'] ?? 'btn-accent-solid');
 
             $buttons[] = [
                 'label' => $label,
                 'link' => $link !== '' ? $link : $this->context->link->getPageLink('index'),
-                'style' => $this->getChoice('KS_IMAGEWITHTEXT_BUTTON_' . $number . '_STYLE', self::BUTTON_STYLES),
+                'style' => in_array($style, self::BUTTON_STYLES, true) ? $style : 'btn-accent-solid',
             ];
         }
 
+        // A block with nothing in this language shows nothing.
         if (!$image && $subheading === '' && $heading === '' && $text === '' && !$buttons) {
-            return [];
+            return null;
         }
 
-        $customColors = (bool) Configuration::get('KS_IMAGEWITHTEXT_CUSTOM_COLORS');
+        $customColors = (bool) $row['custom_colors'];
 
         return [
-            'ks_image_with_text' => [
-                'image' => $image,
-                'image_alt' => trim((string) Configuration::get('KS_IMAGEWITHTEXT_IMAGE_ALT', $idLang)),
-                'image_ratio' => $this->getChoice('KS_IMAGEWITHTEXT_IMAGE_RATIO', self::IMAGE_RATIOS),
-                'subheading' => $subheading,
-                'heading' => $heading,
-                'text' => $text,
-                'buttons' => $buttons,
-                'mobile_image_position' => $this->getChoice('KS_IMAGEWITHTEXT_MOBILE_IMAGE_POSITION', self::MOBILE_IMAGE_POSITIONS),
-                'mobile_text_alignment' => $this->getChoice('KS_IMAGEWITHTEXT_MOBILE_TEXT_ALIGNMENT', self::TEXT_ALIGNMENTS),
-                'mobile_gap' => $this->getNumber('KS_IMAGEWITHTEXT_MOBILE_GAP', self::MAX_GAP) / 16,
-                'desktop_image_position' => $this->getChoice('KS_IMAGEWITHTEXT_DESKTOP_IMAGE_POSITION', self::DESKTOP_IMAGE_POSITIONS),
-                'desktop_text_alignment' => $this->getChoice('KS_IMAGEWITHTEXT_DESKTOP_TEXT_ALIGNMENT', self::TEXT_ALIGNMENTS),
-                'desktop_gap' => $this->getNumber('KS_IMAGEWITHTEXT_DESKTOP_GAP', self::MAX_GAP) / 16,
-                'surface_background' => !$customColors && (bool) Configuration::get('KS_IMAGEWITHTEXT_SURFACE_BACKGROUND'),
-                'custom_colors' => $customColors,
-                'background_color' => $customColors ? $this->hexToRgb($this->getColor('KS_IMAGEWITHTEXT_BACKGROUND_COLOR')) : '',
-                'text_color' => $customColors ? $this->hexToRgb($this->getColor('KS_IMAGEWITHTEXT_TEXT_COLOR')) : '',
-                'accent_color' => $customColors ? $this->hexToRgb($this->getColor('KS_IMAGEWITHTEXT_ACCENT_COLOR')) : '',
-                'padding_top' => $this->getNumber('KS_IMAGEWITHTEXT_PADDING_TOP', self::MAX_SPACING) / 16,
-                'padding_bottom' => $this->getNumber('KS_IMAGEWITHTEXT_PADDING_BOTTOM', self::MAX_SPACING) / 16,
-            ],
+            'id' => (int) $row['id_ks_imagewithtext'],
+            'image' => $image,
+            'image_alt' => trim((string) ($row['image_alt'] ?? '')),
+            'image_ratio' => in_array($row['image_ratio'], self::IMAGE_RATIOS, true) ? $row['image_ratio'] : 'adapt',
+            'subheading' => $subheading,
+            'heading' => $heading,
+            'text' => $text,
+            'buttons' => $buttons,
+            'mobile_image_position' => in_array($row['mobile_image_position'], self::MOBILE_IMAGE_POSITIONS, true) ? $row['mobile_image_position'] : 'top',
+            'mobile_text_alignment' => in_array($row['mobile_text_alignment'], self::TEXT_ALIGNMENTS, true) ? $row['mobile_text_alignment'] : 'left',
+            'mobile_gap' => min(max(0, (int) $row['mobile_gap']), self::MAX_GAP) / 16,
+            'desktop_image_position' => in_array($row['desktop_image_position'], self::DESKTOP_IMAGE_POSITIONS, true) ? $row['desktop_image_position'] : 'left',
+            'desktop_text_alignment' => in_array($row['desktop_text_alignment'], self::TEXT_ALIGNMENTS, true) ? $row['desktop_text_alignment'] : 'left',
+            'desktop_gap' => min(max(0, (int) $row['desktop_gap']), self::MAX_GAP) / 16,
+            'surface_background' => !$customColors && (bool) $row['surface_background'],
+            'custom_colors' => $customColors,
+            'background_color' => $customColors && $this->isHexColor((string) $row['background_color']) ? $this->hexToRgb((string) $row['background_color']) : '',
+            'text_color' => $customColors && $this->isHexColor((string) $row['text_color']) ? $this->hexToRgb((string) $row['text_color']) : '',
+            'accent_color' => $customColors && $this->isHexColor((string) $row['accent_color']) ? $this->hexToRgb((string) $row['accent_color']) : '',
+            'padding_top' => min(max(0, (int) $row['padding_top']), self::MAX_SPACING) / 16,
+            'padding_bottom' => min(max(0, (int) $row['padding_bottom']), self::MAX_SPACING) / 16,
         ];
     }
 
-    /**
-     * Whether the module is attached, in the current shop, to a display hook other than
-     * displayHome.
-     */
-    private function isPlacedOutsideHome(): bool
+    private function getActiveBlocks(): array
     {
-        static $placed = null;
-
-        if ($placed === null) {
-            $placed = (bool) Db::getInstance()->getValue(
-                'SELECT COUNT(*) FROM `' . _DB_PREFIX_ . 'hook_module` hm
-                INNER JOIN `' . _DB_PREFIX_ . 'hook` h ON h.`id_hook` = hm.`id_hook`
-                WHERE hm.`id_module` = ' . (int) $this->id . '
-                AND hm.`id_shop` = ' . (int) $this->context->shop->id . '
-                AND h.`name` LIKE \'display%\'
-                AND h.`name` != \'displayHome\''
+        if ($this->activeBlocks === null) {
+            $this->activeBlocks = KsImageWithTextBlock::getActive(
+                (int) $this->context->shop->id,
+                (int) $this->context->language->id
             );
         }
 
-        return $placed;
+        return $this->activeBlocks;
     }
 
-    private function saveSettings(): array
+    /**
+     * The active blocks that show on $hookName on the current page, in order.
+     */
+    private function getBlocksForHook(string $hookName): array
     {
-        $errors = [];
-        $values = [];
+        $page = $this->getCurrentPageKey();
+        $placements = $this->getPlacementsForHookAndPage($hookName, $page);
 
-        foreach (self::MULTILANG_KEYS as $key) {
-            foreach (Language::getIDs(false) as $idLang) {
-                $values[$key][$idLang] = trim((string) Tools::getValue($key . '_' . $idLang));
-            }
+        if (!$placements) {
+            return [];
         }
 
-        foreach ($values['KS_IMAGEWITHTEXT_TEXT'] as $text) {
-            if (!Validate::isCleanHtml($text)) {
-                $errors['text'] = $this->trans('The text can\'t contain scripts.', [], 'Modules.Ksimagewithtext.Admin');
-            }
-        }
+        $targetId = $this->getCurrentTargetId($page);
 
-        foreach (self::BUTTONS as $number) {
-            foreach ($values['KS_IMAGEWITHTEXT_BUTTON_' . $number . '_LINK'] as $link) {
-                if ($link !== '' && !$this->isAllowedLink($link)) {
-                    $errors['link'] = $this->trans('Enter button links as full http(s) URLs or paths starting with /.', [], 'Modules.Ksimagewithtext.Admin');
+        return array_values(array_filter(
+            $this->getActiveBlocks(),
+            static function (array $row) use ($placements, $targetId): bool {
+                if (!in_array($row['placement'], $placements, true)) {
+                    return false;
                 }
+
+                // Only product, category, and CMS placements can be limited to some IDs.
+                return !isset(self::TARGET_PAGES[$row['placement']])
+                    || KsImageWithTextBlock::matchesTarget((string) $row['target_ids'], $targetId);
+            }
+        ));
+    }
+
+    private function getCurrentPageKey(): string
+    {
+        $phpSelf = isset($this->context->controller->php_self) ? (string) $this->context->controller->php_self : '';
+
+        return strtolower(trim($phpSelf));
+    }
+
+    private function getCurrentTargetId(string $page): int
+    {
+        if ($page === 'product') {
+            return (int) Tools::getValue('id_product');
+        }
+
+        if ($page === 'category') {
+            return (int) Tools::getValue('id_category');
+        }
+
+        if ($page === 'cms') {
+            return (int) Tools::getValue('id_cms');
+        }
+
+        return 0;
+    }
+
+    /**
+     * The placements that show on a hook on the current page (keyed by the front controller's
+     * php_self). The checkout shows none.
+     *
+     * @return string[]
+     */
+    private function getPlacementsForHookAndPage(string $hookName, string $page): array
+    {
+        $hook = strtolower($hookName);
+
+        if ($hook === 'displayhome') {
+            return ['home'];
+        }
+
+        if ($page === 'order') {
+            return [];
+        }
+
+        // CMS placements show on CMS pages, not on CMS categories (the same controller).
+        $isCmsPage = $page === 'cms' && (int) Tools::getValue('id_cms') > 0;
+
+        if ($hook === 'displaywrappertop') {
+            if ($page === 'product') {
+                return ['product_top'];
+            }
+
+            if ($page === 'category') {
+                return ['category_top'];
+            }
+
+            return $isCmsPage ? ['cms_top'] : [];
+        }
+
+        if ($hook === 'displaywrapperbottom') {
+            $placements = ['all_bottom'];
+
+            if ($page === 'product') {
+                $placements[] = 'product_bottom';
+            } elseif ($page === 'category') {
+                $placements[] = 'category_bottom';
+            } elseif ($isCmsPage) {
+                $placements[] = 'cms_bottom';
+            }
+
+            return $placements;
+        }
+
+        return [];
+    }
+
+    // The first block, on install: the homepage section of the theme's demo.
+    private function seedDefaultBlock(): void
+    {
+        $block = $this->createEmptyBlock();
+        $block->title = 'Homepage image with text';
+        $block->placement = 'home';
+        $block->active = 1;
+
+        $image = KsImageWithTextImage::create($this->getLocalPath() . self::DEFAULT_IMAGE, 'jpg');
+
+        if ($image) {
+            $block->image = (string) json_encode($image);
+        }
+
+        $link = $this->context->link ?? new Link();
+
+        foreach (Language::getIDs(false) as $idLang) {
+            $idLang = (int) $idLang;
+            $url = parse_url((string) $link->getPageLink('new-products', null, $idLang));
+            $path = !empty($url['path']) ? $url['path'] . (isset($url['query']) ? '?' . $url['query'] : '') : '';
+
+            $block->image_alt[$idLang] = 'Mist drifting through a forested mountainside';
+            $block->subheading[$idLang] = 'Pair imagery with content';
+            $block->heading[$idLang] = 'Image with text';
+            $block->text[$idLang] = '<p>Combine an image with supporting content and an optional action in a responsive two-column layout.</p>';
+            $block->button_1_label[$idLang] = 'Learn more';
+            $block->button_1_link[$idLang] = $path;
+        }
+
+        $block->add();
+    }
+
+    private function createEmptyBlock(): KsImageWithTextBlock
+    {
+        $block = new KsImageWithTextBlock();
+        $block->title = '';
+        $block->placement = 'home';
+        $block->target_ids = '';
+        $block->active = 1;
+        $block->position = KsImageWithTextBlock::getNextPosition();
+        $block->image = '';
+        $block->image_ratio = 'adapt';
+        $block->button_1_style = 'btn-accent-solid';
+        $block->button_2_style = 'btn-text-outline';
+        $block->mobile_image_position = 'top';
+        $block->mobile_text_alignment = 'left';
+        $block->mobile_gap = 24;
+        $block->desktop_image_position = 'left';
+        $block->desktop_text_alignment = 'left';
+        $block->desktop_gap = 40;
+        $block->surface_background = 0;
+        $block->custom_colors = 0;
+        $block->background_color = '#ffffff';
+        $block->text_color = '#0a0a0a';
+        $block->accent_color = '#0069a9';
+        $block->padding_top = 60;
+        $block->padding_bottom = 60;
+
+        foreach (self::LANG_FIELDS as $field) {
+            $block->$field = array_fill_keys(array_map('intval', Language::getIDs(false)), '');
+        }
+
+        return $block;
+    }
+
+    /**
+     * Validates and saves a new or existing block. Returns ['errors' => string[], 'block' => KsImageWithTextBlock];
+     * on errors, the block holds the submitted values for the form.
+     */
+    private function saveBlock(): array
+    {
+        $idBlock = (int) Tools::getValue('id_ks_imagewithtext');
+        $block = $idBlock > 0 ? new KsImageWithTextBlock($idBlock) : null;
+
+        if (!$block || !Validate::isLoadedObject($block)) {
+            $block = $this->createEmptyBlock();
+        }
+
+        $errors = [];
+
+        $title = trim((string) Tools::getValue('title'));
+
+        if ($title === '' || !Validate::isGenericName($title) || mb_strlen($title) > 128) {
+            $errors['title'] = $this->trans('Enter an internal block name (up to 128 characters).', [], 'Modules.Ksimagewithtext.Admin');
+        }
+
+        $placement = (string) Tools::getValue('placement');
+
+        if (!in_array($placement, self::PLACEMENTS, true)) {
+            $errors['placement'] = $this->trans('Choose a valid placement.', [], 'Modules.Ksimagewithtext.Admin');
+        }
+
+        $rawTargetIds = trim((string) Tools::getValue('target_ids'));
+        $targetIds = KsImageWithTextBlock::normalizeTargetIds($rawTargetIds);
+
+        if ($rawTargetIds !== '') {
+            if (!preg_match('/^\d+(\s*,\s*\d+)*$/', $rawTargetIds) || strlen($targetIds) > 255) {
+                $errors['target_ids'] = $this->trans('Enter IDs as whole numbers separated by commas, such as 4, 12.', [], 'Modules.Ksimagewithtext.Admin');
+            } elseif (!isset(self::TARGET_PAGES[$placement])) {
+                $errors['target_ids'] = $this->trans('Only product, category, and CMS page placements can be limited to some IDs. Leave the IDs empty for the homepage and all pages.', [], 'Modules.Ksimagewithtext.Admin');
             }
         }
 
         $choices = [
-            'KS_IMAGEWITHTEXT_IMAGE_RATIO' => self::IMAGE_RATIOS,
-            'KS_IMAGEWITHTEXT_BUTTON_1_STYLE' => self::BUTTON_STYLES,
-            'KS_IMAGEWITHTEXT_BUTTON_2_STYLE' => self::BUTTON_STYLES,
-            'KS_IMAGEWITHTEXT_MOBILE_IMAGE_POSITION' => self::MOBILE_IMAGE_POSITIONS,
-            'KS_IMAGEWITHTEXT_MOBILE_TEXT_ALIGNMENT' => self::TEXT_ALIGNMENTS,
-            'KS_IMAGEWITHTEXT_DESKTOP_IMAGE_POSITION' => self::DESKTOP_IMAGE_POSITIONS,
-            'KS_IMAGEWITHTEXT_DESKTOP_TEXT_ALIGNMENT' => self::TEXT_ALIGNMENTS,
+            'image_ratio' => self::IMAGE_RATIOS,
+            'button_1_style' => self::BUTTON_STYLES,
+            'button_2_style' => self::BUTTON_STYLES,
+            'mobile_image_position' => self::MOBILE_IMAGE_POSITIONS,
+            'mobile_text_alignment' => self::TEXT_ALIGNMENTS,
+            'desktop_image_position' => self::DESKTOP_IMAGE_POSITIONS,
+            'desktop_text_alignment' => self::TEXT_ALIGNMENTS,
         ];
 
-        foreach ($choices as $key => $options) {
-            $values[$key] = (string) Tools::getValue($key);
-
-            if (!in_array($values[$key], $options, true)) {
+        foreach ($choices as $field => $options) {
+            if (!in_array((string) Tools::getValue($field), $options, true)) {
                 $errors['choice'] = $this->trans('Choose valid options from the lists.', [], 'Modules.Ksimagewithtext.Admin');
             }
         }
 
-        foreach (['KS_IMAGEWITHTEXT_MOBILE_GAP', 'KS_IMAGEWITHTEXT_DESKTOP_GAP'] as $key) {
-            $raw = trim((string) Tools::getValue($key));
-
-            if (!$this->isNumberUpTo($raw, self::MAX_GAP)) {
+        foreach (['mobile_gap', 'desktop_gap'] as $field) {
+            if (!$this->isNumberUpTo(trim((string) Tools::getValue($field)), self::MAX_GAP)) {
                 $errors['gap'] = $this->trans('Enter the gap as a whole number of pixels from 0 to %max%.', ['%max%' => self::MAX_GAP], 'Modules.Ksimagewithtext.Admin');
-            } else {
-                $values[$key] = (int) $raw;
             }
         }
 
-        foreach (['KS_IMAGEWITHTEXT_PADDING_TOP', 'KS_IMAGEWITHTEXT_PADDING_BOTTOM'] as $key) {
-            $raw = trim((string) Tools::getValue($key));
-
-            if (!$this->isNumberUpTo($raw, self::MAX_SPACING)) {
+        foreach (['padding_top', 'padding_bottom'] as $field) {
+            if (!$this->isNumberUpTo(trim((string) Tools::getValue($field)), self::MAX_SPACING)) {
                 $errors['spacing'] = $this->trans('Enter spacing as a whole number of pixels from 0 to %max%.', ['%max%' => self::MAX_SPACING], 'Modules.Ksimagewithtext.Admin');
-            } else {
-                $values[$key] = (int) $raw;
             }
         }
 
-        foreach (self::BOOL_KEYS as $key) {
-            $values[$key] = (int) (bool) Tools::getValue($key);
+        foreach (['background_color', 'text_color', 'accent_color'] as $field) {
+            if (!$this->isHexColor(strtolower(trim((string) Tools::getValue($field))))) {
+                $errors['color'] = $this->trans('Enter colors as hex codes, such as #ffffff.', [], 'Modules.Ksimagewithtext.Admin');
+            }
         }
 
-        foreach (['KS_IMAGEWITHTEXT_BACKGROUND_COLOR', 'KS_IMAGEWITHTEXT_TEXT_COLOR', 'KS_IMAGEWITHTEXT_ACCENT_COLOR'] as $key) {
-            $values[$key] = strtolower(trim((string) Tools::getValue($key)));
+        $langValues = [];
+        $langLabels = $this->getLangFieldLabels();
 
-            if (!$this->isHexColor($values[$key])) {
-                $errors['color'] = $this->trans('Enter colors as hex codes, such as #ffffff.', [], 'Modules.Ksimagewithtext.Admin');
+        foreach (self::LANG_FIELDS as $field) {
+            $maxLength = (int) (KsImageWithTextBlock::$definition['fields'][$field]['size'] ?? 0);
+
+            foreach (Language::getIDs(false) as $idLang) {
+                $value = trim((string) Tools::getValue($field . '_' . (int) $idLang));
+                $langValues[$field][(int) $idLang] = $value;
+
+                if ($maxLength && mb_strlen($value) > $maxLength) {
+                    $errors[$field . '_length'] = $this->trans('%field% can be up to %max% characters.', ['%field%' => $langLabels[$field], '%max%' => $maxLength], 'Modules.Ksimagewithtext.Admin');
+                }
+
+                if (in_array($field, self::LINK_FIELDS, true)) {
+                    if ($value !== '' && !$this->isAllowedLink($value)) {
+                        $errors['link'] = $this->trans('Enter button links as full http(s) URLs or paths starting with /.', [], 'Modules.Ksimagewithtext.Admin');
+                    }
+                } elseif (!Validate::isCleanHtml($value)) {
+                    $errors[$field . '_html'] = $this->trans('%field% can\'t contain scripts.', ['%field%' => $langLabels[$field]], 'Modules.Ksimagewithtext.Admin');
+                }
             }
         }
 
         $upload = null;
 
-        if (!empty($_FILES[self::IMAGE_KEY]) && $_FILES[self::IMAGE_KEY]['error'] !== UPLOAD_ERR_NO_FILE) {
-            $error = $this->validateImageUpload($_FILES[self::IMAGE_KEY]);
+        if (!empty($_FILES['image']) && $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE) {
+            $uploadError = $this->validateImageUpload($_FILES['image']);
 
-            if ($error !== '') {
-                $errors['image'] = $error;
+            if ($uploadError !== '') {
+                $errors['image'] = $uploadError;
             } else {
-                $upload = $_FILES[self::IMAGE_KEY];
+                $upload = $_FILES['image'];
+            }
+        }
+
+        // Fills the block with the submitted values, so the form keeps them after an error.
+        $block->title = $title;
+        $block->placement = $placement;
+        $block->target_ids = $targetIds;
+        $block->active = (int) (bool) Tools::getValue('active');
+        $block->image_ratio = (string) Tools::getValue('image_ratio');
+        $block->button_1_style = (string) Tools::getValue('button_1_style');
+        $block->button_2_style = (string) Tools::getValue('button_2_style');
+        $block->mobile_image_position = (string) Tools::getValue('mobile_image_position');
+        $block->mobile_text_alignment = (string) Tools::getValue('mobile_text_alignment');
+        $block->mobile_gap = (int) trim((string) Tools::getValue('mobile_gap'));
+        $block->desktop_image_position = (string) Tools::getValue('desktop_image_position');
+        $block->desktop_text_alignment = (string) Tools::getValue('desktop_text_alignment');
+        $block->desktop_gap = (int) trim((string) Tools::getValue('desktop_gap'));
+        $block->surface_background = (int) (bool) Tools::getValue('surface_background');
+        $block->custom_colors = (int) (bool) Tools::getValue('custom_colors');
+        $block->background_color = strtolower(trim((string) Tools::getValue('background_color')));
+        $block->text_color = strtolower(trim((string) Tools::getValue('text_color')));
+        $block->accent_color = strtolower(trim((string) Tools::getValue('accent_color')));
+        $block->padding_top = (int) trim((string) Tools::getValue('padding_top'));
+        $block->padding_bottom = (int) trim((string) Tools::getValue('padding_bottom'));
+
+        foreach (self::LANG_FIELDS as $field) {
+            $block->$field = $langValues[$field];
+        }
+
+        // PrestaShop checks the fields again when saving, and throws on an invalid one: run its
+        // checks here so anything the checks above missed shows as a message.
+        if (!$errors) {
+            foreach ([$block->validateFields(false, true), $block->validateFieldsLang(false, true)] as $result) {
+                if ($result !== true) {
+                    $errors[] = (string) $result;
+                }
             }
         }
 
         if ($errors) {
-            return array_values($errors);
+            return ['errors' => array_values($errors), 'block' => $block];
         }
+
+        $oldImage = (string) $block->image;
+        $newImage = null;
 
         if ($upload) {
             $extension = strtolower(pathinfo($upload['name'], PATHINFO_EXTENSION));
-            $image = $this->createImage($upload['tmp_name'], self::IMAGE_TYPES[$extension]);
+            $newImage = KsImageWithTextImage::create($upload['tmp_name'], KsImageWithTextImage::TYPES[$extension]);
 
-            if (!$image) {
-                return [$this->trans('The image couldn\'t be saved. Try a smaller image, or another format.', [], 'Modules.Ksimagewithtext.Admin')];
+            if (!$newImage) {
+                return [
+                    'errors' => [$this->trans('The image couldn\'t be saved. Try a smaller image, or another format.', [], 'Modules.Ksimagewithtext.Admin')],
+                    'block' => $block,
+                ];
             }
 
-            $this->deleteImage($this->getImage());
-            $values[self::IMAGE_KEY] = json_encode($image);
+            $block->image = (string) json_encode($newImage);
         }
 
-        foreach ($values as $key => $value) {
-            Configuration::updateValue($key, $value, $key === 'KS_IMAGEWITHTEXT_TEXT');
+        try {
+            $saved = $block->id ? $block->update() : $block->add();
+        } catch (PrestaShopException $exception) {
+            $saved = false;
+        }
+
+        // The old image is deleted only once the block points to the new one.
+        if (!$saved) {
+            KsImageWithTextImage::delete($newImage);
+            $block->image = $oldImage;
+
+            return [
+                'errors' => [$this->trans('The block could not be saved.', [], 'Modules.Ksimagewithtext.Admin')],
+                'block' => $block,
+            ];
+        }
+
+        if ($newImage) {
+            KsImageWithTextImage::delete(KsImageWithTextImage::parse($oldImage));
         }
 
         $this->_clearCache(self::TEMPLATE);
 
-        return [];
+        return ['errors' => [], 'block' => $block];
     }
 
-    private function renderForm(): string
+    private function deleteBlock(int $idBlock): void
     {
-        $submit = ['title' => $this->trans('Save', [], 'Admin.Actions')];
+        $block = new KsImageWithTextBlock($idBlock);
+
+        if (!Validate::isLoadedObject($block)) {
+            return;
+        }
+
+        $image = KsImageWithTextImage::parse((string) $block->image);
+        $block->delete();
+
+        // With several shops, delete() removes the block from the shops in context only; its
+        // image stays while another shop still shows it.
+        if (!KsImageWithTextBlock::existsInDatabase($idBlock, KsImageWithTextBlock::$definition['table'])) {
+            KsImageWithTextImage::delete($image);
+        }
+
+        KsImageWithTextBlock::cleanPositions();
+        $this->_clearCache(self::TEMPLATE);
+    }
+
+    /**
+     * Saves the order of a drag in the list and ends the request. The rows come as
+     * module-ks_imagewithtext[] = tr_<group>_<block id>_<position>, in their new order.
+     */
+    private function updatePositions(): void
+    {
+        $rows = Tools::getValue('module-' . $this->name);
+        $ids = [];
+
+        foreach (is_array($rows) ? $rows : [] as $row) {
+            $parts = explode('_', (string) $row);
+
+            if (isset($parts[2]) && ctype_digit($parts[2])) {
+                $ids[] = (int) $parts[2];
+            }
+        }
+
+        $success = $ids && KsImageWithTextBlock::updatePositions($ids);
+
+        if ($success) {
+            $this->_clearCache(self::TEMPLATE);
+        }
+
+        header('Content-Type: application/json');
+        exit(json_encode(['success' => $success]));
+    }
+
+    private function getConfigureUrl(): string
+    {
+        return AdminController::$currentIndex . '&configure=' . $this->name
+            . '&token=' . Tools::getAdminTokenLite('AdminModules');
+    }
+
+    private function redirectToConfigure(array $parameters): void
+    {
+        Tools::redirectAdmin($this->getConfigureUrl() . '&' . http_build_query($parameters));
+    }
+
+    // The confirmation for the action that redirected here (ksMessage).
+    private function getMessage(): string
+    {
+        $messages = [
+            'saved' => $this->trans('Block saved.', [], 'Modules.Ksimagewithtext.Admin'),
+            'deleted' => $this->trans('Block deleted.', [], 'Modules.Ksimagewithtext.Admin'),
+            'status' => $this->trans('Block status updated.', [], 'Modules.Ksimagewithtext.Admin'),
+            'image_deleted' => $this->trans('Image deleted.', [], 'Modules.Ksimagewithtext.Admin'),
+        ];
+        $message = (string) Tools::getValue('ksMessage');
+
+        return isset($messages[$message]) ? $this->displayConfirmation($messages[$message]) : '';
+    }
+
+    private function renderList(): string
+    {
+        $rows = KsImageWithTextBlock::getListForShop(
+            (int) $this->context->shop->id,
+            (int) $this->context->language->id
+        );
+        $placementLabels = $this->getPlacementLabels();
+
+        foreach ($rows as &$row) {
+            $label = $placementLabels[$row['placement']] ?? $row['placement'];
+
+            if (trim((string) $row['target_ids']) !== '') {
+                $label .= ' (#' . str_replace(',', ', #', (string) $row['target_ids']) . ')';
+            }
+
+            $row['placement_label'] = $label;
+        }
+        unset($row);
+
+        $fieldsList = [
+            'id_ks_imagewithtext' => [
+                'title' => $this->trans('ID', [], 'Admin.Global'),
+                'class' => 'fixed-width-xs',
+                'type' => 'text',
+                'search' => false,
+                'orderby' => false,
+            ],
+            'title' => [
+                'title' => $this->trans('Name', [], 'Admin.Global'),
+                'type' => 'text',
+                'search' => false,
+                'orderby' => false,
+            ],
+            'heading' => [
+                'title' => $this->trans('Heading', [], 'Modules.Ksimagewithtext.Admin'),
+                'type' => 'text',
+                'search' => false,
+                'orderby' => false,
+            ],
+            'placement_label' => [
+                'title' => $this->trans('Placement', [], 'Modules.Ksimagewithtext.Admin'),
+                'type' => 'text',
+                'search' => false,
+                'orderby' => false,
+            ],
+            'position' => [
+                'title' => $this->trans('Position', [], 'Admin.Global'),
+                'position' => 'position',
+                'align' => 'center',
+                'class' => 'fixed-width-md',
+                'search' => false,
+                'orderby' => false,
+            ],
+            'active' => [
+                'title' => $this->trans('Enabled', [], 'Admin.Global'),
+                'active' => 'status',
+                'type' => 'bool',
+                'align' => 'center',
+                'class' => 'fixed-width-sm',
+                'search' => false,
+                'orderby' => false,
+            ],
+        ];
+
+        $helper = new HelperList();
+        $helper->shopLinkType = '';
+        $helper->simple_header = false;
+        // One page: the list holds every block, so it has no page links to offer.
+        $helper->_pagination = [1000];
+        $helper->_default_pagination = 1000;
+        $helper->identifier = 'id_ks_imagewithtext';
+        $helper->actions = ['edit', 'delete'];
+        $helper->show_toolbar = true;
+        $helper->title = $this->trans('Image with text blocks', [], 'Modules.Ksimagewithtext.Admin');
+        $helper->table = $this->name;
+        // Drag and drop: js/admin/dnd.js posts the order of a table with a module- id back to the
+        // configure page (getContent()).
+        $helper->table_id = 'module-' . $this->name;
+        $helper->position_identifier = 'id_ks_imagewithtext';
+        $helper->position_group_identifier = 0;
+        $helper->orderBy = 'position';
+        $helper->orderWay = 'ASC';
+        $helper->token = Tools::getAdminTokenLite('AdminModules');
+        $helper->currentIndex = AdminController::$currentIndex . '&configure=' . $this->name;
+        $helper->listTotal = count($rows);
+        $helper->toolbar_btn['new'] = [
+            'href' => $helper->currentIndex . '&add' . $this->name . '&token=' . $helper->token,
+            'desc' => $this->trans('Add new block', [], 'Modules.Ksimagewithtext.Admin'),
+        ];
+
+        return $helper->generateList($rows, $fieldsList);
+    }
+
+    private function renderForm(KsImageWithTextBlock $block): string
+    {
         $yesNo = [
             ['id' => 'active_on', 'value' => 1, 'label' => $this->trans('Yes', [], 'Admin.Global')],
             ['id' => 'active_off', 'value' => 0, 'label' => $this->trans('No', [], 'Admin.Global')],
         ];
+        $placements = [];
+
+        foreach ($this->getPlacementLabels() as $id => $name) {
+            $placements[] = ['id' => $id, 'name' => $name];
+        }
+
         $imageRatios = [
             ['id' => 'adapt', 'name' => $this->trans('Adapt to image', [], 'Modules.Ksimagewithtext.Admin')],
             ['id' => 'square', 'name' => $this->trans('Square (1:1)', [], 'Modules.Ksimagewithtext.Admin')],
@@ -458,6 +909,7 @@ class Ks_Imagewithtext extends Module implements WidgetInterface
             ['id' => 'btn-surface', 'name' => $this->trans('Surface', [], 'Modules.Ksimagewithtext.Admin')],
         ];
 
+        $labels = $this->getLangFieldLabels();
         $linkDescription = $this->trans('A full URL, or a path of this shop such as /content/4-about-us. Leave empty for the homepage.', [], 'Modules.Ksimagewithtext.Admin');
         $imageFormats = $this->trans('JPG, PNG, WebP, or AVIF, up to %size% MB.', ['%size%' => round($this->getMaxImageSize() / 1048576, 1)], 'Modules.Ksimagewithtext.Admin');
 
@@ -466,119 +918,121 @@ class Ks_Imagewithtext extends Module implements WidgetInterface
         foreach (self::BUTTONS as $number) {
             $buttonInputs[] = [
                 'type' => 'text',
-                'label' => $this->trans('Button %number% label', ['%number%' => $number], 'Modules.Ksimagewithtext.Admin'),
-                'name' => 'KS_IMAGEWITHTEXT_BUTTON_' . $number . '_LABEL',
+                'label' => $labels['button_' . $number . '_label'],
+                'name' => 'button_' . $number . '_label',
                 'lang' => true,
                 'desc' => $this->trans('Leave empty to hide the button in that language.', [], 'Modules.Ksimagewithtext.Admin'),
             ];
             $buttonInputs[] = [
                 'type' => 'text',
-                'label' => $this->trans('Button %number% link', ['%number%' => $number], 'Modules.Ksimagewithtext.Admin'),
-                'name' => 'KS_IMAGEWITHTEXT_BUTTON_' . $number . '_LINK',
+                'label' => $labels['button_' . $number . '_link'],
+                'name' => 'button_' . $number . '_link',
                 'lang' => true,
                 'desc' => $linkDescription,
             ];
             $buttonInputs[] = [
                 'type' => 'select',
                 'label' => $this->trans('Button %number% style', ['%number%' => $number], 'Modules.Ksimagewithtext.Admin'),
-                'name' => 'KS_IMAGEWITHTEXT_BUTTON_' . $number . '_STYLE',
+                'name' => 'button_' . $number . '_style',
                 'options' => ['query' => $buttonStyles, 'id' => 'id', 'name' => 'name'],
             ];
         }
 
-        $forms = [
+        $form = [
             [
                 'form' => [
                     'legend' => [
-                        'title' => $this->trans('Image', [], 'Modules.Ksimagewithtext.Admin'),
-                        'icon' => 'icon-picture',
+                        'title' => $block->id
+                            ? $this->trans('Edit block', [], 'Modules.Ksimagewithtext.Admin')
+                            : $this->trans('New block', [], 'Modules.Ksimagewithtext.Admin'),
+                        'icon' => 'icon-cog',
                     ],
-                    'description' => $this->trans('The image is saved in widths from 320 to 2400 pixels so smaller screens load a smaller file.', [], 'Modules.Ksimagewithtext.Admin'),
                     'input' => [
+                        [
+                            'type' => 'hidden',
+                            'name' => 'id_ks_imagewithtext',
+                        ],
+                        [
+                            'type' => 'text',
+                            'label' => $this->trans('Internal name', [], 'Modules.Ksimagewithtext.Admin'),
+                            'name' => 'title',
+                            'required' => true,
+                            'desc' => $this->trans('Shown only in the back office list, to tell blocks apart.', [], 'Modules.Ksimagewithtext.Admin'),
+                        ],
+                        [
+                            'type' => 'select',
+                            'label' => $this->trans('Where to show', [], 'Modules.Ksimagewithtext.Admin'),
+                            'name' => 'placement',
+                            'options' => ['query' => $placements, 'id' => 'id', 'name' => 'name'],
+                            'desc' => $this->trans('Top shows full width at the top of the page, above the breadcrumb; bottom, full width above the footer. Homepage blocks show together, where this module sits on the displayHome hook in Design > Positions. Drag blocks in the list to order blocks that share a placement.', [], 'Modules.Ksimagewithtext.Admin'),
+                        ],
+                        [
+                            'type' => 'text',
+                            'label' => $this->trans('Limit to specific IDs', [], 'Modules.Ksimagewithtext.Admin'),
+                            'name' => 'target_ids',
+                            'desc' => $this->trans('Product, category, and CMS page placements only: comma-separated IDs of the products, categories, or CMS pages to show the block on. Leave empty to show it on all pages of that type.', [], 'Modules.Ksimagewithtext.Admin'),
+                        ],
+                        [
+                            'type' => 'switch',
+                            'label' => $this->trans('Enabled', [], 'Admin.Global'),
+                            'name' => 'active',
+                            'is_bool' => true,
+                            'values' => $yesNo,
+                        ],
                         $this->getImageInput(
+                            $block,
                             $this->trans('Image', [], 'Modules.Ksimagewithtext.Admin'),
-                            $imageFormats . ' ' . $this->trans('At least 1200 pixels wide looks sharp on large screens.', [], 'Modules.Ksimagewithtext.Admin')
+                            $imageFormats . ' ' . $this->trans('Saved in widths from 320 to 2400 pixels. At least 1200 pixels wide looks sharp on large screens.', [], 'Modules.Ksimagewithtext.Admin')
                         ),
                         [
                             'type' => 'text',
-                            'label' => $this->trans('Image description', [], 'Modules.Ksimagewithtext.Admin'),
-                            'name' => 'KS_IMAGEWITHTEXT_IMAGE_ALT',
+                            'label' => $labels['image_alt'],
+                            'name' => 'image_alt',
                             'lang' => true,
                             'desc' => $this->trans('Describes the image for shoppers who use screen readers. Leave empty when the image is only decoration.', [], 'Modules.Ksimagewithtext.Admin'),
                         ],
                         [
                             'type' => 'select',
                             'label' => $this->trans('Aspect ratio', [], 'Modules.Ksimagewithtext.Admin'),
-                            'name' => 'KS_IMAGEWITHTEXT_IMAGE_RATIO',
+                            'name' => 'image_ratio',
                             'options' => ['query' => $imageRatios, 'id' => 'id', 'name' => 'name'],
                         ],
-                    ],
-                    'submit' => $submit,
-                ],
-            ],
-            [
-                'form' => [
-                    'legend' => [
-                        'title' => $this->trans('Content', [], 'Modules.Ksimagewithtext.Admin'),
-                        'icon' => 'icon-font',
-                    ],
-                    'input' => [
                         [
                             'type' => 'text',
-                            'label' => $this->trans('Subheading', [], 'Modules.Ksimagewithtext.Admin'),
-                            'name' => 'KS_IMAGEWITHTEXT_SUBHEADING',
+                            'label' => $labels['subheading'],
+                            'name' => 'subheading',
                             'lang' => true,
                         ],
                         [
                             'type' => 'text',
-                            'label' => $this->trans('Heading', [], 'Modules.Ksimagewithtext.Admin'),
-                            'name' => 'KS_IMAGEWITHTEXT_HEADING',
+                            'label' => $labels['heading'],
+                            'name' => 'heading',
                             'lang' => true,
                         ],
                         [
                             'type' => 'textarea',
-                            'label' => $this->trans('Text', [], 'Modules.Ksimagewithtext.Admin'),
-                            'name' => 'KS_IMAGEWITHTEXT_TEXT',
+                            'label' => $labels['text'],
+                            'name' => 'text',
                             'lang' => true,
                             'autoload_rte' => true,
                         ],
-                    ],
-                    'submit' => $submit,
-                ],
-            ],
-            [
-                'form' => [
-                    'legend' => [
-                        'title' => $this->trans('Buttons', [], 'Modules.Ksimagewithtext.Admin'),
-                        'icon' => 'icon-link',
-                    ],
-                    'input' => $buttonInputs,
-                    'submit' => $submit,
-                ],
-            ],
-            [
-                'form' => [
-                    'legend' => [
-                        'title' => $this->trans('Layout', [], 'Modules.Ksimagewithtext.Admin'),
-                        'icon' => 'icon-columns',
-                    ],
-                    'input' => [
+                        ...$buttonInputs,
                         [
                             'type' => 'select',
                             'label' => $this->trans('Mobile image position', [], 'Modules.Ksimagewithtext.Admin'),
-                            'name' => 'KS_IMAGEWITHTEXT_MOBILE_IMAGE_POSITION',
+                            'name' => 'mobile_image_position',
                             'options' => ['query' => $mobileImagePositions, 'id' => 'id', 'name' => 'name'],
                         ],
                         [
                             'type' => 'select',
                             'label' => $this->trans('Mobile text alignment', [], 'Modules.Ksimagewithtext.Admin'),
-                            'name' => 'KS_IMAGEWITHTEXT_MOBILE_TEXT_ALIGNMENT',
+                            'name' => 'mobile_text_alignment',
                             'options' => ['query' => $textAlignments, 'id' => 'id', 'name' => 'name'],
                         ],
                         [
                             'type' => 'text',
                             'label' => $this->trans('Mobile gap', [], 'Modules.Ksimagewithtext.Admin'),
-                            'name' => 'KS_IMAGEWITHTEXT_MOBILE_GAP',
+                            'name' => 'mobile_gap',
                             'suffix' => 'px',
                             'class' => 'fixed-width-sm',
                             'desc' => $this->trans('Space between the image and content on screens narrower than 1200 pixels (0 to %max% px).', ['%max%' => self::MAX_GAP], 'Modules.Ksimagewithtext.Admin'),
@@ -586,38 +1040,27 @@ class Ks_Imagewithtext extends Module implements WidgetInterface
                         [
                             'type' => 'select',
                             'label' => $this->trans('Desktop image position', [], 'Modules.Ksimagewithtext.Admin'),
-                            'name' => 'KS_IMAGEWITHTEXT_DESKTOP_IMAGE_POSITION',
+                            'name' => 'desktop_image_position',
                             'options' => ['query' => $desktopImagePositions, 'id' => 'id', 'name' => 'name'],
                         ],
                         [
                             'type' => 'select',
                             'label' => $this->trans('Desktop text alignment', [], 'Modules.Ksimagewithtext.Admin'),
-                            'name' => 'KS_IMAGEWITHTEXT_DESKTOP_TEXT_ALIGNMENT',
+                            'name' => 'desktop_text_alignment',
                             'options' => ['query' => $textAlignments, 'id' => 'id', 'name' => 'name'],
                         ],
                         [
                             'type' => 'text',
                             'label' => $this->trans('Desktop gap', [], 'Modules.Ksimagewithtext.Admin'),
-                            'name' => 'KS_IMAGEWITHTEXT_DESKTOP_GAP',
+                            'name' => 'desktop_gap',
                             'suffix' => 'px',
                             'class' => 'fixed-width-sm',
                             'desc' => $this->trans('Space between the image and content from 1200 pixels wide (0 to %max% px).', ['%max%' => self::MAX_GAP], 'Modules.Ksimagewithtext.Admin'),
                         ],
-                    ],
-                    'submit' => $submit,
-                ],
-            ],
-            [
-                'form' => [
-                    'legend' => [
-                        'title' => $this->trans('Colors & spacing', [], 'Modules.Ksimagewithtext.Admin'),
-                        'icon' => 'icon-tint',
-                    ],
-                    'input' => [
                         [
                             'type' => 'switch',
                             'label' => $this->trans('Surface background', [], 'Modules.Ksimagewithtext.Admin'),
-                            'name' => 'KS_IMAGEWITHTEXT_SURFACE_BACKGROUND',
+                            'name' => 'surface_background',
                             'is_bool' => true,
                             'values' => $yesNo,
                             'desc' => $this->trans('Shows the section on the theme\'s surface color instead of the page background. Custom colors replace it.', [], 'Modules.Ksimagewithtext.Admin'),
@@ -625,45 +1068,52 @@ class Ks_Imagewithtext extends Module implements WidgetInterface
                         [
                             'type' => 'switch',
                             'label' => $this->trans('Use custom colors', [], 'Modules.Ksimagewithtext.Admin'),
-                            'name' => 'KS_IMAGEWITHTEXT_CUSTOM_COLORS',
+                            'name' => 'custom_colors',
                             'is_bool' => true,
                             'values' => $yesNo,
                         ],
                         [
                             'type' => 'color',
                             'label' => $this->trans('Background color', [], 'Modules.Ksimagewithtext.Admin'),
-                            'name' => 'KS_IMAGEWITHTEXT_BACKGROUND_COLOR',
+                            'name' => 'background_color',
                             'desc' => $this->trans('Custom colors only.', [], 'Modules.Ksimagewithtext.Admin'),
                         ],
                         [
                             'type' => 'color',
                             'label' => $this->trans('Text color', [], 'Modules.Ksimagewithtext.Admin'),
-                            'name' => 'KS_IMAGEWITHTEXT_TEXT_COLOR',
+                            'name' => 'text_color',
                             'desc' => $this->trans('Custom colors only.', [], 'Modules.Ksimagewithtext.Admin'),
                         ],
                         [
                             'type' => 'color',
                             'label' => $this->trans('Accent color', [], 'Modules.Ksimagewithtext.Admin'),
-                            'name' => 'KS_IMAGEWITHTEXT_ACCENT_COLOR',
+                            'name' => 'accent_color',
                             'desc' => $this->trans('Subheading, links, and accent buttons. Custom colors only.', [], 'Modules.Ksimagewithtext.Admin'),
                         ],
                         [
                             'type' => 'text',
                             'label' => $this->trans('Top spacing', [], 'Modules.Ksimagewithtext.Admin'),
-                            'name' => 'KS_IMAGEWITHTEXT_PADDING_TOP',
+                            'name' => 'padding_top',
                             'suffix' => 'px',
                             'class' => 'fixed-width-sm',
                         ],
                         [
                             'type' => 'text',
                             'label' => $this->trans('Bottom spacing', [], 'Modules.Ksimagewithtext.Admin'),
-                            'name' => 'KS_IMAGEWITHTEXT_PADDING_BOTTOM',
+                            'name' => 'padding_bottom',
                             'suffix' => 'px',
                             'class' => 'fixed-width-sm',
                             'desc' => $this->trans('From 0 to %max% pixels. Phones show three quarters of it.', ['%max%' => self::MAX_SPACING], 'Modules.Ksimagewithtext.Admin'),
                         ],
                     ],
-                    'submit' => $submit,
+                    'submit' => ['title' => $this->trans('Save', [], 'Admin.Actions')],
+                    'buttons' => [
+                        [
+                            'href' => $this->getConfigureUrl(),
+                            'title' => $this->trans('Back to list', [], 'Admin.Actions'),
+                            'icon' => 'process-icon-back',
+                        ],
+                    ],
                 ],
             ],
         ];
@@ -671,219 +1121,106 @@ class Ks_Imagewithtext extends Module implements WidgetInterface
         $helper = new HelperForm();
         $helper->module = $this;
         $helper->name_controller = $this->name;
-        $helper->identifier = $this->identifier;
+        $helper->identifier = 'id_ks_imagewithtext';
         $helper->token = Tools::getAdminTokenLite('AdminModules');
         $helper->currentIndex = AdminController::$currentIndex . '&configure=' . $this->name;
-        $helper->submit_action = 'submitKsImageWithText';
+        $helper->submit_action = 'submitKsImageWithTextBlock';
         $helper->default_form_language = (int) Configuration::get('PS_LANG_DEFAULT');
         $helper->allow_employee_form_lang = (int) Configuration::get('PS_BO_ALLOW_EMPLOYEE_FORM_LANG');
         $helper->languages = $this->context->controller->getLanguages();
         $helper->tpl_vars = [
-            'fields_value' => $this->getFormValues(),
+            'fields_value' => $this->getFormValues($block),
             'languages' => $helper->languages,
             'id_language' => $this->context->language->id,
         ];
 
-        return $helper->generateForm($forms);
+        return $helper->generateForm($form);
     }
 
-    private function getFormValues(): array
+    private function getFormValues(KsImageWithTextBlock $block): array
     {
-        $submitted = Tools::isSubmit('submitKsImageWithText');
-        $values = [];
+        $values = [
+            'id_ks_imagewithtext' => (int) $block->id,
+            'title' => (string) $block->title,
+            'placement' => (string) $block->placement,
+            'target_ids' => (string) $block->target_ids,
+            'active' => (int) (bool) $block->active,
+            'image_ratio' => (string) $block->image_ratio,
+            'button_1_style' => (string) $block->button_1_style,
+            'button_2_style' => (string) $block->button_2_style,
+            'mobile_image_position' => (string) $block->mobile_image_position,
+            'mobile_text_alignment' => (string) $block->mobile_text_alignment,
+            'mobile_gap' => (int) $block->mobile_gap,
+            'desktop_image_position' => (string) $block->desktop_image_position,
+            'desktop_text_alignment' => (string) $block->desktop_text_alignment,
+            'desktop_gap' => (int) $block->desktop_gap,
+            'surface_background' => (int) (bool) $block->surface_background,
+            'custom_colors' => (int) (bool) $block->custom_colors,
+            'background_color' => (string) $block->background_color,
+            'text_color' => (string) $block->text_color,
+            'accent_color' => (string) $block->accent_color,
+            'padding_top' => (int) $block->padding_top,
+            'padding_bottom' => (int) $block->padding_bottom,
+        ];
 
-        foreach (array_keys(self::DEFAULTS) as $key) {
-            if ($key === self::IMAGE_KEY) {
-                continue;
-            }
+        foreach (self::LANG_FIELDS as $field) {
+            $fieldValues = is_array($block->$field) ? $block->$field : [];
 
-            if (in_array($key, self::MULTILANG_KEYS, true)) {
-                foreach (Language::getIDs(false) as $idLang) {
-                    $values[$key][$idLang] = $submitted
-                        ? (string) Tools::getValue($key . '_' . $idLang)
-                        : (string) Configuration::get($key, $idLang);
-                }
-            } else {
-                $values[$key] = $submitted
-                    ? Tools::getValue($key)
-                    : Configuration::get($key);
+            foreach (Language::getIDs(false) as $idLang) {
+                $values[$field][(int) $idLang] = (string) ($fieldValues[(int) $idLang] ?? '');
             }
         }
 
         return $values;
     }
 
-    /**
-     * Default value for a setting on install. The image is resized from views/img/image-with-text.jpg.
-     * Button links are saved as shop-relative paths so they keep working when the shop's domain changes.
-     */
-    private function getDefaultValue(string $key, ?int $idLang)
+    private function getPlacementLabels(): array
     {
-        if ($key === self::IMAGE_KEY) {
-            $image = $this->createImage($this->getLocalPath() . self::DEFAULT_IMAGE, 'jpg');
-
-            return $image ? json_encode($image) : '';
-        }
-
-        if (!isset(self::DEFAULT_LINK_PAGES[$key])) {
-            return self::DEFAULTS[$key];
-        }
-
-        $link = $this->context->link ?? new Link();
-        $url = parse_url((string) $link->getPageLink(self::DEFAULT_LINK_PAGES[$key], null, $idLang));
-
-        if (empty($url['path'])) {
-            return self::DEFAULTS[$key];
-        }
-
-        return $url['path'] . (isset($url['query']) ? '?' . $url['query'] : '');
-    }
-
-    /**
-     * Saves the image file $source in IMAGE_WIDTHS up to its own width, as
-     * img/ks_imagewithtext/image-<random>-<width>.<type>. Returns the image's data (name, type,
-     * width, height, widths), or null when it can't be saved.
-     */
-    private function createImage(string $source, string $type): ?array
-    {
-        $directory = $this->getImageDirectory();
-
-        if (!is_dir($directory) && !@mkdir($directory, 0755, true)) {
-            return null;
-        }
-
-        if (!file_exists($directory . 'index.php')) {
-            @copy($this->getLocalPath() . 'index.php', $directory . 'index.php');
-        }
-
-        $size = @getimagesize($source);
-
-        if (!$size || !$size[0] || !$size[1]) {
-            return null;
-        }
-
-        [$sourceWidth, $sourceHeight] = $size;
-
-        // Photos taken in portrait can be stored sideways with an EXIF orientation, which
-        // ImageManager::resize() applies.
-        if ($size[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
-            $exif = @exif_read_data($source);
-
-            if (in_array($exif['Orientation'] ?? 0, [6, 8], true)) {
-                [$sourceWidth, $sourceHeight] = [$sourceHeight, $sourceWidth];
-            }
-        }
-
-        $largest = min($sourceWidth, max(self::IMAGE_WIDTHS));
-        $widths = array_values(array_filter(self::IMAGE_WIDTHS, fn ($width) => $width < $largest));
-        $widths[] = $largest;
-
-        $image = [
-            'name' => 'image-' . bin2hex(random_bytes(4)),
-            'type' => $type,
-            'width' => $largest,
-            'height' => (int) round($largest * $sourceHeight / $sourceWidth),
-            'widths' => $widths,
-        ];
-
-        $largestFile = $directory . $this->getImageFileName($image, $largest);
-
-        foreach (array_reverse($widths) as $width) {
-            $saved = ImageManager::resize(
-                $width === $largest ? $source : $largestFile,
-                $directory . $this->getImageFileName($image, $width),
-                $width,
-                max(1, (int) round($width * $sourceHeight / $sourceWidth)),
-                $type,
-                true,
-                $error,
-                $targetWidth,
-                $targetHeight,
-                5,
-                $resizedWidth,
-                $resizedHeight,
-                ImageFitment::CROP
-            );
-
-            if (!$saved) {
-                $this->deleteImage($image);
-
-                return null;
-            }
-        }
-
-        return $image;
-    }
-
-    private function deleteImage(?array $image): void
-    {
-        if (!$image) {
-            return;
-        }
-
-        foreach ($image['widths'] as $width) {
-            @unlink($this->getImageDirectory() . $this->getImageFileName($image, $width));
-        }
-    }
-
-    /**
-     * Saved image data, or null when there is none or it isn't valid.
-     */
-    private function getImage(): ?array
-    {
-        $image = json_decode((string) Configuration::get(self::IMAGE_KEY), true);
-
-        if (!is_array($image)
-            || !preg_match('/^image-[0-9a-f]{8}$/', (string) ($image['name'] ?? ''))
-            || !in_array($image['type'] ?? null, self::IMAGE_TYPES, true)
-            || !is_int($image['width'] ?? null)
-            || !is_int($image['height'] ?? null)
-            || empty($image['widths'])
-            || !is_array($image['widths'])
-        ) {
-            return null;
-        }
-
-        $image['widths'] = array_values(array_filter($image['widths'], 'is_int'));
-
-        return $image['widths'] ? $image : null;
-    }
-
-    private function getImageVariables(?array $image): ?array
-    {
-        if (!$image) {
-            return null;
-        }
-
-        $srcset = [];
-
-        foreach ($image['widths'] as $width) {
-            $srcset[] = $this->getImageUrl($image, $width) . ' ' . $width . 'w';
-        }
-
         return [
-            'src' => $this->getImageUrl($image, $image['width']),
-            'srcset' => implode(', ', $srcset),
-            'width' => $image['width'],
-            'height' => $image['height'],
+            'home' => $this->trans('Homepage', [], 'Modules.Ksimagewithtext.Admin'),
+            'product_top' => $this->trans('Product pages — top', [], 'Modules.Ksimagewithtext.Admin'),
+            'product_bottom' => $this->trans('Product pages — bottom', [], 'Modules.Ksimagewithtext.Admin'),
+            'category_top' => $this->trans('Category pages — top', [], 'Modules.Ksimagewithtext.Admin'),
+            'category_bottom' => $this->trans('Category pages — bottom', [], 'Modules.Ksimagewithtext.Admin'),
+            'cms_top' => $this->trans('CMS pages — top', [], 'Modules.Ksimagewithtext.Admin'),
+            'cms_bottom' => $this->trans('CMS pages — bottom', [], 'Modules.Ksimagewithtext.Admin'),
+            'all_bottom' => $this->trans('All pages — bottom', [], 'Modules.Ksimagewithtext.Admin'),
         ];
     }
 
-    private function getImageInput(string $label, string $description): array
+    // The form labels of the per-language fields, also used in their error messages.
+    private function getLangFieldLabels(): array
+    {
+        return [
+            'image_alt' => $this->trans('Image description', [], 'Modules.Ksimagewithtext.Admin'),
+            'subheading' => $this->trans('Subheading', [], 'Modules.Ksimagewithtext.Admin'),
+            'heading' => $this->trans('Heading', [], 'Modules.Ksimagewithtext.Admin'),
+            'text' => $this->trans('Text', [], 'Modules.Ksimagewithtext.Admin'),
+            'button_1_label' => $this->trans('Button %number% label', ['%number%' => 1], 'Modules.Ksimagewithtext.Admin'),
+            'button_1_link' => $this->trans('Button %number% link', ['%number%' => 1], 'Modules.Ksimagewithtext.Admin'),
+            'button_2_label' => $this->trans('Button %number% label', ['%number%' => 2], 'Modules.Ksimagewithtext.Admin'),
+            'button_2_link' => $this->trans('Button %number% link', ['%number%' => 2], 'Modules.Ksimagewithtext.Admin'),
+        ];
+    }
+
+    private function getImageInput(KsImageWithTextBlock $block, string $label, string $description): array
     {
         $input = [
             'type' => 'file',
             'label' => $label,
-            'name' => self::IMAGE_KEY,
+            'name' => 'image',
             'desc' => $description,
         ];
-        $image = $this->getImage();
+        $image = KsImageWithTextImage::parse((string) $block->image);
 
         if ($image) {
-            $input['image'] = '<img src="' . htmlspecialchars($this->getImageUrl($image, $image['widths'][0]), ENT_QUOTES, 'UTF-8') . '" alt="" style="max-width: 320px; height: auto;">';
-            $input['size'] = (int) round(@filesize($this->getImageDirectory() . $this->getImageFileName($image, $image['width'])) / 1024);
-            $input['delete_url'] = AdminController::$currentIndex . '&configure=' . $this->name
-                . '&token=' . Tools::getAdminTokenLite('AdminModules') . '&deleteKsImageWithTextImage=1';
+            $input['image'] = '<img src="' . htmlspecialchars(KsImageWithTextImage::getUrl($image, $image['widths'][0], $this->context->link), ENT_QUOTES, 'UTF-8') . '" alt="" style="max-width: 320px; height: auto;">';
+            $input['size'] = KsImageWithTextImage::getFileSize($image);
+
+            if ($block->id) {
+                $input['delete_url'] = $this->getConfigureUrl()
+                    . '&id_ks_imagewithtext=' . (int) $block->id . '&deleteKsImageWithTextImage=1';
+            }
         }
 
         return $input;
@@ -904,7 +1241,7 @@ class Ks_Imagewithtext extends Module implements WidgetInterface
 
         $extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
 
-        if (!isset(self::IMAGE_TYPES[$extension]) || ImageManager::validateUpload($file, 0, array_keys(self::IMAGE_TYPES))) {
+        if (!isset(KsImageWithTextImage::TYPES[$extension]) || ImageManager::validateUpload($file, 0, array_keys(KsImageWithTextImage::TYPES))) {
             return $this->trans('Upload a JPG, PNG, WebP, or AVIF image.', [], 'Modules.Ksimagewithtext.Admin');
         }
 
@@ -914,42 +1251,6 @@ class Ks_Imagewithtext extends Module implements WidgetInterface
     private function getMaxImageSize(): int
     {
         return (int) Tools::getMaxUploadSize();
-    }
-
-    private function getImageDirectory(): string
-    {
-        return _PS_IMG_DIR_ . 'ks_imagewithtext/';
-    }
-
-    private function getImageFileName(array $image, int $width): string
-    {
-        return $image['name'] . '-' . $width . '.' . $image['type'];
-    }
-
-    private function getImageUrl(array $image, int $width): string
-    {
-        return $this->context->link->getMediaLink(_PS_IMG_ . 'ks_imagewithtext/' . $this->getImageFileName($image, $width));
-    }
-
-    private function getChoice(string $key, array $choices): string
-    {
-        $value = (string) Configuration::get($key);
-
-        return in_array($value, $choices, true) ? $value : self::DEFAULTS[$key];
-    }
-
-    private function getColor(string $key): string
-    {
-        $value = (string) Configuration::get($key);
-
-        return $this->isHexColor($value) ? $value : self::DEFAULTS[$key];
-    }
-
-    private function getNumber(string $key, int $max): int
-    {
-        $value = (string) Configuration::get($key);
-
-        return $this->isNumberUpTo($value, $max) ? (int) $value : self::DEFAULTS[$key];
     }
 
     private function isHexColor(string $value): bool
@@ -962,13 +1263,11 @@ class Ks_Imagewithtext extends Module implements WidgetInterface
         return ctype_digit($value) && (int) $value <= $max;
     }
 
-    // Absolute http(s) URLs and paths of this shop only, so a link can't run script (javascript:).
     private function isAllowedLink(string $link): bool
     {
         return (bool) preg_match('#^(https?://|/)#i', $link) && Validate::isUrl($link);
     }
 
-    // '#ffffff' -> '255 255 255'
     private function hexToRgb(string $hex): string
     {
         return implode(' ', array_map('hexdec', str_split(substr($hex, 1), 2)));
