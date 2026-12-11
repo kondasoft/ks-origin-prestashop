@@ -24,6 +24,19 @@
 {widget_block name='ps_mainmenu'}
   {$menu_items = $children}
 {/widget_block}
+
+{* ps_mainmenu never marks a custom link (Modules > Main menu > links) as the current page. On the
+   homepage, mark the top-level links that point to it: this shop's address, with or without
+   index.php, or the homepage's own address (which can carry a language, such as /en/). *}
+{if $page.page_name == 'index'}
+  {$home_path = $urls.pages.index|replace:$urls.base_url:'/'|regex_replace:'#(index\.php)?/?$#':''}
+  {foreach $menu_items as $key => $item}
+    {$item_path = $item.url|replace:$urls.base_url:'/'|regex_replace:'#(index\.php)?/?$#':''}
+    {if !$item.current && ($item_path == '' || $item_path == $home_path)}
+      {$menu_items[$key].current = true}
+    {/if}
+  {/foreach}
+{/if}
 {capture name='header_logo'}{include file='_partials/header-logo.tpl'}{/capture}
 
 {capture name='header_search'}

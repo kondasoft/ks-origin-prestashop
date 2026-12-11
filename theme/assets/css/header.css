@@ -52,6 +52,7 @@
   --desktop-logo-height: 32px;
   --pt: 0.5rem;
   --pb: 0.5rem;
+  --accent-link-color: 210 31 41;
   position: relative;
   color: rgb(var(--color-text));
   background-color: rgb(var(--color-background));
@@ -282,13 +283,17 @@
     outline-color: transparent;
   }
 
-  .header-nav-link.active,
-  .header-nav-link-accent {
+  .header-nav-link.active {
     color: rgb(var(--color-accent));
   }
 
+  /* Accent links (Header settings), in their own color. */
+  .header-nav-link-accent {
+    color: rgb(var(--accent-link-color));
+  }
+
   .header-nav-link-accent:hover {
-    color: rgb(var(--color-accent) / 0.8);
+    color: rgb(var(--accent-link-color) / 0.8);
   }
 
   .header-nav-toggle .svg-icon {

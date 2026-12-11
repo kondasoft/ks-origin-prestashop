@@ -2,7 +2,8 @@
 /**
  * The header settings of the KS Origin theme (Modules > KS Origin > Configure > Header): mobile
  * and desktop logo heights, mega menu image ratio, scroll behavior (normal, sticky, reveal),
- * bottom decoration, optional custom colors (empty inherits global colors), and vertical padding.
+ * bottom decoration, accent menu links and their color, optional custom colors (empty inherits
+ * global colors), and vertical padding.
  *
  * ks_origin gives them to every template as $modules.ks_origin.header (see getVariables()) for
  * _partials/header.tpl.
@@ -22,6 +23,7 @@ class KsOriginHeaderSettings extends KsOriginSettings
         'KS_ORIGIN_HEADER_BEHAVIOR' => 'sticky',
         'KS_ORIGIN_HEADER_BOTTOM_DECORATION' => 'box-shadow',
         'KS_ORIGIN_HEADER_ACCENT_LINKS' => '',
+        'KS_ORIGIN_HEADER_ACCENT_LINKS_COLOR' => '#d21f29',
         'KS_ORIGIN_HEADER_BACKGROUND_COLOR' => '',
         'KS_ORIGIN_HEADER_TEXT_COLOR' => '',
         'KS_ORIGIN_HEADER_ACCENT_COLOR' => '',
@@ -91,6 +93,12 @@ class KsOriginHeaderSettings extends KsOriginSettings
             }
         }
 
+        $accentLinksColor = strtolower(trim((string) Configuration::get('KS_ORIGIN_HEADER_ACCENT_LINKS_COLOR')));
+
+        if (self::isHexColor($accentLinksColor) && $accentLinksColor !== self::DEFAULTS['KS_ORIGIN_HEADER_ACCENT_LINKS_COLOR']) {
+            $cssVars['--accent-link-color'] = self::hexToRgb($accentLinksColor);
+        }
+
         $rawAccentLinks = (string) Configuration::get('KS_ORIGIN_HEADER_ACCENT_LINKS', $idLang);
         $accentLinks = array_values(array_filter(
             array_map(static fn (string $label): string => mb_strtolower(trim($label), 'UTF-8'), explode(',', $rawAccentLinks)),
@@ -151,6 +159,12 @@ class KsOriginHeaderSettings extends KsOriginSettings
             $colors[$key] = $value;
         }
 
+        $accentLinksColor = strtolower(trim((string) Tools::getValue('KS_ORIGIN_HEADER_ACCENT_LINKS_COLOR')));
+
+        if (!self::isHexColor($accentLinksColor)) {
+            $errors[] = $this->trans('Enter the accent menu links color as a hex code, such as #d21f29.', [], 'Modules.Ksorigin.Admin');
+        }
+
         $accentLinks = [];
 
         foreach (Language::getIDs(false) as $idLang) {
@@ -174,6 +188,7 @@ class KsOriginHeaderSettings extends KsOriginSettings
         Configuration::updateValue('KS_ORIGIN_HEADER_PADDING_TOP', (int) $paddingTop);
         Configuration::updateValue('KS_ORIGIN_HEADER_PADDING_BOTTOM', (int) $paddingBottom);
         Configuration::updateValue('KS_ORIGIN_HEADER_ACCENT_LINKS', $accentLinks);
+        Configuration::updateValue('KS_ORIGIN_HEADER_ACCENT_LINKS_COLOR', $accentLinksColor);
 
         foreach ($colors as $key => $value) {
             Configuration::updateValue($key, $value);
@@ -248,7 +263,13 @@ class KsOriginHeaderSettings extends KsOriginSettings
                         'label' => $this->trans('Accent menu links', [], 'Modules.Ksorigin.Admin'),
                         'name' => 'KS_ORIGIN_HEADER_ACCENT_LINKS',
                         'lang' => true,
-                        'desc' => $this->trans('Top-level menu link labels to highlight with the accent color, separated by commas (for example: Sale). Leave empty for none.', [], 'Modules.Ksorigin.Admin'),
+                        'desc' => $this->trans('Top-level menu link labels to highlight, separated by commas (for example: Sale). Leave empty for none.', [], 'Modules.Ksorigin.Admin'),
+                    ],
+                    [
+                        'type' => 'color',
+                        'label' => $this->trans('Accent menu links color', [], 'Modules.Ksorigin.Admin'),
+                        'name' => 'KS_ORIGIN_HEADER_ACCENT_LINKS_COLOR',
+                        'desc' => $this->trans('The color of the accent menu links. Default: #d21f29 (red).', [], 'Modules.Ksorigin.Admin'),
                     ],
                     [
                         'type' => 'color',
