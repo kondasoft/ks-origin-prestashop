@@ -4,10 +4,11 @@
  * Parameter: items, the top-level menu links from ps_mainmenu (see header.tpl).
  *
  * A link with child links is a button that slides in its submenu, with a back button at the top;
- * links go up to three levels, like the desktop mega menu. header.js (<ks-mobile-menu>) opens and
- * closes the panel and its submenus.
+ * links go up to three levels, like the desktop mega menu. Below the menu, language and currency
+ * buttons open the shared dialogs in _partials/localization-dialogs.tpl when active. header.js
+ * (<ks-mobile-menu>) opens and closes the panel and its submenus.
  *}
-{if $items}
+{if $items || !empty($show_language_selector) || !empty($show_currency_selector)}
   <ks-mobile-menu>
     <div class="mobile-menu-backdrop" data-mobile-menu-backdrop aria-hidden="true" hidden></div>
 
@@ -19,7 +20,8 @@
       hidden
     >
       <div class="mobile-menu-body">
-        <ul class="mobile-menu-list">
+        {if $items}
+          <ul class="mobile-menu-list">
           {foreach $items as $item}
             <li>
               {if empty($item.children)}
@@ -128,7 +130,58 @@
               {/if}
             </li>
           {/foreach}
-        </ul>
+          </ul>
+        {/if}
+
+        {if !empty($show_language_selector) || !empty($show_currency_selector)}
+          <ul
+            class="mobile-menu-secondary-list"
+            role="list"
+            aria-label="{l s='Language and currency' d='Shop.Theme.Global'}"
+          >
+            {if !empty($show_language_selector)}
+              <li>
+                <button
+                  class="mobile-menu-link mobile-menu-secondary-link"
+                  type="button"
+                  data-toggle="languages-dialog"
+                  aria-controls="languages-dialog"
+                  aria-haspopup="dialog"
+                >
+                  {include file='_partials/svg-icon.tpl' icon='translate' size=18}
+                  <span class="visually-hidden">{l s='Language' d='Shop.Theme.Global'}:</span>
+                  <span class="mobile-menu-secondary-text">
+                    {$localization_current_language.name_simple}
+                    <small>({$localization_current_language.iso_code})</small>
+                  </span>
+                </button>
+              </li>
+            {/if}
+
+            {if !empty($show_currency_selector)}
+              <li>
+                <button
+                  class="mobile-menu-link mobile-menu-secondary-link"
+                  type="button"
+                  data-toggle="currencies-dialog"
+                  aria-controls="currencies-dialog"
+                  aria-haspopup="dialog"
+                >
+                  <span class="localization-currency-code" aria-hidden="true">
+                    {$localization_current_currency.iso_code}
+                  </span>
+                  <span class="visually-hidden">{l s='Currency' d='Shop.Theme.Global'}:</span>
+                  <span class="mobile-menu-secondary-text">
+                    {$localization_current_currency.name}
+                    {if $localization_current_currency.sign != $localization_current_currency.iso_code}
+                      <small>({$localization_current_currency.sign})</small>
+                    {/if}
+                  </span>
+                </button>
+              </li>
+            {/if}
+          </ul>
+        {/if}
       </div>
     </nav>
   </ks-mobile-menu>

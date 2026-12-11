@@ -766,3 +766,61 @@ class KsCarousel extends HTMLElement {
 
 customElements.define("ks-carousel", KsCarousel);
 
+
+/*
+  Localization list filter (_partials/localization-dialogs.tpl).
+  Filters language or currency options as the shopper types in the dialog's search input, toggling
+  the empty message and announcing the matching count in a live region.
+*/
+class KsLocalizationFilter extends HTMLElement {
+  connectedCallback() {
+    this.input = this.querySelector("[data-localization-filter-input]");
+    this.items = [...this.querySelectorAll("[data-localization-filter-item]")];
+    this.emptyMessage = this.querySelector(".localization-filter-empty");
+    this.status = this.querySelector("[data-localization-filter-status]");
+
+    if (!this.input) return;
+
+    this.controller = new AbortController();
+    this.input.addEventListener("input", () => this.onInput(), { signal: this.controller.signal });
+    this.updateStatus(this.items.length);
+  }
+
+  disconnectedCallback() {
+    this.controller?.abort();
+  }
+
+  onInput() {
+    const query = this.input.value.trim().toLowerCase();
+    let visibleCount = 0;
+
+    this.items.forEach((item) => {
+      const text = item.dataset.filterText?.toLowerCase() || "";
+      const isVisible = !query || text.includes(query);
+
+      item.hidden = !isVisible;
+      if (isVisible) visibleCount += 1;
+    });
+
+    if (this.emptyMessage) this.emptyMessage.hidden = visibleCount > 0;
+    this.updateStatus(visibleCount);
+  }
+
+  updateStatus(visibleCount) {
+    if (!this.status) return;
+
+    if (visibleCount === 0) {
+      this.status.textContent = this.status.dataset.textNoResults || "";
+      return;
+    }
+
+    const template = visibleCount === 1
+      ? this.status.dataset.textResultsOne
+      : this.status.dataset.textResultsOther;
+
+    this.status.textContent = (template || "").replace("[count]", String(visibleCount));
+  }
+}
+
+customElements.define("ks-localization-filter", KsLocalizationFilter);
+

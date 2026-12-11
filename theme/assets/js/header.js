@@ -361,6 +361,12 @@ class KsMobileMenu extends HTMLElement {
       if (listItem !== item) listItem.inert = !isInteractive;
     });
 
+    if (list.matches(".mobile-menu-list")) {
+      const secondaryList = this.panel.querySelector(".mobile-menu-secondary-list");
+
+      if (secondaryList) secondaryList.inert = !isInteractive;
+    }
+
     if (isInteractive) {
       toggle.removeAttribute("aria-hidden");
       toggle.removeAttribute("tabindex");

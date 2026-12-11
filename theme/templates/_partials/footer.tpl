@@ -1,6 +1,6 @@
 {**
  * Site footer: a brand column, the link columns, then a bottom row with the copyright, policy
- * links, credits, and payment icons, in that order.
+ * links, language and currency selectors (when active), credits, and payment icons, in that order.
  *
  * The brand column comes first and does not collapse. It shows the shop name, the description of
  * the theme's ks_origin module, the store details of the ps_contactinfo module (Shop Parameters >
@@ -141,6 +141,45 @@
           </ul>
         {/if}
       {/foreach}
+
+      {if !empty($show_language_selector) || !empty($show_currency_selector)}
+        <div class="footer-localization">
+          {if !empty($show_language_selector)}
+            <button
+              class="footer-localization-button"
+              type="button"
+              data-toggle="languages-dialog"
+              aria-controls="languages-dialog"
+              aria-haspopup="dialog"
+              aria-label="{l s='Language' d='Shop.Theme.Global'}: {$localization_current_language.name_simple}"
+            >
+              {include file='_partials/svg-icon.tpl' icon='translate' size=18}
+              <span>
+                {$localization_current_language.name_simple}
+                <small>({$localization_current_language.iso_code})</small>
+              </span>
+            </button>
+          {/if}
+
+          {if !empty($show_currency_selector)}
+            <button
+              class="footer-localization-button"
+              type="button"
+              data-toggle="currencies-dialog"
+              aria-controls="currencies-dialog"
+              aria-haspopup="dialog"
+              aria-label="{l s='Currency' d='Shop.Theme.Global'}: {$localization_current_currency.name} ({$localization_current_currency.iso_code})"
+            >
+              <span>
+                {$localization_current_currency.name}
+                <small>
+                  ({$localization_current_currency.iso_code}{if $localization_current_currency.sign != $localization_current_currency.iso_code} {$localization_current_currency.sign}{/if})
+                </small>
+              </span>
+            </button>
+          {/if}
+        </div>
+      {/if}
 
       {if $footer_settings.show_credits || $footer_settings.show_powered_by}
         <p class="footer-credits">

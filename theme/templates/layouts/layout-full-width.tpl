@@ -21,6 +21,32 @@
        header's cart link opens it. *}
     {$show_cart_drawer = !$configuration.is_catalog && !in_array($page.page_name, ['cart', 'checkout'])}
 
+    {* Language and currency data, read once from ps_languageselector and ps_currencyselector for
+       the header, mobile menu, footer, and shared dialogs. Skipped on the checkout, which uses its
+       own minimal header and footer, and currencies are skipped in catalog mode. *}
+    {$localization_languages = []}
+    {$localization_current_language = []}
+    {$localization_currencies = []}
+    {$localization_current_currency = []}
+    {if $page.page_name != 'checkout'}
+      {widget_block name='ps_languageselector'}
+        {if !empty($languages)}
+          {$localization_languages = $languages}
+          {$localization_current_language = $current_language}
+        {/if}
+      {/widget_block}
+      {if !$configuration.is_catalog}
+        {widget_block name='ps_currencyselector'}
+          {if !empty($currencies)}
+            {$localization_currencies = $currencies}
+            {$localization_current_currency = $current_currency}
+          {/if}
+        {/widget_block}
+      {/if}
+    {/if}
+    {$show_language_selector = count($localization_languages) > 1 && !empty($localization_current_language)}
+    {$show_currency_selector = !$configuration.is_catalog && count($localization_currencies) > 1 && !empty($localization_current_currency)}
+
     {block name='header'}
       {include file='_partials/header.tpl'}
     {/block}
@@ -64,6 +90,12 @@
     {block name='cart_drawer'}
       {if $show_cart_drawer}
         {include file='_partials/cart-drawer.tpl'}
+      {/if}
+    {/block}
+
+    {block name='localization_dialogs'}
+      {if $show_language_selector || $show_currency_selector}
+        {include file='_partials/localization-dialogs.tpl'}
       {/if}
     {/block}
 

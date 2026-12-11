@@ -1,13 +1,16 @@
 {**
  * Site header: a mobile row (menu button and search, logo, account and cart) and a desktop row
- * (logo, menu, then search, account, cart).
+ * (logo, menu, then language and currency selectors when active, search, account, cart).
  *
  * The search, account, and cart links use PrestaShop's own page URLs and cart data, so they need
  * no module. Where the layout shows the cart drawer ($show_cart_drawer), the cart link opens it.
- * The menus show ps_mainmenu's links with the theme's markup: header-menu.tpl on desktop and
- * mobile-menu.tpl on mobile. The modules that usually draw these (ps_searchbar,
- * ps_customersignin, ps_shoppingcart, ps_mainmenu) are excluded from the displayTop hook below;
- * other modules on that hook still run, such as pagesnotfound, which records 404 pages there.
+ * The language and currency buttons open the shared dialogs in _partials/localization-dialogs.tpl
+ * using data read from ps_languageselector and ps_currencyselector in the layout (and appear in
+ * the mobile menu below 1200px). The menus show ps_mainmenu's links with the theme's markup:
+ * header-menu.tpl on desktop and mobile-menu.tpl on mobile. The modules that usually draw these
+ * (ps_searchbar, ps_customersignin, ps_shoppingcart, ps_mainmenu, ps_languageselector,
+ * ps_currencyselector) are excluded from the displayNav2 and displayTop hooks below; other modules
+ * on those hooks still run, such as pagesnotfound, which records 404 pages on displayTop.
  * The displayBanner, displayNav1, displayNav2, and displayNavFullWidth hooks show around it,
  * each only when a module outputs something there.
  *}
@@ -67,10 +70,10 @@
 {* The nav hooks: displayNav1 and displayNav2, a row above the header's own (empty unless a
    merchant attaches modules in Design > Positions; config/theme.yml clears them when the theme is
    enabled), and displayNavFullWidth, full width below the header. The header draws the sign-in
-   link and the cart itself, so ps_customersignin and ps_shoppingcart are excluded. A hook with
-   excl and no modules makes core warn, so displayNav2 runs only when it has some. *}
+   link, cart, and language and currency selectors itself, so those modules are excluded. A hook
+   with excl and no modules makes core warn, so displayNav2 runs only when it has some. *}
 {capture name='header_nav1'}{hook h='displayNav1'}{/capture}
-{capture name='header_nav2'}{if Hook::getHookModuleExecList('displayNav2')}{hook h='displayNav2' excl='ps_customersignin,ps_shoppingcart'}{/if}{/capture}
+{capture name='header_nav2'}{if Hook::getHookModuleExecList('displayNav2')}{hook h='displayNav2' excl='ps_customersignin,ps_shoppingcart,ps_languageselector,ps_currencyselector'}{/if}{/capture}
 {capture name='header_nav_full_width'}{hook h='displayNavFullWidth'}{/capture}
 {if $smarty.capture.header_nav1|trim || $smarty.capture.header_nav2|trim}
   <div class="header-nav-row">
@@ -97,7 +100,7 @@
   <div class="container">
     <div class="header-inner header-inner-mobile">
       <div class="header-icons header-icons-left">
-        {if $menu_items}
+        {if $menu_items || !empty($show_language_selector) || !empty($show_currency_selector)}
           <button
             class="icon-button header-icon-link header-menu-button"
             type="button"
@@ -127,6 +130,34 @@
       {include file='_partials/header-menu.tpl' items=$menu_items}
 
       <div class="header-icons">
+        {if !empty($show_language_selector)}
+          <button
+            class="icon-button header-icon-link"
+            type="button"
+            data-toggle="languages-dialog"
+            aria-controls="languages-dialog"
+            aria-haspopup="dialog"
+            aria-label="{l s='Language' d='Shop.Theme.Global'}: {$localization_current_language.name_simple}"
+          >
+            {include file='_partials/svg-icon.tpl' icon='translate'}
+          </button>
+        {/if}
+
+        {if !empty($show_currency_selector)}
+          <button
+            class="icon-button header-icon-link"
+            type="button"
+            data-toggle="currencies-dialog"
+            aria-controls="currencies-dialog"
+            aria-haspopup="dialog"
+            aria-label="{l s='Currency' d='Shop.Theme.Global'}: {$localization_current_currency.name} ({$localization_current_currency.iso_code})"
+          >
+            <span class="localization-currency-code" aria-hidden="true">
+              {$localization_current_currency.iso_code}
+            </span>
+          </button>
+        {/if}
+
         {$smarty.capture.header_search nofilter}
         {$smarty.capture.header_account nofilter}
         {$smarty.capture.header_cart nofilter}
@@ -137,7 +168,7 @@
   {include file='_partials/mobile-menu.tpl' items=$menu_items}
 
   {capture name='header_top_hook'}
-    {hook h='displayTop' excl='ps_mainmenu,ps_searchbar,ps_customersignin,ps_shoppingcart'}
+    {hook h='displayTop' excl='ps_mainmenu,ps_searchbar,ps_customersignin,ps_shoppingcart,ps_languageselector,ps_currencyselector'}
   {/capture}
 
   {if $smarty.capture.header_top_hook|trim}
