@@ -7,8 +7,8 @@ standalone theme written in plain Smarty, CSS, and JavaScript, with no CSS frame
 step.
 
 > [!NOTE]
-> **Status: early development (0.1.0).** The theme has its layout, header, footer, and error
-> pages. The other pages show only their title for now, and it is not ready for a store.
+> **Download coming soon.** We are giving the theme its last touches, and a download will be
+> available here soon. Until then, you can run it from source (see [Local development](#local-development)).
 
 ## Requirements
 
@@ -65,7 +65,7 @@ theme in **Design → Theme & Logo**:
 
 ```sh
 ln -s "$PWD/theme" /path/to/prestashop/themes/ks-origin
-for module in ks_origin ks_announcementbar ks_hero; do
+for module in $(ls theme/dependencies/modules); do
   ln -s ../themes/ks-origin/dependencies/modules/$module /path/to/prestashop/modules/$module
 done
 ```
@@ -74,9 +74,9 @@ From the command line, install the modules before enabling the theme: enabling i
 modules, which fails in the console.
 
 ```sh
-php bin/console prestashop:module install ks_origin
-php bin/console prestashop:module install ks_announcementbar
-php bin/console prestashop:module install ks_hero
+for module in $(ls themes/ks-origin/dependencies/modules); do
+  php bin/console prestashop:module install $module
+done
 php bin/console prestashop:theme:enable ks-origin
 ```
 
