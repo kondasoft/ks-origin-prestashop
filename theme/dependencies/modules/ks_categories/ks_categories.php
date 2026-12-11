@@ -66,7 +66,7 @@ class Ks_Categories extends Module implements WidgetInterface
         'KS_CATEGORIES_SHOW_PROGRESS' => 1,
         'KS_CATEGORIES_IMAGE_RATIO' => 'square',
         'KS_CATEGORIES_TEXT_ALIGNMENT' => 'left',
-        'KS_CATEGORIES_SHOW_PRODUCT_COUNT' => 0,
+        'KS_CATEGORIES_SHOW_PRODUCT_COUNT' => 1,
         'KS_CATEGORIES_SURFACE_BACKGROUND' => 1,
         'KS_CATEGORIES_CUSTOM_COLORS' => 0,
         'KS_CATEGORIES_BACKGROUND_COLOR' => '#f6f6f6',
