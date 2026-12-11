@@ -3,10 +3,10 @@
 
   PrestaShop loads assets/js/theme.js on every storefront page, deferred from the head (see
   _partials/javascript.tpl), so it runs once the page has been read. It holds the components the
-  other scripts and templates build on: collapsible panels, dropdowns, dialogs, quantity
-  inputs, password fields, address forms, and the share button. header.js adds the menus on every
-  page, listing.js the filters on product listing pages, and product.js
-  the product page's script (config/theme.yml). The theme does not load PrestaShop's
+  other scripts and templates build on: collapsible panels (also the <details> in rich text),
+  dropdowns, dialogs, quantity inputs, password fields, address forms, and the share button.
+  header.js adds the menus on every page, listing.js the filters on product listing pages, and
+  product.js the product page's script (config/theme.yml). The theme does not load PrestaShop's
   themes/core.js, so these files use no jQuery, and the `prestashop` object only on the checkout
   (checkout.js).
 
@@ -20,14 +20,84 @@
 
 
 /*
-  Collapsible panel. Wraps a <details> with a
-  .collapse-details class and a .collapse-summary, and animates its height when it opens and
-  closes. With data-collapse-mobile (footer columns), it is closed below 1200px and open from
-  1200px, following the screen width.
+  Opens or closes a <details> by animating its height (its CSS needs a height transition and
+  overflow: clip), or at once with reduced motion. Used by <ks-collapse> and by the <details>
+  panels in rich text (.rte), such as a CMS page's FAQs, which merchants write in the back office
+  editor and so can't wrap in <ks-collapse>. A click during the animation is ignored.
+*/
+class KsDetailsAnimation {
+  static durationMs = 250;
+  static finishers = new WeakMap();
+
+  static toggle(details, summary) {
+    if (KsDetailsAnimation.finishers.has(details)) return;
+
+    const isOpen = details.open;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      details.open = !isOpen;
+      return;
+    }
+
+    // Heights are border-box: offsetHeight includes the borders, which scrollHeight and the
+    // summary's height leave out.
+    const startHeight = details.offsetHeight;
+    const borders = details.offsetHeight - details.clientHeight;
+
+    if (!isOpen) details.open = true;
+
+    const endHeight = (isOpen ? summary.offsetHeight : details.scrollHeight) + borders;
+
+    details.style.height = `${startHeight}px`;
+    details.style.overflow = "hidden";
+    // Reading the height makes the browser apply the start height, so the change to the end
+    // height transitions from it.
+    void details.offsetHeight;
+    details.style.height = `${endHeight}px`;
+
+    const onTransitionEnd = (event) => {
+      if (event.target === details && event.propertyName === "height") finish();
+    };
+
+    // Runs once, on transitionend or after a timeout if the transition does not fire.
+    const finish = () => {
+      if (isOpen) details.open = false;
+
+      details.style.height = "";
+      details.style.overflow = "";
+      details.removeEventListener("transitionend", onTransitionEnd);
+      window.clearTimeout(timer);
+      KsDetailsAnimation.finishers.delete(details);
+    };
+
+    details.addEventListener("transitionend", onTransitionEnd);
+    const timer = window.setTimeout(finish, KsDetailsAnimation.durationMs + 100);
+    KsDetailsAnimation.finishers.set(details, finish);
+  }
+
+  // Ends a running animation at once, in its final state.
+  static finish(details) {
+    KsDetailsAnimation.finishers.get(details)?.();
+  }
+}
+
+document.addEventListener("click", (event) => {
+  const summary = event.target.closest(".rte details > summary");
+
+  if (!summary) return;
+
+  event.preventDefault();
+  KsDetailsAnimation.toggle(summary.parentElement, summary);
+});
+
+
+/*
+  Collapsible panel. Wraps a <details> with a .collapse-details class and a .collapse-summary,
+  and animates its height when it opens and closes (KsDetailsAnimation). With
+  data-collapse-mobile (footer columns), it is closed below 1200px and open from 1200px,
+  following the screen width.
 */
 class KsCollapse extends HTMLElement {
-  static durationMs = 250;
-
   connectedCallback() {
     this.details = this.querySelector(".collapse-details");
     this.summary = this.querySelector(".collapse-summary");
@@ -36,14 +106,16 @@ class KsCollapse extends HTMLElement {
 
     this.controller = new AbortController();
     const { signal } = this.controller;
-    this.reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     this.desktopQuery = window.matchMedia("(min-width: 1200px)");
 
-    this.summary.addEventListener("click", (event) => this.onSummaryClick(event), { signal });
+    this.summary.addEventListener("click", (event) => {
+      event.preventDefault();
+      KsDetailsAnimation.toggle(this.details, this.summary);
+    }, { signal });
 
     if (this.hasAttribute("data-collapse-mobile")) {
       this.desktopQuery.addEventListener("change", () => {
-        this.finishAnimation?.();
+        KsDetailsAnimation.finish(this.details);
         this.syncResponsiveState();
       }, { signal });
       this.syncResponsiveState();
@@ -52,56 +124,11 @@ class KsCollapse extends HTMLElement {
 
   disconnectedCallback() {
     this.controller?.abort();
-    this.finishAnimation?.();
+    if (this.details) KsDetailsAnimation.finish(this.details);
   }
 
   syncResponsiveState() {
     this.details.open = this.desktopQuery.matches;
-  }
-
-  onSummaryClick(event) {
-    event.preventDefault();
-
-    if (this.finishAnimation) return;
-
-    const isOpen = this.details.open;
-
-    if (this.reduceMotionQuery.matches) {
-      this.details.open = !isOpen;
-      return;
-    }
-
-    const startHeight = this.details.offsetHeight;
-
-    if (!isOpen) this.details.open = true;
-
-    const endHeight = isOpen ? this.summary.offsetHeight : this.details.scrollHeight;
-
-    this.details.style.height = `${startHeight}px`;
-    this.details.style.overflow = "hidden";
-    window.requestAnimationFrame(() => {
-      this.details.style.height = `${endHeight}px`;
-    });
-
-    const onTransitionEnd = (transitionEvent) => {
-      if (transitionEvent.target === this.details && transitionEvent.propertyName === "height") {
-        this.finishAnimation();
-      }
-    };
-
-    // Runs once, on transitionend or after a timeout if the transition does not fire.
-    this.finishAnimation = () => {
-      if (isOpen) this.details.open = false;
-
-      this.details.style.height = "";
-      this.details.style.overflow = "";
-      this.details.removeEventListener("transitionend", onTransitionEnd);
-      window.clearTimeout(timer);
-      this.finishAnimation = null;
-    };
-
-    this.details.addEventListener("transitionend", onTransitionEnd);
-    const timer = window.setTimeout(this.finishAnimation, KsCollapse.durationMs + 100);
   }
 }
 

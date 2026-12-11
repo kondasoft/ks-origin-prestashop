@@ -1193,8 +1193,11 @@ h6, .h6 { font-size: calc(1em * var(--heading-size-scale)); }
   border-radius: var(--border-radius);
 }
 
-/* Native <details> accordions authored in CMS pages (for example, FAQs) */
+/* Native <details> accordions authored in CMS pages (for example, FAQs), whose height theme.js
+   animates (KsDetailsAnimation) */
 .rte details {
+  overflow: clip;
+  transition: height 250ms ease;
   border-top: 1px var(--divider-style) rgb(var(--color-text) / var(--border-opacity));
   border-bottom: 1px var(--divider-style) rgb(var(--color-text) / var(--border-opacity));
 }
@@ -1247,6 +1250,7 @@ h6, .h6 { font-size: calc(1em * var(--heading-size-scale)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .rte details,
   .rte details > summary::after {
     transition: none;
   }
