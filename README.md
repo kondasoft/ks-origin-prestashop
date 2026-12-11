@@ -17,47 +17,27 @@ step.
 - PrestaShop 9.2
 - PHP 8.1 to 8.5 (PrestaShop 9.2 does not support newer versions)
 
-## How a PrestaShop theme is put together
+## How the theme works
 
-- A theme is a folder in `themes/` with a `config/theme.yml` that names it. The folder name must
-  match the `name` in `theme.yml`.
-- Pages are [Smarty](https://www.smarty.net/) templates (`.tpl`) in `templates/`. Each page
-  controller renders one template, such as `catalog/product.tpl`. Page templates extend
-  `page.tpl`, which extends a layout in `templates/layouts/`, so the head, header, and footer are
-  written once.
-- Modules (header search, menus, footer links, and so on) render their own templates into
-  **hooks**, named places in the page such as `displayTop` or `displayFooter`. A theme can
-  override a module's template in `modules/<module>/...`.
-- A theme has no settings that merchants can edit; modules store those. KS Origin ships its own
-  modules in `theme/dependencies/modules/`. Installing the theme from its zip copies them to
-  `modules/`, and enabling the theme installs them.
-  - `ks_origin` holds the theme-wide settings (**Modules → KS Origin → Configure**): the product
-    cards (image shape, alignment, border, brand, swatches, button) and the footer's
-    description, payment icons, and credits. On install, it also fills in footer
-    defaults in other modules when the shop has none yet: placeholder social links
-    (ps_socialfollow) and a "Legal" link block (ps_linklist).
-  - Each block that merchants place on pages is a module of its own, such as
-    `ks_announcementbar`, the announcement bar above the header (**Modules → KS Announcement
-    bar → Configure**), and `ks_hero`, the full-width image with a heading and buttons at the top
-    of the homepage (**Modules → KS Hero → Configure**). Merchants show, hide, and move them in
-    **Design → Positions**. KS Hero saves its images in `img/ks_hero/`, in several widths for
-    `srcset`, because PrestaShop resizes only product, category, brand, and supplier images.
-- The homepage shows the modules on the `displayHome` hook, in their order there. Enabling the
-  theme puts only the theme's own homepage modules on it.
-- The footer's link columns are the ps_linklist link blocks on the `displayFooter` hook, and the
-  links in its bottom row are those on `displayFooterAfter` (**Design → Link List**). Its first
-  column shows the store details from **Shop Parameters → Contact → Stores**.
-- Product listings get their filters from the Faceted search module (ps_facetedsearch). Its
-  filter templates set which filters show on which categories and pages (**Modules → Faceted
-  search → Configure**); a category without a template shows no Filters button. The theme draws
-  the filters in a Filters drawer and loads filtered, sorted, and other pages without reloading.
-- PrestaShop always registers `assets/css/theme.css` and `assets/js/theme.js`; the theme adds its
-  other stylesheets and scripts in `config/theme.yml` (`assets`), for every page or for some
-  pages. Its own `themes/core.js` (jQuery and the `prestashop` object) is registered too, but the
-  theme doesn't print it (see `_partials/javascript.tpl`).
-- When a theme is enabled, PrestaShop validates it and saves a copy of `theme.yml` in
-  `config/themes/<theme>/`. Changes to `theme.yml` take effect only after enabling the theme
-  again.
+- **Templates.** Each page is a [Smarty](https://www.smarty.net/) template in `templates/`
+  (the product page is `catalog/product.tpl`). All pages share one layout, so the head, header,
+  and footer are written once.
+- **Modules and hooks.** PrestaShop modules (search, menu, newsletter, footer links) print their
+  content into hooks, named places in the page such as `displayHome` for the homepage. The theme
+  gives the modules it uses its own markup by overriding their templates in `modules/`.
+- **The theme's own modules.** A PrestaShop theme has no settings of its own, so KS Origin ships
+  modules in `dependencies/modules/`, installed with the theme:
+  - **KS Origin** holds the theme-wide settings: header, product cards, and footer
+    (**Modules → KS Origin → Configure**).
+  - Each section has a module: announcement bar, hero, featured products, categories, image with
+    text, video with text, columns, and rich text. Each one holds a list of blocks that you add,
+    reorder, and place on the homepage or on product, category, and CMS pages.
+- **Arranging the store.** Reorder the homepage sections in **Design → Positions** (the
+  `displayHome` hook). Edit the menu in **Modules → Main menu**, the footer links in
+  **Design → Link List**, and the product filters in **Modules → Faceted search**.
+- **Settings file.** `config/theme.yml` names the theme, lists its modules, and sets which
+  stylesheets and scripts load on which pages. PrestaShop reads it when the theme is enabled, so
+  enable the theme again after changing it.
 
 ## Local development
 
