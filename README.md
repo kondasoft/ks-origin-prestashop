@@ -6,6 +6,8 @@ counterpart of [KS Origin for Shopify](https://github.com/kondasoft/ks-origin) a
 standalone theme written in plain Smarty, CSS, and JavaScript, with no CSS framework and no build
 step.
 
+[![KS Origin storefront home page](.github/screenshot.png)](https://ks-origin-ps.kondasoft.com/)
+
 [View the live demo](https://ks-origin-ps.kondasoft.com/)
 
 > [!NOTE]
