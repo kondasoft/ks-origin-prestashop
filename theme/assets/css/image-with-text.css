@@ -1,0 +1,134 @@
+/*
+  Image with text stylesheet
+
+  Loaded on the homepage (config/theme.yml) for the ks_imagewithtext module, and by the module on
+  every page while a merchant places it on another hook. Styles the two-column media and content
+  layout, text alignment, image positioning, and buttons.
+*/
+
+.image-with-text {
+  color: rgb(var(--color-text));
+  background-color: rgb(var(--color-background));
+}
+
+/* The theme's surface color (the Surface background setting, when custom colors are off) */
+.image-with-text-surface {
+  background-color: rgb(var(--color-surface));
+}
+
+.image-with-text-layout {
+  display: grid;
+  gap: var(--mobile-gap, 1.5em);
+}
+
+.image-with-text-media,
+.image-with-text-content {
+  min-width: 0;
+}
+
+.image-with-text-image,
+.image-with-text-placeholder {
+  display: block;
+  width: 100%;
+  height: auto;
+  background-color: rgb(var(--color-text) / 0.06);
+  border-radius: var(--border-radius);
+}
+
+.image-with-text-content {
+  text-align: var(--mobile-text-alignment, left);
+}
+
+.image-with-text-subheading {
+  margin: 0 0 0.75rem;
+  color: rgb(var(--color-accent));
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: var(--ls-loose);
+}
+
+.image-with-text-heading {
+  margin: 0 0 0.75rem;
+}
+
+.image-with-text-text {
+  margin-bottom: 1.625rem;
+}
+
+.image-with-text-content > :last-child {
+  margin-bottom: 0;
+}
+
+.image-with-text-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.image-with-text[data-mobile-text-alignment="left"] .image-with-text-buttons {
+  align-items: flex-start;
+}
+
+.image-with-text[data-mobile-text-alignment="center"] .image-with-text-buttons {
+  align-items: center;
+}
+
+.image-with-text[data-mobile-text-alignment="right"] .image-with-text-buttons {
+  align-items: flex-end;
+}
+
+.image-with-text[data-mobile-image-position="bottom"] .image-with-text-media {
+  order: 2;
+}
+
+@media (min-width: 600px) {
+  .image-with-text-buttons {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+  }
+
+  .image-with-text[data-mobile-text-alignment="left"] .image-with-text-buttons {
+    justify-content: flex-start;
+  }
+
+  .image-with-text[data-mobile-text-alignment="center"] .image-with-text-buttons {
+    justify-content: center;
+  }
+
+  .image-with-text[data-mobile-text-alignment="right"] .image-with-text-buttons {
+    justify-content: flex-end;
+  }
+}
+
+@media (min-width: 1200px) {
+  .image-with-text-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: var(--desktop-gap, 2.5em);
+  }
+
+  .image-with-text[data-desktop-image-position="left"] .image-with-text-media {
+    order: 0;
+  }
+
+  .image-with-text[data-desktop-image-position="right"] .image-with-text-media {
+    order: 2;
+  }
+
+  .image-with-text-content {
+    text-align: var(--desktop-text-alignment, left);
+  }
+
+  .image-with-text[data-desktop-text-alignment="left"] .image-with-text-buttons {
+    justify-content: flex-start;
+  }
+
+  .image-with-text[data-desktop-text-alignment="center"] .image-with-text-buttons {
+    justify-content: center;
+  }
+
+  .image-with-text[data-desktop-text-alignment="right"] .image-with-text-buttons {
+    justify-content: flex-end;
+  }
+}

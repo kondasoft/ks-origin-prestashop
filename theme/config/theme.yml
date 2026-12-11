@@ -27,6 +27,7 @@ dependencies:
     - ks_hero
     - ks_featuredproducts
     - ks_categories
+    - ks_imagewithtext
 
 # Applied when the theme is enabled.
 global_settings:
@@ -39,6 +40,7 @@ global_settings:
       - ks_hero
       - ks_featuredproducts
       - ks_categories
+      - ks_imagewithtext
 
   hooks:
     # Installs, enables, and hooks these modules. Each listed hook gets exactly these modules,
@@ -52,6 +54,7 @@ global_settings:
         - ks_hero
         - ks_featuredproducts
         - ks_categories
+        - ks_imagewithtext
       # Below the order confirmation: nothing, so the page stays on the order (PrestaShop puts the
       # featured products there). Merchants can attach modules in Design > Positions.
       displayOrderConfirmation2: []
@@ -172,6 +175,9 @@ assets:
       - id: theme-categories
         path: assets/css/categories.css
         priority: 61
+      - id: theme-image-with-text
+        path: assets/css/image-with-text.css
+        priority: 62
     # Checkout (assets are keyed by the controller, order, not the page name, checkout), and the
     # order confirmation, which shares its layout and order summary
     order: &checkout_css
