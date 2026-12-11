@@ -16,6 +16,8 @@
  *   _partials/stylesheets.tpl and _partials/javascript.tpl, and the My account files on module
  *   pages (actionFrontControllerSetMedia).
  * - KsOriginProductCard: what the product card needs and PrestaShop doesn't give it.
+ * - KsOriginRichText: the HTML5 elements the theme's rich text styles, kept by PrestaShop's HTML
+ *   Purifier (actionModifyHtmlPurifierConfig).
  */
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -31,6 +33,7 @@ require_once __DIR__ . '/classes/KsOriginFooterDefaults.php';
 require_once __DIR__ . '/classes/KsOriginFooterSettings.php';
 require_once __DIR__ . '/classes/KsOriginProductCard.php';
 require_once __DIR__ . '/classes/KsOriginProductCardSettings.php';
+require_once __DIR__ . '/classes/KsOriginRichText.php';
 
 use PrestaShop\PrestaShop\Core\Module\WidgetInterface;
 
@@ -71,7 +74,7 @@ class Ks_Origin extends Module implements WidgetInterface
 
     public function install()
     {
-        if (!parent::install() || !$this->registerHook(['actionFrontControllerSetVariables', 'actionFrontControllerSetMedia', 'actionPresentProductListing'])) {
+        if (!parent::install() || !$this->registerHook(['actionFrontControllerSetVariables', 'actionFrontControllerSetMedia', 'actionPresentProductListing', 'actionModifyHtmlPurifierConfig'])) {
             return false;
         }
 
@@ -172,6 +175,17 @@ class Ks_Origin extends Module implements WidgetInterface
     public function hookActionFrontControllerSetMedia(): void
     {
         KsOriginAssets::registerModuleAccountAssets($this->context);
+    }
+
+    /**
+     * Lets PrestaShop's HTML Purifier keep the HTML5 elements the theme's rich text styles (see
+     * KsOriginRichText).
+     */
+    public function hookActionModifyHtmlPurifierConfig(array $params): void
+    {
+        if (isset($params['config']) && $params['config'] instanceof HTMLPurifier_Config) {
+            KsOriginRichText::allowElements($params['config']);
+        }
     }
 
     /**

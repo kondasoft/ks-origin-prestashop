@@ -1,0 +1,65 @@
+/*
+  CMS stylesheet
+
+  Loaded on the CMS pages and CMS categories (config/theme.yml). Lays out a CMS category's
+  subcategories and pages (cms/category.tpl) as a list of rows between dividers: the title, its
+  description in a muted color below, and a chevron on the right. A CMS page's content is
+  theme.css's rich text (.rte).
+*/
+
+
+.cms-links {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  border-top: 1px var(--divider-style) rgb(var(--color-text) / var(--border-opacity));
+}
+
+.cms-links + .cms-links {
+  border-top: 0;
+}
+
+.cms-links li {
+  border-bottom: 1px var(--divider-style) rgb(var(--color-text) / var(--border-opacity));
+}
+
+.cms-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 0;
+  text-decoration: none;
+}
+
+.cms-link-text {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.cms-link-title {
+  font-weight: 500;
+}
+
+.cms-link:hover .cms-link-title {
+  text-decoration: underline;
+}
+
+.cms-link-description {
+  color: rgb(var(--color-text) / 0.7);
+}
+
+.cms-link .svg-icon {
+  flex-shrink: 0;
+  transition: transform 200ms ease;
+}
+
+.cms-link:hover .svg-icon {
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cms-link .svg-icon {
+    transition: none;
+  }
+}

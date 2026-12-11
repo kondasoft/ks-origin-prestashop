@@ -194,6 +194,11 @@ assets:
       - id: theme-sitemap
         path: assets/css/sitemap.css
         priority: 60
+    # CMS pages and CMS categories
+    cms:
+      - id: theme-cms
+        path: assets/css/cms.css
+        priority: 60
     # Customer account pages (on module pages, such as My alerts, the ks_origin module registers
     # account.css and account.js: they have no php_self to key them by)
     my-account: &account_css

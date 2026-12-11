@@ -23,6 +23,7 @@
    theme-contact: assets/css/contact.css, on the contact page (config/theme.yml)
    theme-stores: assets/css/stores.css, on the stores page (config/theme.yml)
    theme-sitemap: assets/css/sitemap.css, on the sitemap page (config/theme.yml)
+   theme-cms: assets/css/cms.css, on the CMS pages and categories (config/theme.yml)
    theme-account: assets/css/account.css, on the My account pages (config/theme.yml; on module
      pages, the ks_origin module)
    theme-checkout: assets/css/checkout.css, on the checkout and the order confirmation
@@ -35,7 +36,7 @@
    theme-rtl: assets/css/rtl.css, for right-to-left languages (only if the file exists)
    ps-checkout-css-paymentOptions: PrestaShop Checkout's (ps_checkout) styles, on the checkout:
      its loading overlay, dialogs, and card form (checkout.css overrides its option labels) *}
-{$allowed_stylesheets = ['theme-main', 'theme-header', 'theme-product-card', 'theme-footer', 'theme-listing', 'theme-hero', 'theme-categories', 'theme-product', 'theme-product-lazy', 'theme-contact', 'theme-stores', 'theme-sitemap', 'theme-account', 'theme-checkout', 'theme-lazy', 'theme-cart', 'theme-custom', 'theme-rtl']}
+{$allowed_stylesheets = ['theme-main', 'theme-header', 'theme-product-card', 'theme-footer', 'theme-listing', 'theme-hero', 'theme-categories', 'theme-product', 'theme-product-lazy', 'theme-contact', 'theme-stores', 'theme-sitemap', 'theme-cms', 'theme-account', 'theme-checkout', 'theme-lazy', 'theme-cart', 'theme-custom', 'theme-rtl']}
 {* The error and maintenance pages (layouts/layout-error.tpl) have no $page *}
 {$page_name = ''}
 {if isset($page.page_name)}{$page_name = $page.page_name}{/if}

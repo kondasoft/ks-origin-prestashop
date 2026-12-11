@@ -1252,6 +1252,42 @@ h6, .h6 { font-size: calc(1em * var(--heading-size-scale)); }
   }
 }
 
+/* Columns authored in CMS pages: <div class="rte-columns"> around blocks (for example, team
+   members as <figure>s with a photo and a caption), side by side when each fits 10rem */
+.rte .rte-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 1.5rem;
+  margin: 1.5em 0;
+}
+
+.rte .rte-columns > * {
+  margin: 0;
+}
+
+.rte figure {
+  margin: 1.5em 0;
+}
+
+.rte figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.rte figcaption {
+  margin-top: 0.75em;
+  line-height: 1.4;
+}
+
+/* Buttons authored in CMS pages: <p class="rte-buttons"> around links with the theme's button
+   classes (btn btn-accent-solid, btn btn-text-outline) */
+.rte .rte-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
 
 /*
   3. Page

@@ -1,5 +1,6 @@
 {**
- * CMS category: lists its subcategories and CMS pages (Design > Pages).
+ * CMS category (Design > Pages): the category's name and description, then its subcategories and
+ * pages as a list of links, each with its meta description below the title when it has one.
  *}
 {extends file='page.tpl'}
 
@@ -9,16 +10,28 @@
   {$cms_category.name}
 {/block}
 
+{block name='page_description'}
+  {if $cms_category.description}
+    <div class="page-description rte">{$cms_category.description nofilter}</div>
+  {/if}
+{/block}
+
 {block name='page_content'}
-  <section id="content" class="page-content rte">
+  <section id="content" class="page-content">
     {block name='cms_sub_categories'}
       {if $sub_categories}
-        <p>{l s='List of sub categories in %name%:' d='Shop.Theme.Global' sprintf=['%name%' => $cms_category.name]}</p>
-
-        <ul>
+        <ul class="cms-links">
           {foreach $sub_categories as $sub_category}
             <li>
-              <a href="{$sub_category.link}">{$sub_category.name}</a>
+              <a class="cms-link" href="{$sub_category.link}">
+                <span class="cms-link-text">
+                  <span class="cms-link-title">{$sub_category.name}</span>
+                  {if $sub_category.description}
+                    <span class="cms-link-description">{$sub_category.description|strip_tags|truncate:160:'…'}</span>
+                  {/if}
+                </span>
+                {include file='_partials/svg-icon.tpl' icon='chevron-right' size=18}
+              </a>
             </li>
           {/foreach}
         </ul>
@@ -27,12 +40,18 @@
 
     {block name='cms_sub_pages'}
       {if $cms_pages}
-        <p>{l s='List of pages in %category_name%:' d='Shop.Theme.Global' sprintf=['%category_name%' => $cms_category.name]}</p>
-
-        <ul>
+        <ul class="cms-links">
           {foreach $cms_pages as $cms_page}
             <li>
-              <a href="{$cms_page.link}">{$cms_page.meta_title}</a>
+              <a class="cms-link" href="{$cms_page.link}">
+                <span class="cms-link-text">
+                  <span class="cms-link-title">{$cms_page.meta_title}</span>
+                  {if $cms_page.meta_description}
+                    <span class="cms-link-description">{$cms_page.meta_description}</span>
+                  {/if}
+                </span>
+                {include file='_partials/svg-icon.tpl' icon='chevron-right' size=18}
+              </a>
             </li>
           {/foreach}
         </ul>
