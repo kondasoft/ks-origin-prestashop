@@ -95,9 +95,16 @@ class KsCheckoutSteps extends HTMLElement {
     this.deliveryQueue = Promise.resolve();
     this.addEventListener("click", (event) => {
       const button = event.target.closest("[data-checkout-step-edit]");
+      const targetButton = event.target.closest("[data-checkout-step-target]");
       const panelLink = event.target.closest("[data-checkout-panel-show]");
 
       if (button) this.open(button.closest(".checkout-step"));
+
+      if (targetButton) {
+        const target = document.getElementById(targetButton.dataset.checkoutStepTarget);
+
+        if (target?.classList.contains("checkout-step")) this.open(target);
+      }
 
       if (panelLink) {
         event.preventDefault();
@@ -256,6 +263,7 @@ class KsCheckoutPayment extends HTMLElement {
 
     this.button = this.querySelector("[data-checkout-place-order]");
     this.confirmation = this.querySelector("#payment-confirmation");
+    this.conditionsAlert = this.querySelector(".js-alert-payment-conditions");
     this.addEventListener("change", (event) => {
       if (event.target.matches("input[name='payment-option'], #conditions-to-approve input")) this.update();
     }, { signal });
@@ -308,6 +316,7 @@ class KsCheckoutPayment extends HTMLElement {
 
     if (this.confirmation) this.confirmation.hidden = Boolean(binary);
     if (this.button) this.button.disabled = !ready;
+    if (this.conditionsAlert) this.conditionsAlert.hidden = ready;
   }
 
   async confirm() {

@@ -17,6 +17,28 @@
  *}
 {extends file='checkout/_partials/steps/checkout-step.tpl'}
 
+{block name='step_summary'}
+  {$delivery_summary = $customer.addresses[$id_address_delivery]|default:null}
+  {$invoice_summary = $customer.addresses[$id_address_invoice]|default:null}
+  {if $delivery_summary}
+    <div class="checkout-step-summary-addresses">
+      <div class="checkout-step-summary-block">
+        {if !$use_same_address && $invoice_summary && $id_address_invoice != $id_address_delivery}
+          <p class="checkout-step-summary-label">{l s='Shipping Address' d='Shop.Theme.Checkout'}</p>
+        {/if}
+        <address class="checkout-step-summary-address">{$delivery_summary.formatted nofilter}</address>
+      </div>
+
+      {if !$use_same_address && $invoice_summary && $id_address_invoice != $id_address_delivery}
+        <div class="checkout-step-summary-block">
+          <p class="checkout-step-summary-label">{l s='Your Invoice Address' d='Shop.Theme.Checkout'}</p>
+          <address class="checkout-step-summary-address">{$invoice_summary.formatted nofilter}</address>
+        </div>
+      {/if}
+    </div>
+  {/if}
+{/block}
+
 {block name='step_content'}
   {$addresses_form_id = 'checkout-addresses-form'}
 

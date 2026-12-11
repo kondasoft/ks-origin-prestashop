@@ -40,6 +40,13 @@
       {/if}
     </div>
 
+    {capture name='checkout_step_summary'}{block name='step_summary'}{/block}{/capture}
+    {if $smarty.capture.checkout_step_summary|trim}
+      <div class="checkout-step-summary">
+        {$smarty.capture.checkout_step_summary nofilter}
+      </div>
+    {/if}
+
     <div class="checkout-step-content">
       {block name='step_content'}{/block}
     </div>

@@ -15,6 +15,23 @@
  *}
 {extends file='checkout/_partials/steps/checkout-step.tpl'}
 
+{block name='step_summary'}
+  {if $customer.is_logged || $customer.is_guest}
+    {$customer_name = "`$customer.firstname` `$customer.lastname`"|trim}
+    <p class="checkout-step-summary-line">
+      {if $customer_name}
+        <span class="checkout-step-summary-strong">{$customer_name}</span>
+        {if $customer.email}
+          <span class="checkout-step-summary-sep" aria-hidden="true">&middot;</span>
+        {/if}
+      {/if}
+      {if $customer.email}
+        <span>{$customer.email}</span>
+      {/if}
+    </p>
+  {/if}
+{/block}
+
 {block name='step_content'}
   {hook h='displayPersonalInformationTop' customer=$customer}
 

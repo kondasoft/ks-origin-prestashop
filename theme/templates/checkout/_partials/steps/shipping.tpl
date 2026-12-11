@@ -16,6 +16,29 @@
  *}
 {extends file='checkout/_partials/steps/checkout-step.tpl'}
 
+{block name='step_summary'}
+  {$chosen_carrier = $delivery_options[$delivery_option]|default:null}
+  {if $chosen_carrier}
+    <p class="checkout-step-summary-line">
+      <span class="checkout-step-summary-strong">{$chosen_carrier.name}</span>
+      {if $chosen_carrier.price}
+        <span class="checkout-step-summary-sep" aria-hidden="true">&middot;</span>
+        <span>{$chosen_carrier.price}</span>
+      {/if}
+    </p>
+    {if $chosen_carrier.delay}
+      <p class="checkout-step-summary-note">{$chosen_carrier.delay}</p>
+    {/if}
+    {if $recyclable || $gift.isGift}
+      <p class="checkout-step-summary-note">
+        {if $recyclable}{l s='Recycled packaging' d='Shop.Theme.Checkout'}{/if}
+        {if $recyclable && $gift.isGift} &middot; {/if}
+        {if $gift.isGift}{l s='Gift wrapping' d='Shop.Theme.Checkout'}{/if}
+      </p>
+    {/if}
+  {/if}
+{/block}
+
 {block name='step_content'}
   {if $hookDisplayBeforeCarrier|trim}
     <div id="delivery-options-hook" class="checkout-carriers-hook">

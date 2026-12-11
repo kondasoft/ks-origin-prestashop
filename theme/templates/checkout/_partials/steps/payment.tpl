@@ -103,6 +103,43 @@
 
     {hook h='displayCheckoutBeforeConfirmation'}
 
+    {if !empty($show_final_summary)}
+      {include file='checkout/_partials/order-final-summary.tpl'}
+
+      <div class="alert alert-with-icon alert-error checkout-final-summary-alert js-alert-payment-conditions" role="alert" hidden>
+        {if isset($tos_cms) && $tos_cms && $conditions_to_approve|count == 1}
+          {l
+            s='Please make sure you\'ve chosen a [1]payment method[/1] and accepted the [2]terms and conditions[/2].'
+            sprintf=[
+              '[1]' => '<a href="#checkout-payment-step">',
+              '[/1]' => '</a>',
+              '[2]' => '<a href="#conditions-to-approve">',
+              '[/2]' => '</a>'
+            ]
+            d='Shop.Theme.Checkout'
+          }
+        {elseif !empty($conditions_to_approve)}
+          {l
+            s='Please make sure you\'ve chosen a [1]payment method[/1] and accepted the required condition(s).'
+            sprintf=[
+              '[1]' => '<a href="#checkout-payment-step">',
+              '[/1]' => '</a>'
+            ]
+            d='Shop.Theme.Checkout'
+          }
+        {else}
+          {l
+            s='Please make sure you\'ve chosen a [1]payment method[/1].'
+            sprintf=[
+              '[1]' => '<a href="#checkout-payment-step">',
+              '[/1]' => '</a>'
+            ]
+            d='Shop.Theme.Checkout'
+          }
+        {/if}
+      </div>
+    {/if}
+
     <div id="payment-confirmation" class="form-buttons checkout-payment-confirmation js-payment-confirmation">
       {* type="submit" for the modules that look for it; it is in no form, so it submits nothing *}
       <button class="btn btn-accent-solid btn-lg" type="submit" disabled data-checkout-place-order>
