@@ -24,6 +24,10 @@
    theme-video-with-text: assets/css/video-with-text.css, for the ks_videowithtext module's
      blocks: on the homepage (config/theme.yml), and on the other pages where a block shows (the
      module)
+   theme-columns: assets/css/columns.css, for the ks_columns module's blocks: on the homepage
+     (config/theme.yml), and on the other pages where a block shows (the module)
+   theme-rich-text: assets/css/rich-text.css, for the ks_richtext module's blocks: loaded by the
+     module on pages where a block shows
    theme-product: assets/css/product.css, on product pages (config/theme.yml)
    theme-product-lazy: assets/css/product-lazy.css, the full-screen image viewer, on product
      pages, deferred (below)
@@ -53,6 +57,8 @@
   'theme-categories',
   'theme-image-with-text',
   'theme-video-with-text',
+  'theme-columns',
+  'theme-rich-text',
   'theme-product',
   'theme-product-lazy',
   'theme-contact',

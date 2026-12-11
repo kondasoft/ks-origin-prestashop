@@ -293,3 +293,138 @@
 .footer-after {
   margin-top: 2rem;
 }
+
+
+/* Newsletter signup section (modules/ps_emailsubscription) */
+.email-signup {
+  color: rgb(var(--color-text));
+  text-align: center;
+  background-color: rgb(var(--color-background));
+}
+
+.email-signup-surface {
+  background-color: rgb(var(--color-surface));
+}
+
+.email-signup-header {
+  margin-bottom: 1.5rem;
+}
+
+.email-signup-heading {
+  margin: 0;
+}
+
+.email-signup-text {
+  margin: 0.5rem 0 0;
+  color: rgb(var(--color-text) / 0.75);
+}
+
+.email-signup-form-block {
+  display: block;
+}
+
+.email-signup-form {
+  max-width: 30rem;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.email-signup-status:not(:empty) {
+  margin-bottom: 1rem;
+  text-align: left;
+}
+
+.email-signup-fields {
+  position: relative;
+  width: 100%;
+}
+
+.email-signup-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 3rem;
+  padding-right: 3.25rem;
+}
+
+.email-signup-surface .email-signup-input {
+  background-color: rgb(var(--color-background));
+}
+
+.email-signup-button {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  transform: translateY(-50%);
+}
+
+.email-signup-button .svg-icon {
+  transition: transform 200ms ease-out;
+}
+
+.email-signup-gdpr {
+  margin-top: 0.875rem;
+  text-align: left;
+}
+
+.email-signup-gdpr .field {
+  margin-bottom: 0;
+}
+
+.email-signup-gdpr .field-choice-label {
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  color: rgb(var(--color-text) / 0.8);
+}
+
+.email-signup-conditions {
+  margin: 0.75rem 0 0;
+  color: rgb(var(--color-text) / 0.7);
+  font-size: var(--fs-sm);
+}
+
+/* Compact and contextual placements (displayFooterBefore, footer column, or side column) */
+.footer-before .email-signup,
+.footer .email-signup,
+.email-signup-compact {
+  padding-top: 0;
+  padding-bottom: 0;
+  background-color: transparent;
+}
+
+.footer .email-signup,
+.email-signup-compact {
+  text-align: left;
+}
+
+.footer .email-signup .container,
+.footer-before .email-signup .container {
+  padding-right: 0;
+  padding-left: 0;
+}
+
+.footer .email-signup-form,
+.email-signup-compact .email-signup-form {
+  margin-left: 0;
+}
+
+.footer .email-signup-input {
+  color: rgb(var(--color-text));
+  background-color: rgb(var(--color-text) / 0.08);
+  border-color: rgb(var(--color-text) / 0.25);
+}
+
+.footer .email-signup-input::placeholder {
+  color: rgb(var(--color-text) / 0.6);
+}
+
+@media (hover: hover) {
+  .email-signup-button:hover .svg-icon {
+    transform: translateX(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .email-signup-button .svg-icon {
+    transition: none;
+  }
+}

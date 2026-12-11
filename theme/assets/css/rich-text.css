@@ -1,0 +1,94 @@
+/*
+  Rich text section stylesheet
+
+  The ks_richtext module's blocks. Loaded by the module on pages where one of its blocks shows.
+  Styles the section colors, responsive text alignment, subheading, heading, body text, and
+  button row.
+*/
+
+.rich-text {
+  color: rgb(var(--color-text));
+  text-align: var(--mobile-text-alignment, center);
+  background-color: rgb(var(--color-background));
+}
+
+/* The theme's surface color (the Surface background setting, when custom colors are off) */
+.rich-text-surface {
+  background-color: rgb(var(--color-surface));
+}
+
+.rich-text-subheading {
+  margin: 0 0 0.75rem;
+  color: rgb(var(--color-accent));
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: var(--ls-loose);
+}
+
+.rich-text-heading {
+  margin: 0 0 0.75rem;
+}
+
+.rich-text-body {
+  margin-bottom: 1.625rem;
+}
+
+.rich-text-content > :last-child {
+  margin-bottom: 0;
+}
+
+.rich-text-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.rich-text[data-mobile-text-alignment="left"] .rich-text-buttons {
+  align-items: flex-start;
+}
+
+.rich-text[data-mobile-text-alignment="center"] .rich-text-buttons {
+  align-items: center;
+}
+
+.rich-text[data-mobile-text-alignment="right"] .rich-text-buttons {
+  align-items: flex-end;
+}
+
+@media (min-width: 600px) {
+  .rich-text-buttons {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+  }
+
+  .rich-text[data-mobile-text-alignment="left"] .rich-text-buttons {
+    justify-content: flex-start;
+  }
+
+  .rich-text[data-mobile-text-alignment="center"] .rich-text-buttons {
+    justify-content: center;
+  }
+
+  .rich-text[data-mobile-text-alignment="right"] .rich-text-buttons {
+    justify-content: flex-end;
+  }
+}
+
+@media (min-width: 1200px) {
+  .rich-text {
+    text-align: var(--desktop-text-alignment, center);
+  }
+
+  .rich-text[data-desktop-text-alignment="left"] .rich-text-buttons {
+    justify-content: flex-start;
+  }
+
+  .rich-text[data-desktop-text-alignment="center"] .rich-text-buttons {
+    justify-content: center;
+  }
+
+  .rich-text[data-desktop-text-alignment="right"] .rich-text-buttons {
+    justify-content: flex-end;
+  }
+}

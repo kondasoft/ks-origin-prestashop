@@ -1044,3 +1044,104 @@ class KsDeferredVideo extends HTMLElement {
 
 customElements.define("ks-deferred-video", KsDeferredVideo);
 
+// Newsletter signup form (modules/ps_emailsubscription): posts to PrestaShop's subscription
+// controller with ajax=1 and shows the returned status without reloading the page. Falls back to
+// a normal form POST if JavaScript is off or the AJAX request fails.
+class KsNewsletterForm extends HTMLElement {
+  connectedCallback() {
+    this.form = this.querySelector("form");
+    this.input = this.form?.querySelector('input[type="email"]');
+    this.submitButton = this.form?.querySelector('button[type="submit"]');
+    this.statusContainer = this.form?.querySelector("[data-status-container]");
+
+    if (!this.form || !this.form.dataset.ajaxUrl) return;
+
+    this.onSubmit = (event) => this.handleSubmit(event);
+    this.form.addEventListener("submit", this.onSubmit);
+  }
+
+  disconnectedCallback() {
+    if (this.form && this.onSubmit) {
+      this.form.removeEventListener("submit", this.onSubmit);
+    }
+  }
+
+  async handleSubmit(event) {
+    if (!this.form.checkValidity()) return;
+
+    event.preventDefault();
+
+    if (this.submitting) return;
+    this.submitting = true;
+    if (this.submitButton) {
+      this.submitButton.disabled = true;
+      this.submitButton.setAttribute("aria-busy", "true");
+    }
+
+    try {
+      const body = new FormData(this.form);
+      body.set("ajax", "1");
+      body.set("submitNewsletter", "1");
+
+      const response = await fetch(this.form.dataset.ajaxUrl, {
+        method: "POST",
+        body,
+        headers: {
+          "X-Requested-With": "XMLHttpRequest",
+          Accept: "application/json",
+        },
+      });
+
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+      const data = await response.json();
+      if (!data || typeof data.msg !== "string") {
+        throw new Error("Unexpected response");
+      }
+
+      this.showStatus(data.msg, Boolean(data.nw_error));
+
+      if (!data.nw_error && this.input) {
+        this.input.value = "";
+      }
+    } catch {
+      this.form.removeEventListener("submit", this.onSubmit);
+      this.form.submit();
+    } finally {
+      this.submitting = false;
+      if (this.submitButton) {
+        this.submitButton.disabled = false;
+        this.submitButton.removeAttribute("aria-busy");
+      }
+    }
+  }
+
+  showStatus(message, isError) {
+    if (!this.statusContainer) return;
+
+    const statusId = `${this.form.id || "emailsubscription"}-status`;
+    const alert = document.createElement("div");
+    alert.id = statusId;
+    alert.className = `alert ${isError ? "alert-error" : "alert-success"}`;
+    alert.setAttribute("role", isError ? "alert" : "status");
+    alert.tabIndex = -1;
+    alert.textContent = message;
+
+    this.statusContainer.replaceChildren(alert);
+
+    if (this.input) {
+      if (isError) {
+        this.input.setAttribute("aria-invalid", "true");
+        this.input.setAttribute("aria-describedby", statusId);
+      } else {
+        this.input.removeAttribute("aria-invalid");
+        this.input.removeAttribute("aria-describedby");
+      }
+    }
+
+    alert.focus({ preventScroll: true });
+  }
+}
+
+customElements.define("ks-newsletter-form", KsNewsletterForm);
+

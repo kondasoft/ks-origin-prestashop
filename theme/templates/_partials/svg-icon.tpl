@@ -156,4 +156,74 @@
   <svg aria-hidden="true" class="svg-icon svg-icon-pause" width="{$size}" height="{$size}" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path d="M6 4h2v12H6zM12 4h2v12h-2z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
   </svg>
+{elseif $icon == 'truck'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-truck" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M10 17h4V5H2v12h3m15 0h2v-5l-3-4h-5v9h1" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+    <circle cx="7.5" cy="17.5" r="2.5" stroke="currentColor" stroke-width="{$stroke}"></circle>
+    <circle cx="17.5" cy="17.5" r="2.5" stroke="currentColor" stroke-width="{$stroke}"></circle>
+  </svg>
+{elseif $icon == 'refresh'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-refresh" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 4v5h5M4 13a8.1 8.1 0 0 0 15.5 2m.5 5v-5h-5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+  </svg>
+{elseif $icon == 'credit-card'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-credit-card" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="1" y="4" width="22" height="16" rx="2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></rect>
+    <path d="M1 10h22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+  </svg>
+{elseif $icon == 'award'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-award" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="12" cy="8" r="7" stroke="currentColor" stroke-width="{$stroke}"></circle>
+    <path d="m8.21 13.89-1.21 8 5-3 5 3-1.21-8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+  </svg>
+{elseif $icon == 'gift'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-gift" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M20 12v10H4V12M2 7h20v5H2Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+    <path d="M12 22V7m0 0H7.5A2.5 2.5 0 1 1 10 4.5C10 7 12 7 12 7Zm0 0h4.5A2.5 2.5 0 1 0 14 4.5C14 7 12 7 12 7Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+  </svg>
+{elseif $icon == 'heart'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-heart" width="{$size}" height="{$size}" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M10 17 3.5 10.5C-1 6 5.5 0 10 5c4.5-5 11 1 6.5 5.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+  </svg>
+{elseif $icon == 'star-outline'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-star-outline" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+  </svg>
+{elseif $icon == 'clock'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-clock" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="{$stroke}"></circle>
+    <path d="M12 6v6l4 2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+  </svg>
+{elseif $icon == 'phone'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-phone" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+  </svg>
+{elseif $icon == 'mail'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-mail" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+    <path d="m22 6-10 7L2 6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+  </svg>
+{elseif $icon == 'help-circle'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-help-circle" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="{$stroke}"></circle>
+    <path d="M9.09 9a3 3 0 1 1 5.83 1c0 2-3 2-3 4m.08 4h.01" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+  </svg>
+{elseif $icon == 'file-text'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-file-text" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M16 13H8M16 17H8M10 9H8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+  </svg>
+{elseif $icon == 'list'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-list" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+  </svg>
+{elseif $icon == 'ruler'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-ruler" width="{$size}" height="{$size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <g transform="rotate(45 12 12)">
+      <path d="m16 2 6 6L8 22l-6-6Zm-8.5 8.5 2 2m1-5 2 2m1-5 2 2m-11 7 2 2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="{$stroke}"></path>
+    </g>
+  </svg>
+{elseif $icon == 'send'}
+  <svg aria-hidden="true" class="svg-icon svg-icon-send" width="{$size}" height="{$size}" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M28 61v151.065l323.045 43.821L28 299.524V451l455.555-195L28 61Z" fill="currentColor"></path>
+  </svg>
 {/if}
