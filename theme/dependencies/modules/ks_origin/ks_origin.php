@@ -17,6 +17,9 @@
  *   pages (actionFrontControllerSetMedia).
  * - KsOriginCartCrossSelling: the Cross-selling module's product data for the cart carousel.
  * - KsOriginProductCard: what the product card needs and PrestaShop doesn't give it.
+ * - KsOriginProductReviews: the Product Comments module's review posts checked for valid ratings
+ *   (actionFrontControllerInitBefore), and Cross-selling's cached product rows cleared when
+ *   reviews change (actionFrontControllerSetMedia).
  * - KsOriginRichText: the HTML5 elements the theme's rich text styles, kept by PrestaShop's HTML
  *   Purifier (actionModifyHtmlPurifierConfig).
  */
@@ -35,6 +38,7 @@ require_once __DIR__ . '/classes/KsOriginFooterDefaults.php';
 require_once __DIR__ . '/classes/KsOriginFooterSettings.php';
 require_once __DIR__ . '/classes/KsOriginProductCard.php';
 require_once __DIR__ . '/classes/KsOriginProductCardSettings.php';
+require_once __DIR__ . '/classes/KsOriginProductReviews.php';
 require_once __DIR__ . '/classes/KsOriginRichText.php';
 
 use PrestaShop\PrestaShop\Core\Module\WidgetInterface;
@@ -53,11 +57,22 @@ class Ks_Origin extends Module implements WidgetInterface
         KsOriginFooterSettings::class,
     ];
 
+    /**
+     * The hooks the module needs, registered on install and by upgrade/upgrade-0.2.0.php.
+     */
+    public const HOOKS = [
+        'actionFrontControllerInitBefore',
+        'actionFrontControllerSetVariables',
+        'actionFrontControllerSetMedia',
+        'actionPresentProductListing',
+        'actionModifyHtmlPurifierConfig',
+    ];
+
     public function __construct()
     {
         $this->name = 'ks_origin';
         $this->tab = 'front_office_features';
-        $this->version = '0.1.0';
+        $this->version = '0.2.0';
         $this->author = 'KondaSoft';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -76,7 +91,7 @@ class Ks_Origin extends Module implements WidgetInterface
 
     public function install()
     {
-        if (!parent::install() || !$this->registerHook(['actionFrontControllerSetVariables', 'actionFrontControllerSetMedia', 'actionPresentProductListing', 'actionModifyHtmlPurifierConfig'])) {
+        if (!parent::install() || !$this->registerHook(self::HOOKS)) {
             return false;
         }
 
@@ -94,6 +109,8 @@ class Ks_Origin extends Module implements WidgetInterface
         foreach (self::SETTINGS as $settings) {
             $settings::deleteAll();
         }
+
+        Configuration::deleteByName(KsOriginProductReviews::FINGERPRINT_KEY);
 
         return parent::uninstall();
     }
@@ -175,11 +192,22 @@ class Ks_Origin extends Module implements WidgetInterface
     }
 
     /**
-     * Gives module pages the My account files (see KsOriginAssets::registerModuleAccountAssets()).
+     * Refuses review posts with invalid ratings (see KsOriginProductReviews::checkPost()).
+     */
+    public function hookActionFrontControllerInitBefore(array $params): void
+    {
+        KsOriginProductReviews::checkPost($this, $params['controller'] ?? null);
+    }
+
+    /**
+     * Gives module pages the My account files (see KsOriginAssets::registerModuleAccountAssets())
+     * and, on product pages, clears Cross-selling's cached rows after reviews changed (see
+     * KsOriginProductReviews::refreshCrossSellingCache()).
      */
     public function hookActionFrontControllerSetMedia(): void
     {
         KsOriginAssets::registerModuleAccountAssets($this->context);
+        KsOriginProductReviews::refreshCrossSellingCache($this->context);
     }
 
     /**

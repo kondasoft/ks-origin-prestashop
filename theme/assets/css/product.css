@@ -5,7 +5,8 @@
   image gallery next to the details (its full-screen viewer is in product-lazy.css), the
   breadcrumb and title, price, options, quantity and Add to cart, stock status, pack contents,
   quantity discounts, customization, the back-in-stock alert, reassurance, collapsible panels,
-  and the related products below. Loads on product pages (config/theme.yml). The two-column layout starts at 1200px.
+  and the reviews and related products below. Loads on product pages (config/theme.yml). The
+  two-column layout starts at 1200px.
 */
 
 
@@ -370,8 +371,23 @@
   margin: 0 0 0.5rem;
 }
 
+/* A link to the reviews (product.js scrolls there) */
 .product-main-rating {
   margin-bottom: 1rem;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--border-radius);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: opacity 200ms ease-out;
+}
+
+.product-main-rating:hover {
+  opacity: 0.8;
+}
+
+.product-main-rating:focus-visible {
+  outline-color: currentcolor;
 }
 
 
@@ -867,4 +883,287 @@
   margin: 0.25em 0 0;
   color: rgb(var(--color-text) / 0.7);
   font-size: var(--fs-sm);
+}
+
+
+/* Product Comments reviews (modules/productcomments/): the list (title, average rating, reviews,
+   pages) and the review form, or a sign-in panel, in an outlined panel below it, or beside it
+   from 1200px. Without reviews, one centered column: the title and "No reviews yet." above the
+   form. */
+ks-product-reviews {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem 3.75rem;
+  align-items: start;
+  margin-top: clamp(2.75rem, 5vw, 3.75rem);
+}
+
+ks-product-reviews:has([data-has-reviews="false"]) {
+  max-width: 40rem;
+  margin-inline: auto;
+}
+
+ks-product-reviews:has([data-has-reviews="false"]) .product-reviews-header {
+  justify-items: center;
+  text-align: center;
+}
+
+@media (min-width: 1200px) {
+  ks-product-reviews:has(> .product-review-panel):has([data-has-reviews="true"]) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+/* Beside the list, the panel stays in view while the list scrolls, below the header while it
+   shows. Only on screens tall enough for all of the form. */
+@media (min-width: 1200px) and (min-height: 56rem) {
+  .product-review-panel {
+    position: sticky;
+    top: 1rem;
+    transition: top 300ms ease-out;
+  }
+
+  body:has(.header[data-header-behavior="sticky"]) .product-review-panel,
+  body:has(.header[data-header-behavior="reveal"]:not(.header-hidden)) .product-review-panel {
+    top: calc(var(--header-height, 0px) + 1rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-review-panel {
+    transition: none;
+  }
+}
+
+/* The rating below the product title links here (product.js scrolls to it). */
+.product-reviews {
+  scroll-margin-top: calc(var(--header-height, 0px) + 1rem);
+  outline: none;
+}
+
+.product-reviews-header {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.product-reviews-header h2,
+.product-reviews-empty,
+.product-review :is(h3, p) {
+  margin: 0;
+}
+
+.product-reviews-empty {
+  color: rgb(var(--color-text) / 0.7);
+}
+
+.product-review-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.product-review {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.25rem 0;
+  border-top: 1px var(--divider-style) rgb(var(--color-text) / var(--border-opacity));
+  overflow-wrap: anywhere;
+}
+
+.product-review-title {
+  font-size: var(--fs-md);
+}
+
+.product-review-content {
+  white-space: pre-wrap;
+}
+
+.product-review-meta,
+.product-review-actions,
+.product-review-notice {
+  font-size: var(--fs-sm);
+  color: rgb(var(--color-text) / 0.7);
+}
+
+.product-review-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+}
+
+/* "Helpful? Yes (2) No (0)" and Report */
+.product-review-actions,
+.product-review-usefulness {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+
+.product-review-actions {
+  column-gap: 1.5rem;
+}
+
+.product-review-action {
+  min-height: 1.5rem;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: 0;
+  border-radius: var(--border-radius);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  cursor: pointer;
+  transition: color 200ms ease-out;
+}
+
+.product-review-action:hover,
+.product-review-action[aria-pressed="true"] {
+  color: rgb(var(--color-text));
+}
+
+.product-review-action[aria-pressed="true"] {
+  font-weight: 600;
+}
+
+.product-review-action[aria-disabled="true"] {
+  color: inherit;
+  cursor: default;
+}
+
+.product-review-action:focus-visible {
+  outline-color: currentcolor;
+}
+
+.product-review-notice a {
+  color: inherit;
+}
+
+/* Previous and Next at the sides, the page number between them */
+.product-review-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-top: 1rem;
+}
+
+/* The review form, or the sign-in panel */
+.product-review-panel {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px var(--divider-style) rgb(var(--color-text) / var(--border-opacity));
+  border-radius: var(--border-radius);
+}
+
+.product-review-panel-title {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+
+.product-review-panel > p {
+  margin: 0;
+}
+
+.product-review-panel > .btn {
+  justify-self: start;
+}
+
+.product-review-form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+/* The grid's gap spaces the fields, the GDPR consent included. */
+.product-review-form > .field {
+  margin: 0;
+}
+
+.product-review-criterion {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.product-review-criterion legend {
+  padding: 0;
+}
+
+.product-review-criterion legend + .product-review-stars {
+  margin-top: -0.25rem;
+}
+
+/* Star controls: outlined stars that fill up to the chosen one. While the pointer is over them,
+   they fill up to the hovered star instead, which gets a light background. The first star lines
+   up with the label above. */
+/* No gap between the stars, so moving the pointer across them keeps a star hovered. */
+.product-review-stars {
+  display: flex;
+  margin-left: -0.375rem;
+}
+
+.product-review-stars label {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: rgb(var(--color-text) / 0.45);
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  transition: color 150ms ease-out, background-color 150ms ease-out;
+}
+
+.product-review-stars polygon {
+  fill: transparent;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  transition: fill 150ms ease-out;
+}
+
+.product-review-stars label:is(:has(input:checked), :has(~ label input:checked)) {
+  color: rgb(var(--color-text));
+}
+
+.product-review-stars label:is(:has(input:checked), :has(~ label input:checked)) polygon {
+  fill: currentcolor;
+}
+
+@media (hover: hover) {
+  .product-review-stars:hover label:has(input) {
+    color: rgb(var(--color-text) / 0.45);
+  }
+
+  .product-review-stars:hover label:has(input) polygon {
+    fill: transparent;
+  }
+
+  .product-review-stars label:is(:hover, :has(~ label:hover)) {
+    color: rgb(var(--color-text));
+  }
+
+  .product-review-stars label:is(:hover, :has(~ label:hover)) polygon {
+    fill: currentcolor;
+  }
+
+  .product-review-stars label:hover {
+    background-color: rgb(var(--color-text) / 0.06);
+  }
+}
+
+.product-review-stars label:has(input:focus-visible) {
+  outline: 2px solid currentcolor;
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-review-stars label,
+  .product-review-stars polygon {
+    transition: none;
+  }
 }

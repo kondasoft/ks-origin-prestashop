@@ -3,7 +3,7 @@
  * breadcrumb, brand, title, rating, price, customization, options, pack contents, quantity
  * discounts, quantity, Add to cart and Buy it now with the stock status, modules' additional
  * info, the reassurance hook, the description, details, data sheet, attachments, and modules'
- * extra tabs in collapsible panels, and the Share button. Below them, the accessories (Catalog >
+ * extra tabs in collapsible panels, and the Share button. Below them, reviews, the accessories (Catalog >
  * Products > Options > Related products) and the modules on displayFooterProduct (such as
  * products from the same category and recently viewed products), each a carousel of product cards
  * (product-list-section.tpl). From 1200px the images column stays in view while the details
@@ -72,16 +72,20 @@
         </div>
       {/block}
 
-      {* The Product Comments module's average rating and number of reviews, once the product has
-         a review. *}
+      {* The Product Comments module's average rating and number of reviews, a link to the reviews.
+         Hidden until the product has a review; <ks-product-reviews> shows and updates it when a
+         review is published right away (without moderation). *}
       {block name='product_rating'}
-        {if !empty($product.productComments.nbComments)}
+        {$review_summary = $product.productComments|default:null}
+        {if $review_summary}
           {include
             file='_partials/product-rating.tpl'
-            rating=$product.productComments.averageRating
-            count=$product.productComments.nbComments
+            rating=$review_summary.averageRating|default:0
+            count=$review_summary.nbComments|default:0
             count_style='detailed'
             class='product-main-rating'
+            href='#product-reviews'
+            hidden=!$review_summary.nbComments
           }
         {/if}
       {/block}
@@ -231,6 +235,15 @@
     </div>
   </div>
 
+  {* Product Comments' reviews (theme/modules/productcomments/): the list beside the review form
+     from 1200px, loaded and submitted by <ks-product-reviews> (assets/js/product.js). *}
+  {block name='product_reviews'}
+    {capture name='product_reviews'}{hook h='displayFooterProduct' mod='productcomments' product=$product}{/capture}
+    {if $smarty.capture.product_reviews|trim}
+      <ks-product-reviews>{$smarty.capture.product_reviews nofilter}</ks-product-reviews>
+    {/if}
+  {/block}
+
   {block name='product_accessories'}
     {include
       file='catalog/_partials/product-list-section.tpl'
@@ -242,9 +255,9 @@
     }
   {/block}
 
-  {* Product Comments is left out: its reviews list and review form need the module's own script,
-     which the storefront doesn't load (_partials/javascript.tpl). *}
   {block name='product_footer'}
-    {hook h='displayFooterProduct' product=$product category=$category excl='productcomments'}
+    {if Hook::getHookModuleExecList('displayFooterProduct')}
+      {hook h='displayFooterProduct' product=$product category=$category excl='productcomments'}
+    {/if}
   {/block}
 {/block}

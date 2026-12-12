@@ -9,6 +9,8 @@
     options still choose the combination added to the cart.
   - <ks-product-options>: the filled block that slides to the chosen option button.
   - <ks-mail-alert-form>: the back-in-stock alert of a sold-out combination (ps_emailalerts).
+  - <ks-product-reviews>: the Product Comments reviews: pages, the review form, helpful votes,
+    and abuse reports; and the rating below the title, which scrolls to them.
 
   Add to cart and Buy it now are in cart.js.
 */
@@ -863,3 +865,365 @@ class KsMailAlertForm extends HTMLElement {
 }
 
 customElements.define("ks-mail-alert-form", KsMailAlertForm);
+
+
+/*
+  Product Comments reviews (modules/productcomments/): loads each page of reviews from the module's
+  list endpoint, sends the review form, and sends "Was this review helpful?" votes and abuse
+  reports, which need a signed-in customer (guests get a sign-in link in the review instead).
+  After a review published right away (without moderation), it updates the average rating here
+  and below the product title, and shows the rating if it was the first review.
+*/
+class KsProductReviews extends HTMLElement {
+  connectedCallback() {
+    this.section = this.querySelector("[data-review-list-url]");
+    if (!this.section) return;
+
+    this.items = this.querySelector("[data-review-items]");
+    this.template = this.querySelector("[data-review-template]");
+    this.signInTemplate = this.querySelector("[data-review-sign-in]");
+    this.pagination = this.querySelector("[data-review-pagination]");
+    this.pageButtons = [...this.querySelectorAll("[data-review-page-step]")];
+    this.failure = this.querySelector("[data-review-load-failure]");
+    this.announcer = this.querySelector("[data-review-announcer]");
+    this.reportDialog = this.querySelector("#product-review-report-dialog")?.closest("ks-dialog");
+    this.form = this.querySelector("[data-review-form]");
+    this.decoder = document.createElement("template");
+    this.signedIn = this.section.dataset.signedIn === "true";
+    this.page = 1;
+    this.requestedPage = 1;
+    this.controller = new AbortController();
+    const { signal } = this.controller;
+
+    this.pageButtons.forEach((button) => button.addEventListener("click", () => {
+      if (button.getAttribute("aria-disabled") !== "true") {
+        this.load(this.page + Number(button.dataset.reviewPageStep), { scroll: true });
+      }
+    }, { signal }));
+    this.querySelector("[data-review-retry]").addEventListener("click", () => {
+      this.load(this.requestedPage, { scroll: this.requestedScroll });
+    }, { signal });
+
+    // Runs before <ks-dialog>'s listener on the document, which opens the report dialog.
+    this.items.addEventListener("click", (event) => {
+      const vote = event.target.closest("[data-review-vote]");
+      const report = event.target.closest("[data-review-report]");
+
+      if (vote) this.vote(vote);
+      if (report) this.startReport(report);
+    }, { signal });
+    this.querySelector("[data-review-report-confirm]")?.addEventListener("click", () => this.report(), { signal });
+
+    if (this.form) {
+      this.form.addEventListener("submit", (event) => this.submit(event), { signal });
+      this.form.addEventListener("input", (event) => this.checkLength(event.target), { signal });
+    }
+
+    this.querySelector("[data-review-load-message]").textContent = this.section.dataset.reviewLoadError;
+    if (this.section.dataset.hasReviews === "true") this.load(1);
+  }
+
+  disconnectedCallback() {
+    this.controller?.abort();
+    this.loadController?.abort();
+  }
+
+  // Loads a page of reviews. From Previous and Next (scroll), the page then goes back up to the
+  // reviews' title when it is above the screen, and keyboard focus moves there.
+  async load(page, { scroll = false } = {}) {
+    this.loadController?.abort();
+    const controller = new AbortController();
+    this.loadController = controller;
+
+    this.requestedPage = page;
+    this.requestedScroll = scroll;
+    this.section.setAttribute("aria-busy", "true");
+    this.failure.hidden = true;
+
+    try {
+      const url = new URL(this.section.dataset.reviewListUrl, window.location.href);
+      url.searchParams.set("page", page);
+      const response = await fetch(url, { signal: controller.signal });
+      if (!response.ok) throw new Error();
+
+      const { comments, comments_nb: count, comments_per_page: perPage } = await response.json();
+      const totalPages = Math.max(1, Math.ceil(count / Math.max(1, Number(perPage) || 1)));
+      if (controller.signal.aborted) return;
+      if (page > totalPages) return this.load(totalPages, { scroll });
+
+      this.items.replaceChildren(...comments.map((comment) => this.renderReview(comment)));
+      this.querySelector("[data-review-empty]").hidden = Number(count) > 0;
+      this.page = page;
+      this.pagination.hidden = totalPages === 1;
+      this.querySelector("[data-review-page]").textContent = this.section.dataset.reviewPageLabel
+        .replace("%page%", page).replace("%total%", totalPages);
+
+      this.pageButtons.forEach((button) => {
+        const destination = page + Number(button.dataset.reviewPageStep);
+        button.setAttribute("aria-disabled", String(destination < 1 || destination > totalPages));
+      });
+
+      if (scroll) {
+        const topOffset = parseFloat(getComputedStyle(this.section).scrollMarginTop) || 0;
+
+        if (this.section.getBoundingClientRect().top < topOffset) scrollBelowHeader(this.section);
+        if (!this.section.hasAttribute("tabindex")) this.section.setAttribute("tabindex", "-1");
+        this.section.focus({ preventScroll: true });
+      }
+    } catch {
+      if (!controller.signal.aborted) this.failure.hidden = false;
+    } finally {
+      if (this.loadController === controller) this.section.removeAttribute("aria-busy");
+    }
+  }
+
+  renderReview(review) {
+    const item = this.template.content.cloneNode(true);
+    const rating = item.querySelector(".product-rating");
+    const grade = this.roundRating(review.grade);
+
+    item.querySelector("[data-review-id]").dataset.reviewId = review.id_product_comment;
+    rating.style.setProperty("--product-rating-percentage", `${grade * 20}%`);
+    rating.querySelector(".visually-hidden").textContent = this.section.dataset.reviewRatingLabel.replace("%rating%", grade);
+
+    // Product Comments encodes user text as HTML entities. Decode in an inert template and
+    // write text nodes so review content never becomes markup in the storefront.
+    for (const [key, value] of [["title", review.title], ["content", review.content], ["author", review.customer_name]]) {
+      const field = item.querySelector(`[data-review-${key}]`);
+      field.textContent = this.decode(value);
+      field.hidden = !field.textContent;
+    }
+    item.querySelector("[data-review-date]").textContent = review.date_add;
+    this.setVotes(item, review.usefulness, review.total_usefulness);
+
+    return item;
+  }
+
+  // Yes and No counts: the module gives the helpful votes and the total.
+  setVotes(review, helpful, total) {
+    const [yes, no] = review.querySelectorAll("[data-review-vote-count]");
+    if (!yes) return;
+
+    yes.textContent = Number(helpful) || 0;
+    no.textContent = Math.max(0, (Number(total) || 0) - (Number(helpful) || 0));
+  }
+
+  async vote(button) {
+    const review = button.closest("[data-review-id]");
+    if (!this.signedIn) return this.notify(review, this.signInTemplate.content.cloneNode(true));
+    if (button.getAttribute("aria-pressed") === "true" || review.hasAttribute("aria-busy")) return;
+
+    review.setAttribute("aria-busy", "true");
+    try {
+      const result = await this.post(this.section.dataset.reviewUsefulnessUrl, {
+        id_product_comment: review.dataset.reviewId,
+        usefulness: button.dataset.reviewVote,
+      });
+      if (!result.success) return this.notify(review, this.errorText(result));
+
+      this.setVotes(review, result.usefulness, result.total_usefulness);
+      review.querySelectorAll("[data-review-vote]").forEach((vote) => {
+        vote.setAttribute("aria-pressed", String(vote === button));
+      });
+      this.notify(review, this.section.dataset.reviewVoted);
+    } catch {
+      if (!this.controller.signal.aborted) this.notify(review, this.section.dataset.reviewActionError);
+    } finally {
+      review.removeAttribute("aria-busy");
+    }
+  }
+
+  // Signed-in customers confirm in the dialog its data-toggle opens; guests get the sign-in link.
+  startReport(button) {
+    const review = button.closest("[data-review-id]");
+
+    if (!this.signedIn) {
+      this.notify(review, this.signInTemplate.content.cloneNode(true));
+    } else if (button.getAttribute("aria-disabled") !== "true") {
+      this.reportTarget = review;
+    }
+  }
+
+  async report() {
+    const review = this.reportTarget;
+    const confirmButton = this.querySelector("[data-review-report-confirm]");
+    if (!review || confirmButton.disabled) return;
+
+    confirmButton.disabled = true;
+    try {
+      const result = await this.post(this.section.dataset.reviewReportUrl, { id_product_comment: review.dataset.reviewId });
+      this.reportDialog.close();
+      if (!result.success) return this.notify(review, this.errorText(result));
+
+      // Kept focusable, as focus returns to it when the dialog closes.
+      const button = review.querySelector("[data-review-report]");
+      button.textContent = button.dataset.reviewReportedLabel;
+      button.setAttribute("aria-disabled", "true");
+      button.removeAttribute("data-toggle");
+      button.removeAttribute("aria-haspopup");
+      button.removeAttribute("aria-expanded");
+      this.notify(review, this.section.dataset.reviewReported);
+    } catch {
+      if (this.controller.signal.aborted) return;
+      this.reportDialog.close();
+      this.notify(review, this.section.dataset.reviewActionError);
+    } finally {
+      confirmButton.disabled = false;
+      this.reportTarget = null;
+    }
+  }
+
+  async submit(event) {
+    event.preventDefault();
+    if (this.form.hasAttribute("aria-busy")) return;
+
+    const button = this.form.querySelector('[type="submit"]');
+    const error = this.form.querySelector("[data-review-form-error]");
+    const success = this.form.querySelector("[data-review-form-success]");
+    this.form.setAttribute("aria-busy", "true");
+    button.disabled = true;
+    error.hidden = true;
+    success.hidden = true;
+
+    try {
+      const response = await fetch(this.form.action, {
+        method: "POST",
+        body: new FormData(this.form),
+        signal: this.controller.signal,
+        headers: { "X-Requested-With": "XMLHttpRequest" },
+      });
+      if (!response.ok) throw new Error();
+
+      const result = await response.json();
+      if (!result.success) {
+        error.textContent = this.errorText(result, this.form.dataset.reviewError);
+        error.hidden = false;
+        return;
+      }
+
+      this.form.reset();
+      success.textContent = this.form.dataset.reviewSuccessMessage;
+      success.hidden = false;
+      this.announce(success.textContent);
+
+      if (this.form.dataset.reviewModerated === "false") {
+        this.addToSummary(Number(result.product_comment?.grade) || 0);
+        this.load(1);
+      }
+    } catch {
+      if (this.controller.signal.aborted) return;
+      error.textContent = this.form.dataset.reviewError;
+      error.hidden = false;
+    } finally {
+      this.form.removeAttribute("aria-busy");
+      button.disabled = false;
+    }
+  }
+
+  // Adds a published review's rating to the average, here and below the product title.
+  addToSummary(grade) {
+    const { dataset } = this.section;
+    const count = (Number(dataset.reviewCount) || 0) + 1;
+    const average = ((Number(dataset.averageGrade) || 0) * (count - 1) + grade) / count;
+    const rating = this.roundRating(average);
+    const label = (count === 1 ? dataset.reviewSummaryOne : dataset.reviewSummaryOther)
+      .replace("%rating%", rating).replace("%count%", count);
+
+    dataset.reviewCount = count;
+    dataset.averageGrade = average;
+    dataset.hasReviews = "true";
+
+    document.querySelectorAll(".product-main-rating, .product-reviews-summary").forEach((summary) => {
+      summary.style.setProperty("--product-rating-percentage", `${rating * 20}%`);
+      summary.querySelector(".product-rating-count").textContent = label;
+      summary.hidden = false;
+    });
+  }
+
+  // The module's name and title fields allow 64 bytes, fewer characters with accented letters.
+  checkLength(field) {
+    if (!field.dataset.maxBytes) return;
+
+    const tooLong = new TextEncoder().encode(field.value).length > Number(field.dataset.maxBytes);
+    field.setCustomValidity(tooLong ? this.form.dataset.reviewTooLong : "");
+  }
+
+  async post(url, data) {
+    const response = await fetch(url, {
+      method: "POST",
+      body: new URLSearchParams(data),
+      signal: this.controller.signal,
+      headers: { "X-Requested-With": "XMLHttpRequest" },
+    });
+    if (!response.ok) throw new Error();
+
+    return response.json();
+  }
+
+  // Shows a message (text, or the sign-in link) below a review and reads it to screen readers.
+  notify(review, message) {
+    const notice = review.querySelector("[data-review-notice]");
+
+    notice.replaceChildren(message);
+    notice.hidden = false;
+    this.announce(notice.textContent.trim());
+  }
+
+  // Emptied first, so the same message twice is read twice.
+  announce(message) {
+    this.announcer.textContent = "";
+    window.setTimeout(() => { this.announcer.textContent = message; }, 100);
+  }
+
+  // The module's error messages can hold links (to sign in); only their text is shown.
+  errorText(result, fallback = this.section.dataset.reviewActionError) {
+    const detail = Array.isArray(result.errors) ? result.errors.join(" ") : result.error;
+    return this.decode(detail).trim() || fallback;
+  }
+
+  roundRating(value) {
+    return Math.round(Math.min(5, Math.max(0, Number(value) || 0)) * 10) / 10;
+  }
+
+  decode(value) {
+    this.decoder.innerHTML = value ?? "";
+    return this.decoder.content.textContent;
+  }
+}
+
+customElements.define("ks-product-reviews", KsProductReviews);
+
+
+/*
+  Scrolls the page to an element. The page glides there, unless the shopper prefers reduced motion,
+  and stops below the header when the header stays in view: always with a sticky header, and with
+  a reveal header only when scrolling up (it hides while the page scrolls down).
+*/
+function scrollBelowHeader(target) {
+  const header = document.querySelector(".header[data-header-behavior]");
+  const behavior = header?.dataset.headerBehavior;
+  const top = target.getBoundingClientRect().top + window.scrollY;
+  const headerInView = behavior === "sticky" || (behavior === "reveal" && top < window.scrollY);
+  const offset = (headerInView ? header.offsetHeight : 0) + 16;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  window.scrollTo({ top: Math.max(0, top - offset), behavior: reduceMotion ? "auto" : "smooth" });
+}
+
+
+/*
+  The rating below the product title links to the reviews and scrolls there (scrollBelowHeader()).
+  Keyboard focus moves to the reviews, as following the link would.
+*/
+document.addEventListener("click", (event) => {
+  const link = event.target.closest('a.product-main-rating[href^="#"]');
+  const target = link && document.getElementById(link.hash.slice(1));
+  if (!target) return;
+
+  event.preventDefault();
+  scrollBelowHeader(target);
+  window.history.pushState(null, "", link.hash);
+
+  if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+  target.focus({ preventScroll: true });
+});
