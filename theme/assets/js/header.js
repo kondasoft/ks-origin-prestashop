@@ -1,7 +1,7 @@
 /*
   KS Origin header script
 
-  The desktop menu and the mobile menu of the site header (_partials/header.tpl). PrestaShop loads
+  The search drawer and desktop and mobile menus of the site header (_partials/header.tpl). PrestaShop loads
   it on every page, after theme.js (config/theme.yml).
 */
 
@@ -461,3 +461,114 @@ customElements.define("ks-mobile-menu", KsMobileMenu);
     header.classList.remove("header-hidden");
   });
 })();
+
+
+/*
+  Header product search. Only suggestions use AJAX. Enter in the input and View all results
+  use the ordinary GET form, including when the suggestion request fails; a query of only
+  spaces isn't submitted. Closing the drawer clears the query and suggestions.
+*/
+class KsPredictiveSearch extends HTMLElement {
+  connectedCallback() {
+    this.form = this.querySelector("form");
+    this.input = this.form.elements.s;
+    this.clear = this.querySelector(".search-clear");
+    this.results = this.querySelector("#search-suggestions");
+    this.status = this.querySelector('[role="status"]');
+    this.loading = this.querySelector(".search-loading");
+    this.footer = this.querySelector(".dialog-footer");
+    this.controller = new AbortController();
+    const { signal } = this.controller;
+
+    this.input.addEventListener("input", () => this.update(), { signal });
+    this.clear.addEventListener("click", () => {
+      this.input.value = "";
+      this.update();
+      this.input.focus();
+    }, { signal });
+    this.form.addEventListener("submit", (event) => {
+      this.input.value = this.input.value.trim();
+      if (this.input.value) return;
+
+      event.preventDefault();
+      this.update();
+      this.input.focus();
+    }, { signal });
+    this.closest("dialog")?.addEventListener("close", () => {
+      this.input.value = "";
+      this.update();
+    }, { signal });
+    this.addEventListener("keydown", (event) => this.navigate(event), { signal });
+  }
+
+  disconnectedCallback() {
+    this.controller.abort();
+    this.cancel();
+  }
+
+  cancel() {
+    clearTimeout(this.timer);
+    this.request?.abort();
+  }
+
+  update() {
+    this.cancel();
+    const query = this.input.value.trim();
+    this.clear.hidden = !this.input.value;
+    this.results.replaceChildren();
+    this.footer.hidden = true;
+    this.loading.hidden = true;
+    this.status.textContent = "";
+    if (query.length < Number(this.dataset.minLength)) return;
+
+    this.footer.hidden = false;
+    this.timer = setTimeout(() => this.search(query), 250);
+  }
+
+  async search(query) {
+    this.request = new AbortController();
+    const { signal } = this.request;
+    this.loading.hidden = false;
+    this.status.className = "visually-hidden";
+    this.status.textContent = this.dataset.loading;
+
+    try {
+      const response = await fetch(this.form.action, {
+        method: "POST",
+        body: new URLSearchParams({ ajax: "1", ks_predictive: "1", s: query, resultsPerPage: "4" }),
+        signal,
+      });
+      if (!response.ok) throw new Error(response.status);
+      const data = await response.json();
+      if (signal.aborted) return;
+      if (typeof data.rendered_products !== "string") throw new Error("Missing search results");
+
+      this.results.innerHTML = data.rendered_products;
+      // View all results stays for a failed request, but not when nothing matches.
+      const found = Boolean(this.results.querySelector("a"));
+      this.footer.hidden = !found;
+      this.status.className = found ? "visually-hidden" : "";
+      this.status.textContent = found ? this.dataset.found : this.dataset.empty;
+    } catch {
+      if (signal.aborted) return;
+      this.status.className = "";
+      this.status.textContent = this.dataset.error;
+    } finally {
+      if (!signal.aborted) this.loading.hidden = true;
+    }
+  }
+
+  // Keep native links and Tab order. Arrow Up from the first suggestion returns to the field.
+  navigate(event) {
+    if (event.isComposing || !["ArrowDown", "ArrowUp"].includes(event.key)) return;
+    const items = [this.input, ...this.results.querySelectorAll("a")];
+    const index = items.indexOf(event.target);
+    if (index < 0 || items.length === 1) return;
+
+    event.preventDefault();
+    const step = event.key === "ArrowDown" ? 1 : -1;
+    items[(index + step + items.length) % items.length].focus();
+  }
+}
+
+customElements.define("ks-predictive-search", KsPredictiveSearch);

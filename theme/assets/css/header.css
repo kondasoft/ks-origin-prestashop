@@ -425,3 +425,25 @@
 .cart-count-badge[data-item-count="0"] {
   display: none;
 }
+
+
+/* Search field shared by the header drawer and the search page */
+.product-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.product-search .input {
+  padding-right: 44px;
+}
+
+.product-search .icon-button {
+  position: absolute;
+  right: 2px;
+}
+
+#search-page-form {
+  max-width: 600px;
+  margin-bottom: 2rem;
+}

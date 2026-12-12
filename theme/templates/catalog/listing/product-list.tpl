@@ -48,7 +48,9 @@
       <p class="visually-hidden" role="status" data-facets-status></p>
     </ks-facets>
   {else}
-    <p class="listing-empty">{l s='No products available at the moment' d='Shop.Theme.Catalog'}</p>
+    {block name='product_list_empty'}
+      <p class="listing-empty">{l s='No products available at the moment' d='Shop.Theme.Catalog'}</p>
+    {/block}
   {/if}
 
   {block name='product_list_footer'}{/block}

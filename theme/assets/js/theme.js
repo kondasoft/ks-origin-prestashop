@@ -200,6 +200,9 @@ class KsDialog extends HTMLElement {
       const trigger = event.target.closest(`[data-toggle="${this.dialog.id}"]`);
 
       if (!trigger) return;
+      // A link trigger still opens its page in a new tab or window.
+      if (trigger.matches("a[href]") && (event.button !== 0 || event.metaKey || event.ctrlKey
+        || event.shiftKey || event.altKey)) return;
 
       event.preventDefault();
       this.dialog.open && !this.isClosing ? this.close() : this.open(trigger);

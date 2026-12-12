@@ -193,6 +193,7 @@ class Ks_Origin extends Module implements WidgetInterface
             'header' => KsOriginHeaderSettings::getVariables((int) $this->context->language->id),
             'product_card' => KsOriginProductCardSettings::getVariables(),
             'product_listing' => KsOriginProductListingSettings::getVariables(),
+            'search_min_length' => max(1, (int) Configuration::get('PS_SEARCH_MINWORDLEN')),
             'quick_view_version' => KsOriginAssets::getQuickViewVersion(),
         ];
     }

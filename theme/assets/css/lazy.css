@@ -936,3 +936,71 @@ ks-collapse.facet {
   font-size: 0.75rem;
   line-height: 1.4;
 }
+
+
+/* Predictive product search in the header drawer */
+ks-predictive-search {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+/* More specific than header.css's .product-search rules, which place one button. */
+ks-predictive-search .product-search .input {
+  padding-right: 84px;
+}
+
+ks-predictive-search .input::-webkit-search-cancel-button {
+  display: none;
+}
+
+ks-predictive-search .product-search .search-clear {
+  right: 42px;
+}
+
+ks-predictive-search .btn {
+  width: 100%;
+}
+
+ks-predictive-search [role="status"]:not(:empty, .visually-hidden) {
+  margin-top: 1rem;
+}
+
+.search-suggestion,
+.search-loading > div {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.search-suggestion img,
+.search-loading > div::before {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  border-radius: var(--border-radius);
+}
+
+.search-suggestion-price {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: var(--fs-sm);
+}
+
+.search-loading > div::before,
+.search-loading > div::after {
+  content: "";
+  background: rgb(var(--color-text) / 0.08);
+}
+
+.search-loading > div::after {
+  width: 55%;
+  height: 0.875rem;
+  box-shadow: 0 1.5rem rgb(var(--color-text) / 0.08);
+  transform: translateY(-0.75rem);
+}
