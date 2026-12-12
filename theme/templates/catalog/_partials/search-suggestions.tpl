@@ -1,21 +1,23 @@
-{** Compact product links for predictive search. The AJAX product array omits show_price,
-    so render prices here while the full product and its combination pricing are available. *}
+{** Compact product links for predictive search. Use the same stock, reviews and pricing
+    as listing cards while the full product data is available on the server. *}
 {foreach $products as $product}
   {$image = $product.cover|default:$urls.no_picture_image}
   <a class="search-suggestion" href="{$product.url}">
-    <img src="{$image.bySize.cart_default.url}" width="72" height="72" alt="">
+    {if $image}
+      <img src="{$image.bySize.cart_default.url}" width="80" height="80" alt="">
+    {/if}
 
-    <span>
-      {$product.name}
+    <div class="search-suggestion-details">
+      <span class="search-suggestion-title">{$product.name}</span>
+      {hook h='displayProductListReviews' product=$product}
+
       {if $product.show_price}
-        <span class="search-suggestion-price">
-          {if !empty($product.ks_origin.from_price)}
-            {l s='From %price%' d='Shop.Theme.Catalog' sprintf=['%price%' => $product.ks_origin.from_price.price]}
-          {else}
-            {$product.price}
-          {/if}
-        </span>
+        {include file='catalog/_partials/miniatures/product-price.tpl' product=$product}
       {/if}
-    </span>
+
+      {if !empty($product.ks_origin.sold_out)}
+        <span class="badge">{l s='Sold out' d='Shop.Theme.Catalog'}</span>
+      {/if}
+    </div>
   </a>
 {/foreach}

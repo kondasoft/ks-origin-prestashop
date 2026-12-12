@@ -103,6 +103,12 @@ a {
   color: inherit;
 }
 
+/* Keep component focus styles in control, including links that outline the whole card. */
+:where(a:focus-visible) {
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
+}
+
 /* The current page's link, in menus and lists (ps_mainmenu marks it "current") */
 a.active {
   color: rgb(var(--link-active-color, var(--color-accent)));

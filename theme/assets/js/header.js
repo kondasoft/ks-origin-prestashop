@@ -477,6 +477,8 @@ class KsPredictiveSearch extends HTMLElement {
     this.status = this.querySelector('[role="status"]');
     this.loading = this.querySelector(".search-loading");
     this.footer = this.querySelector(".dialog-footer");
+    this.viewAll = this.footer.querySelector("button");
+    this.defaultLabel = this.viewAll.textContent.trim();
     this.controller = new AbortController();
     const { signal } = this.controller;
 
@@ -516,6 +518,7 @@ class KsPredictiveSearch extends HTMLElement {
     const query = this.input.value.trim();
     this.clear.hidden = !this.input.value;
     this.results.replaceChildren();
+    this.viewAll.textContent = this.defaultLabel;
     this.footer.hidden = true;
     this.loading.hidden = true;
     this.status.textContent = "";
@@ -544,9 +547,18 @@ class KsPredictiveSearch extends HTMLElement {
       if (typeof data.rendered_products !== "string") throw new Error("Missing search results");
 
       this.results.innerHTML = data.rendered_products;
+      this.highlightMatches(query);
       // View all results stays for a failed request, but not when nothing matches.
       const found = Boolean(this.results.querySelector("a"));
       this.footer.hidden = !found;
+      // The drawer only previews four products. Pagination counts the full result set.
+      const total = Number(data.pagination?.total_items);
+      if (found && Number.isInteger(total) && total > 0) {
+        const count = total.toLocaleString(document.documentElement.lang || undefined);
+        this.viewAll.textContent = total === 1
+          ? this.viewAll.dataset.labelOne
+          : this.viewAll.dataset.labelOther.replace("%count%", count);
+      }
       this.status.className = found ? "visually-hidden" : "";
       this.status.textContent = found ? this.dataset.found : this.dataset.empty;
     } catch {
@@ -556,6 +568,25 @@ class KsPredictiveSearch extends HTMLElement {
     } finally {
       if (!signal.aborted) this.loading.hidden = true;
     }
+  }
+
+  // Match literal words, longest first, and keep both the query and product names as text.
+  highlightMatches(query) {
+    const words = query.split(/\s+/).sort((a, b) => b.length - a.length);
+    const pattern = words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+    const matches = new RegExp(`(${pattern})`, "giu");
+
+    this.results.querySelectorAll(".search-suggestion-title").forEach((title) => {
+      const parts = title.textContent.split(matches);
+      if (parts.length === 1) return;
+
+      title.replaceChildren(...parts.map((part, index) => {
+        if (index % 2 === 0) return part;
+        const mark = document.createElement("mark");
+        mark.textContent = part;
+        return mark;
+      }));
+    });
   }
 
   // Keep native links and Tab order. Arrow Up from the first suggestion returns to the field.

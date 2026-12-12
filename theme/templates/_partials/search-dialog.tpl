@@ -24,7 +24,13 @@
         <div id="search-suggestions"></div>
       </div>
       <div class="dialog-footer" hidden>
-        <button class="btn btn-accent-solid" type="submit" form="search-drawer-form">
+        <button
+          class="btn btn-accent-solid"
+          type="submit"
+          form="search-drawer-form"
+          data-label-one="{l s='View 1 result' d='Shop.Theme.Catalog'}"
+          data-label-other="{l s='View all %count% results' d='Shop.Theme.Catalog'}"
+        >
           {l s='View all results' d='Shop.Theme.Catalog'}
         </button>
       </div>
