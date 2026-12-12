@@ -7,7 +7,8 @@
  *
  * Each part is a class in classes/:
  * - KsOriginColorSettings, KsOriginTypographySettings, KsOriginLayoutSettings,
- *   KsOriginHeaderSettings, KsOriginSearchSettings, KsOriginProductCardSettings, KsOriginProductListingSettings, and
+ *   KsOriginHeaderSettings, KsOriginSearchSettings, KsOriginWishlistSettings,
+ *   KsOriginProductCardSettings, KsOriginProductListingSettings, and
  *   KsOriginFooterSettings: the settings panels of Modules > KS Origin > Configure (built on
  *   KsOriginSettings). Every template gets css_vars, typography, header, product_card, and
  *   product_listing under $modules.ks_origin; the theme's footer
@@ -46,6 +47,7 @@ require_once __DIR__ . '/classes/KsOriginProductReviews.php';
 require_once __DIR__ . '/classes/KsOriginRichText.php';
 require_once __DIR__ . '/classes/KsOriginSearch.php';
 require_once __DIR__ . '/classes/KsOriginSearchSettings.php';
+require_once __DIR__ . '/classes/KsOriginWishlistSettings.php';
 
 use PrestaShop\PrestaShop\Core\Module\WidgetInterface;
 
@@ -60,13 +62,14 @@ class Ks_Origin extends Module implements WidgetInterface
         KsOriginLayoutSettings::class,
         KsOriginHeaderSettings::class,
         KsOriginSearchSettings::class,
+        KsOriginWishlistSettings::class,
         KsOriginProductCardSettings::class,
         KsOriginProductListingSettings::class,
         KsOriginFooterSettings::class,
     ];
 
     /**
-     * The hooks the module needs, registered on install and by upgrade/upgrade-0.2.0.php.
+     * The hooks the module needs, registered on install and by the upgrade scripts.
      */
     public const HOOKS = [
         'actionFrontControllerInitBefore',
@@ -74,13 +77,14 @@ class Ks_Origin extends Module implements WidgetInterface
         'actionFrontControllerSetMedia',
         'actionPresentProductListing',
         'actionModifyHtmlPurifierConfig',
+        'displayOverrideTemplate',
     ];
 
     public function __construct()
     {
         $this->name = 'ks_origin';
         $this->tab = 'front_office_features';
-        $this->version = '0.6.0';
+        $this->version = '0.7.0';
         $this->author = 'KondaSoft';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -165,6 +169,10 @@ class Ks_Origin extends Module implements WidgetInterface
             return KsOriginAssets::getVariables($configuration);
         }
 
+        if ($hookName === 'ksOriginWishlists') {
+            return ['customer_lists' => KsOriginWishlistSettings::getLists($this->context)];
+        }
+
         if ($hookName === KsOriginSearch::WIDGET_HOOK) {
             return KsOriginSearch::getVariables($this->context);
         }
@@ -202,8 +210,24 @@ class Ks_Origin extends Module implements WidgetInterface
             'product_card' => KsOriginProductCardSettings::getVariables(),
             'product_listing' => KsOriginProductListingSettings::getVariables(),
             'search' => KsOriginSearchSettings::getVariables(),
+            'wishlist' => KsOriginWishlistSettings::getVariables(),
             'quick_view_version' => KsOriginAssets::getQuickViewVersion(),
         ];
+    }
+
+    /**
+     * blockwishlist 4 uses a relative filesystem path for this page. Select the module
+     * resource explicitly so Smarty finds the theme override even with a linked theme.
+     */
+    public function hookDisplayOverrideTemplate(array $params): string
+    {
+        if (($params['entity'] ?? '') === 'wishlist_product'
+            && $params['controller'] instanceof BlockWishlistViewModuleFrontController
+        ) {
+            return 'module:blockwishlist/views/templates/pages/products-list.tpl';
+        }
+
+        return '';
     }
 
     /**

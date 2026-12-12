@@ -1,6 +1,6 @@
 {**
  * Stock status, quantity, and Add to cart. Also rendered on its own by the product refresh
- * (js-product-add-to-cart). Nothing in catalog mode.
+ * (js-product-add-to-cart). In catalog mode, only the wishlist shortcut.
  *
  * The stock status is PrestaShop's availability message (Shop Parameters > Product Settings, or
  * the product's own labels), with a dot: green in stock, amber for the last items or when it can
@@ -13,8 +13,8 @@
  * cart URL (also when a required customization isn't saved yet). Buy it now, below them, adds the
  * product and goes straight to checkout (ks-buy-now in cart.js); it is disabled with Add to
  * cart. When PrestaShop refuses either (out of stock, below the minimum quantity), cart.js shows
- * its message in the alert below them (data-cart-error). displayProductActions (such as the
- * wishlist button) follows them.
+ * its message in the alert below them (data-cart-error). The wishlist shortcut follows them,
+ * with displayProductActions for other modules on the full product page.
  *
  * In Quick View (catalog/_partials/quickview.tpl) there is no Buy it now or displayProductActions,
  * and the quantity field's id starts with quick-view-, apart from the product page's.
@@ -121,9 +121,18 @@
 
       <p class="alert alert-with-icon alert-error product-cart-error" role="alert" data-cart-error hidden></p>
 
+      {if !empty($modules.ks_origin.wishlist.product)}
+        {include file='_partials/wishlist-button.tpl' placement='product' product=$product}
+      {/if}
       {if !$quick_view}
-        {hook h='displayProductActions' product=$product}
+        {hook h='displayProductActions' product=$product excl='blockwishlist'}
       {/if}
     {/block}
+  </div>
+{elseif !empty($modules.ks_origin.wishlist.product)}
+  {* Catalog mode has no cart, but shoppers can still save the combination. The wrapper keeps
+     the class the product refresh replaces, so the button follows the chosen combination. *}
+  <div class="product-add-to-cart js-product-add-to-cart">
+    {include file='_partials/wishlist-button.tpl' placement='product' product=$product}
   </div>
 {/if}

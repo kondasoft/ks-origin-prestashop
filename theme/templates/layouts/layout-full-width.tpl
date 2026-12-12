@@ -12,7 +12,7 @@
     {/block}
   </head>
 
-  <body id="{$page.page_name}" class="{$page.body_classes|classnames}">
+  <body id="{$page.page_name}" class="{$page.body_classes|classnames}"{if !empty($modules.ks_origin.wishlist.cards) && $page.page_name != 'checkout'} data-wishlist-cards{/if}>
     {hook h='displayAfterBodyOpeningTag'}
 
     <a class="skip-link" href="#main">{l s='Skip to main content' d='Shop.Theme.Global'}</a>
@@ -102,6 +102,10 @@
         </ks-quick-view>
       {/if}
     {/block}
+
+    {if !empty($modules.ks_origin.wishlist) && $page.page_name != 'checkout'}
+      {include file='_partials/wishlist-dialog.tpl'}
+    {/if}
 
     {block name='cart_drawer'}
       {if $show_cart_drawer}

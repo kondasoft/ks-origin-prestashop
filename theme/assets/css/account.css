@@ -28,12 +28,12 @@
   margin-top: 0;
 }
 
-/* Account menu: wrapping links below the title on phones and tablets, a sidebar from 1200px.
+/* Account menu: a scrolling row on phones and tablets, a sidebar from 1200px.
    Module links (displayCustomerAccount) without the theme's markup are direct links of the menu
    too. */
 .account-nav {
   display: flex;
-  flex-wrap: wrap;
+  min-width: 0;
   gap: 0.375rem;
   padding-bottom: 1rem;
   border-bottom: 1px var(--divider-style) rgb(var(--color-text) / var(--border-opacity));
@@ -68,6 +68,39 @@
 
 .account-nav-link .svg-icon {
   flex-shrink: 0;
+}
+
+/* Leave room for the focus outline and fade only edges with more links beyond them. */
+@media (max-width: 1199px) {
+  .account-nav {
+    padding: 0.25rem 1rem 0.75rem;
+    margin: -0.25rem -1rem 0;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-padding-inline: 1.5rem;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right,
+      var(--nav-left, black), black 1.25rem,
+      black calc(100% - 1.25rem), var(--nav-right, black));
+  }
+
+  .account-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .account-nav.can-scroll-left {
+    --nav-left: transparent;
+  }
+
+  .account-nav.can-scroll-right {
+    --nav-right: transparent;
+  }
+
+  .account-nav > a {
+    flex: none;
+    min-height: 44px;
+    white-space: nowrap;
+  }
 }
 
 /* Icon fonts of module links written for other themes, which this theme doesn't load */
@@ -538,7 +571,6 @@
 
   .account-nav {
     flex-direction: column;
-    flex-wrap: nowrap;
     gap: 0.25rem;
     padding: 0.75rem;
     border: 1px solid rgb(var(--color-text) / var(--border-opacity));
@@ -574,5 +606,85 @@
   .account-nav > a,
   .address-card-add {
     transition: none;
+  }
+}
+
+
+/* My wishlists (theme/modules/blockwishlist/views/templates/pages/lists.tpl): a card for each
+   list, a dashed card to create one, and the rename dialog */
+.wishlist-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.wishlist-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid rgb(var(--color-text) / var(--border-opacity));
+  border-radius: var(--border-radius);
+}
+
+.wishlist-card-name {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.wishlist-card-name a {
+  text-decoration: none;
+}
+
+.wishlist-card-name a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.wishlist-card-count {
+  flex-grow: 1;
+  margin: 0;
+  color: rgb(var(--color-text) / 0.75);
+  font-size: var(--fs-sm);
+}
+
+.wishlist-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.875rem;
+  padding-top: 1rem;
+  border-top: 1px var(--divider-style) rgb(var(--color-text) / var(--border-opacity));
+}
+
+.wishlist-card-delete {
+  color: rgb(var(--alert-error-color));
+}
+
+.wishlist-card-new {
+  justify-content: center;
+  gap: 0;
+  border-style: dashed;
+  border-color: rgb(var(--color-text) / calc(var(--border-opacity) * 1.5));
+}
+
+.wishlist-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.wishlist-form .input {
+  flex: 1 1 10rem;
+}
+
+.wishlist-rename-error {
+  margin: 1rem 0 0;
+}
+
+@media (min-width: 600px) {
+  .wishlist-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

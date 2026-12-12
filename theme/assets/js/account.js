@@ -5,8 +5,49 @@
   the ks_origin module, on module pages while a customer is signed in, such as ps_emailalerts's
   My alerts, after theme.js.
 
+  - The scrolling account menu on phones and tablets.
   - <ks-mail-alerts>: My alerts' Remove buttons.
 */
+
+
+/* Scroll only the menu, leaving the page's vertical position and keyboard focus alone. */
+(() => {
+  const nav = document.querySelector(".account-nav");
+  if (!nav) return;
+
+  const mobile = window.matchMedia("(max-width: 1199px)");
+  const current = nav.querySelector('[aria-current="page"]');
+  const rtl = getComputedStyle(nav).direction === "rtl";
+
+  function updateEdges() {
+    const width = nav.scrollWidth - nav.clientWidth;
+    const left = rtl ? width + nav.scrollLeft : nav.scrollLeft;
+    nav.classList.toggle("can-scroll-left", left > 1);
+    nav.classList.toggle("can-scroll-right", left < width - 1);
+  }
+
+  function reveal(link) {
+    if (!mobile.matches) return;
+    if (link && nav.scrollWidth > nav.clientWidth) {
+      const row = nav.getBoundingClientRect();
+      const item = link.getBoundingClientRect();
+      nav.scrollLeft += item.left - row.left + (item.width - row.width) / 2;
+    }
+    updateEdges();
+  }
+
+  function positionMenu() {
+    reveal(nav.querySelector("a:focus-visible") || current);
+  }
+
+  nav.addEventListener("scroll", updateEdges, { passive: true });
+  nav.addEventListener("focusin", (event) => {
+    if (event.target.matches("a:focus-visible")) reveal(event.target);
+  });
+  window.addEventListener("resize", positionMenu);
+  document.fonts.ready.then(positionMenu);
+  positionMenu();
+})();
 
 
 /*

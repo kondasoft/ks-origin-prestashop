@@ -1,6 +1,6 @@
 {**
- * Site header: a mobile row (menu button and search, logo, account and cart) and a desktop row
- * (logo, menu, then language and currency selectors when active, search, account, cart).
+ * Site header: a mobile row (menu and search, logo, wishlist or account, cart) and a desktop row
+ * (logo, menu, then language and currency selectors when active, search, account, wishlist, cart).
  *
  * The search, account, and cart links use PrestaShop's own page URLs and cart data, so they need
  * no module. Where the layout shows the cart drawer ($show_cart_drawer), the cart link opens it.
@@ -58,6 +58,25 @@
   >
     {include file='_partials/svg-icon.tpl' icon='account'}
   </a>
+{/capture}
+
+{* On mobile the wishlist takes the account icon's place. Keep the menu available even
+   when the account link is its only item. *}
+{$show_header_wishlist = !empty($modules.ks_origin.wishlist.header)}
+{$show_mobile_menu = $menu_items || $show_header_wishlist || !empty($show_language_selector) || !empty($show_currency_selector)}
+{capture name='header_wishlist'}
+  {if $show_header_wishlist}
+    {* A customer with one list goes straight to it; otherwise, to My wishlists. *}
+    {$wishlist_link = {url entity='module' name='blockwishlist' controller='lists'}}
+    {widget_block name='ks_origin' hook='ksOriginWishlists'}
+      {if $customer_lists|count == 1}{$wishlist_link = $customer_lists[0].url}{/if}
+    {/widget_block}
+    <a class="icon-button header-icon-link" href="{$wishlist_link}" data-wishlist-link>
+      {include file='_partials/svg-icon.tpl' icon='heart'}
+      <span class="visually-hidden">{l s='My wishlists' d='Shop.Theme.Customeraccount'}</span>
+      <span class="wishlist-count-badge" data-item-count="0">0</span>
+    </a>
+  {/if}
 {/capture}
 
 {capture name='header_cart'}
@@ -118,7 +137,7 @@
   <div class="container">
     <div class="header-inner header-inner-mobile">
       <div class="header-icons header-icons-left">
-        {if $menu_items || !empty($show_language_selector) || !empty($show_currency_selector)}
+        {if $show_mobile_menu}
           <button
             class="icon-button header-icon-link header-menu-button"
             type="button"
@@ -137,7 +156,11 @@
       {$smarty.capture.header_logo nofilter}
 
       <div class="header-icons header-icons-right">
-        {$smarty.capture.header_account nofilter}
+        {if $show_header_wishlist}
+          {$smarty.capture.header_wishlist nofilter}
+        {else}
+          {$smarty.capture.header_account nofilter}
+        {/if}
         {$smarty.capture.header_cart nofilter}
       </div>
     </div>
@@ -178,12 +201,13 @@
 
         {$smarty.capture.header_search nofilter}
         {$smarty.capture.header_account nofilter}
+        {$smarty.capture.header_wishlist nofilter}
         {$smarty.capture.header_cart nofilter}
       </div>
     </div>
   </div>
 
-  {include file='_partials/mobile-menu.tpl' items=$menu_items accent_links=$header.accent_links|default:[]}
+  {include file='_partials/mobile-menu.tpl' items=$menu_items accent_links=$header.accent_links|default:[] account_in_menu=$show_header_wishlist}
 
   {capture name='header_top_hook'}
     {hook h='displayTop' excl='ps_mainmenu,ps_searchbar,ps_customersignin,ps_shoppingcart,ps_languageselector,ps_currencyselector'}

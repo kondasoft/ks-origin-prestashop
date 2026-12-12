@@ -146,6 +146,7 @@
   }
 
   .header-logo-image {
+    max-width: 100%;
     height: var(--mobile-logo-height);
   }
 
@@ -406,7 +407,8 @@
   width: auto;
 }
 
-/* Cart item count on the header's cart icon */
+/* Counts on the cart and wishlist icons */
+.wishlist-count-badge,
 .cart-count-badge {
   position: absolute;
   top: 6px;
@@ -422,6 +424,13 @@
   border-radius: 999px;
 }
 
+.wishlist-count-badge {
+  width: auto;
+  min-width: 1.5em;
+  padding-inline: 0.25em;
+}
+
+.wishlist-count-badge[data-item-count="0"],
 .cart-count-badge[data-item-count="0"] {
   display: none;
 }

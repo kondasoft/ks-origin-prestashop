@@ -1,14 +1,14 @@
 {**
  * Mobile menu. Below 1200px, the header's menu button opens it as a panel below the header.
  *
- * Parameter: items, the top-level menu links from ps_mainmenu (see header.tpl).
+ * The account link moves here when the mobile header shows the wishlist icon.
  *
  * A link with child links is a button that slides in its submenu, with a back button at the top;
  * links go up to three levels, like the desktop mega menu. Below the menu, language and currency
  * buttons open the shared dialogs in _partials/localization-dialogs.tpl when active. header.js
  * (<ks-mobile-menu>) opens and closes the panel and its submenus.
  *}
-{if $items || !empty($show_language_selector) || !empty($show_currency_selector)}
+{if $show_mobile_menu}
   <ks-mobile-menu>
     <div class="mobile-menu-backdrop" data-mobile-menu-backdrop aria-hidden="true" hidden></div>
 
@@ -134,12 +134,23 @@
           </ul>
         {/if}
 
-        {if !empty($show_language_selector) || !empty($show_currency_selector)}
-          <ul
-            class="mobile-menu-secondary-list"
-            role="list"
-            aria-label="{l s='Language and currency' d='Shop.Theme.Global'}"
-          >
+        {if $account_in_menu || !empty($show_language_selector) || !empty($show_currency_selector)}
+          <ul class="mobile-menu-secondary-list" role="list">
+            {if $account_in_menu}
+              <li>
+                <a class="mobile-menu-link mobile-menu-secondary-link" href="{$urls.pages.my_account}">
+                  {include file='_partials/svg-icon.tpl' icon='account' size=18}
+                  <span class="mobile-menu-secondary-text">
+                    {if $customer.is_logged && !$customer.is_guest}
+                      {l s='My account' d='Shop.Theme.Customeraccount'}
+                    {else}
+                      {l s='Sign in' d='Shop.Theme.Actions'}
+                    {/if}
+                  </span>
+                </a>
+              </li>
+            {/if}
+
             {if !empty($show_language_selector)}
               <li>
                 <button

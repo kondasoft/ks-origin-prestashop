@@ -38,6 +38,7 @@ global_settings:
   # `dependencies` first, and enables again only these and those in `modules_to_hook`.
   modules:
     to_enable:
+      - blockwishlist
       - ks_origin
       - ks_announcementbar
       - ks_hero
@@ -285,6 +286,9 @@ assets:
       - id: theme-cart
         path: assets/js/cart.js
         priority: 54
+      - id: theme-wishlist
+        path: assets/js/wishlist.js
+        priority: 55
     # Product page
     product:
       - id: theme-product

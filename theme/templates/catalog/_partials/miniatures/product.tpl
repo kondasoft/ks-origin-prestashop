@@ -68,6 +68,8 @@
       >
     {/if}
 
+    {include file='_partials/wishlist-button.tpl' placement='card' product=$product}
+
     {if !empty($card.sold_out)}
       <span class="badge product-card-badge">{l s='Sold out' d='Shop.Theme.Catalog'}</span>
     {elseif $product.show_price && ($product.has_discount || !empty($from_price.regular_price))}

@@ -15,7 +15,7 @@
  * the full width below the columns.
  *
  * blockwishlist is left out: its displayFooter output is the wishlist modals, which need the
- * module's CSS and JavaScript, not loaded yet (see _partials/javascript.tpl).
+ * module's CSS and JavaScript. The layout includes the theme's wishlist dialog instead.
  *
  * The bottom row's policy links are the ps_linklist link blocks on the displayFooterAfter hook
  * (Design > Link List; ks_origin adds a "Legal" block there on install), shown as one row of links.

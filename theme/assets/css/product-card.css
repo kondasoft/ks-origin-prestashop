@@ -334,3 +334,101 @@
     margin-top: 2.5rem;
   }
 }
+
+
+/* The wishlist heart sits top right, above the stretched card link, when the theme setting
+   shows it (data-wishlist-cards on <body>). The "Sale" or "Sold out" badge then moves to the
+   left; without the heart, it keeps the right. */
+.wishlist-heart {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 1;
+  border-radius: 50%;
+  background-color: rgb(var(--color-background));
+}
+
+body:not([data-wishlist-cards]) .wishlist-heart {
+  display: none;
+}
+
+[data-wishlist-cards] .product-card-badge {
+  right: auto;
+  left: 0.75em;
+}
+
+ks-wishlist-button .is-saved .svg-icon-heart {
+  fill: currentcolor;
+}
+
+.wishlist-product-button {
+  width: 100%;
+  margin-top: 0.75rem;
+}
+
+/* A wishlist's page (theme/modules/blockwishlist/views/templates/pages/products-list.tpl), here
+   because the module page has no stylesheet of its own and shared links are open to guests:
+   the link back to the lists, the name with its count and Share button, and the products. */
+.wishlist-view-header {
+  margin-bottom: 2rem;
+}
+
+.wishlist-view-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+  color: rgb(var(--color-text) / 0.75);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+}
+
+.wishlist-view-back:hover {
+  color: rgb(var(--color-text));
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.wishlist-view-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.wishlist-view-heading .page-title {
+  margin-bottom: 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+.wishlist-view-count {
+  margin: 0;
+  color: rgb(var(--color-text) / 0.75);
+}
+
+.wishlist-view-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.wishlist-view-empty p {
+  margin: 0;
+}
+
+[data-wishlist-view] .product-grid-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+[data-wishlist-view] .product-card {
+  flex: 1;
+  height: auto;
+}
+
+.wishlist-remove {
+  width: 100%;
+}

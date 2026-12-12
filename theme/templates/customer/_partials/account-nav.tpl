@@ -1,7 +1,7 @@
 {**
  * My account menu, beside the account pages (customer/page.tpl): the account's own pages, the
- * links modules add with displayCustomerAccount (theme/modules/psgdpr and ps_emailalerts give
- * theirs the same markup), and Sign out. The current page's link gets aria-current="page".
+ * links modules add with displayCustomerAccount (theme/modules/psgdpr, ps_emailalerts, and
+ * blockwishlist give theirs the same markup; the wishlists link follows Orders), and Sign out. The current page's link gets aria-current="page".
  *}
 {$current = $page.page_name}
 {if $current == 'order-detail'}{$current = 'history'}{/if}
@@ -19,6 +19,13 @@
       {include file='_partials/svg-icon.tpl' icon='package' size=18}
       <span>{l s='Orders' d='Shop.Theme.Customeraccount'}</span>
     </a>
+  {/if}
+
+  {* The Wishlist module's link (theme/modules/blockwishlist), next to Orders rather than with
+     the other modules' links. Only while the module is enabled: without the module, `mod` would
+     run every module on the hook. *}
+  {if !empty($modules.ks_origin.wishlist)}
+    {hook h='displayCustomerAccount' mod='blockwishlist'}
   {/if}
 
   {if $customer.addresses|count}
@@ -59,7 +66,7 @@
     </a>
   {/if}
 
-  {hook h='displayCustomerAccount'}
+  {hook h='displayCustomerAccount' excl='blockwishlist'}
 
   <a class="account-nav-link account-nav-logout" href="{$urls.actions.logout}">
     {include file='_partials/svg-icon.tpl' icon='log-out' size=18}
