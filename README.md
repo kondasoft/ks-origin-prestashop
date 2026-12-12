@@ -19,6 +19,35 @@ step.
 - PrestaShop 9.2
 - PHP 8.1 to 8.5 (PrestaShop 9.2 does not support newer versions)
 
+## Install KS Origin
+
+1. Once the release ZIP is available, download `ks-origin.zip` and leave it zipped for upload.
+2. In the PrestaShop back office, open **Design → Theme & Logo → Add new theme**, upload the ZIP
+   from your computer, and save.
+3. In **Design → Theme & Logo**, choose **Use this theme** on KS Origin. Activation enables the
+   bundled modules and applies the theme's image types and hook positions.
+4. Go to **Modules → Module Manager**, find **KS Origin**, and click **Configure** to set up the
+   header, product cards, and footer. Configure the individual block modules there, then arrange
+   the homepage modules under **Design → Positions**.
+5. If existing product or category thumbnails need the new sizes, regenerate the affected
+   thumbnails under **Design → Image Settings**.
+
+## Update KS Origin
+
+1. Read the [changelog](CHANGELOG.md) for version-specific steps. Back up your shop files and
+   database, and apply the update to a staging copy first.
+2. Extract the release ZIP locally. Using SFTP or your host's file manager, copy the theme files
+   into `themes/ks-origin/`, keeping `config/theme.yml` directly inside that theme folder.
+   Copy the folders under `dependencies/modules/` from the ZIP to the shop's `modules/` directory.
+   The **Add new theme** screen is for first installs.
+3. Keep the existing module installations and uploaded images. If the new release includes a
+   module migration, run that module's upgrade as directed in the release notes. Resetting or
+   uninstalling a block module can delete its settings, blocks, and uploaded media.
+4. If the release notes call for reapplying theme configuration, record your custom hook
+   positions before reactivating the theme, then verify them under **Design → Positions**.
+5. Clear the cache under **Advanced Parameters → Performance**. Check that your storefront,
+   customized blocks, cart, and checkout still work before updating the live shop.
+
 ## How the theme works
 
 - **Templates.** Each page is a [Smarty](https://www.smarty.net/) template in `templates/`
@@ -77,5 +106,7 @@ no URL rewriting, so the shop's friendly URLs are turned off.
 
 ## License
 
-The bundled [Assistant](https://github.com/hafontia/Assistant) font is licensed under the
-[SIL Open Font License 1.1](theme/assets/fonts/assistant/OFL.txt).
+KondaSoft's original theme and module code is released under the [MIT License](LICENSE).
+The bundled fonts are licensed under the SIL Open Font License 1.1. Each font's license is in
+its folder under [`theme/assets/fonts/`](theme/assets/fonts/). Payment brand logos are the
+trademarks of their respective owners.

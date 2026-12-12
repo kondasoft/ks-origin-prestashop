@@ -7,7 +7,7 @@
  * (js-cart). On the cart page, this also refreshes the Cross-selling module's recommendations.
  *}
 {block name='cart_detailed_product'}
-  <div class="cart-items js-cart" data-cart-items{if !$cart.products} data-cart-empty{/if}>
+  <div class="cart-items js-cart" data-cart-items data-cart-count="{$cart.products_count}"{if !$cart.products} data-cart-empty{/if}>
     {if $cart.products}
       <ul class="cart-items-list" aria-label="{l s='Products in cart' d='Shop.Theme.Checkout'}">
         {foreach $cart.products as $product}

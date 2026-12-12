@@ -195,6 +195,11 @@
   width: 100%;
 }
 
+.product-card-cart-error {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+}
+
 /* Each part spaces itself from the next; the last one (swatches, or the price when the product has
    no colors, or the button) ends the card without space below. */
 .product-card > :last-child {

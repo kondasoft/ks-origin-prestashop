@@ -24,9 +24,9 @@
  * The badge is "Sold out" or "Sale" only, not PrestaShop's other flags (New, Pack, Online only).
  *
  * The button: "Sold out", disabled; "Choose options", a product link that opens Quick View for
- * combinations unless customization is required; or "Add to cart", a form that posts to the cart
- * page, which adds the product and shows the cart. None in catalog mode, without prices, or when
- * the product isn't available for order.
+ * combinations unless customization is required; or "Add to cart", which opens the cart drawer
+ * through cart.js. With JavaScript disabled, the form posts to the cart page. None in catalog
+ * mode, without prices, or when the product isn't available for order.
  *
  * Usage: {include file='catalog/_partials/miniatures/product.tpl' product=$product}
  *}
@@ -148,14 +148,21 @@
           {l s='Choose options' d='Shop.Theme.Catalog'}
         </a>
       {else}
-        <form class="product-card-form" action="{$urls.pages.cart}" method="post">
+        <form class="product-card-form" action="{$urls.pages.cart}" method="post" data-cart-add>
           <input type="hidden" name="token" value="{$static_token}">
           <input type="hidden" name="id_product" value="{$product.id_product}">
           <input type="hidden" name="qty" value="{$product.minimal_quantity|default:1}">
           <input type="hidden" name="add" value="1">
-          <button class="{$button_class}" type="submit">
+          <button class="{$button_class}" type="submit" data-button-action="add-to-cart">
             {l s='Add to cart' d='Shop.Theme.Actions'}
           </button>
+          <p
+            class="alert alert-error product-card-cart-error"
+            role="alert"
+            data-cart-error
+            data-cart-unconfirmed-text="{l s='We could not confirm the update. Check your cart before trying again.' d='Shop.Theme.Checkout'}"
+            hidden
+          ></p>
         </form>
       {/if}
     </div>

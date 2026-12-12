@@ -49,14 +49,16 @@ const KsCart = {
     });
     const data = await response.json();
 
-    this.updateCount(data.cart?.products_count);
-
-    if (!data.success || data.hasError || data.errors) {
+    if (data?.hasError || data?.errors) {
       const error = new Error([].concat(data.errors || []).filter(Boolean).join(" "));
 
       error.name = "CartError";
       throw error;
     }
+
+    if (!response.ok || data?.success !== true) throw new Error("Unexpected cart response");
+
+    this.updateCount(data.cart?.products_count);
 
     return data;
   },
@@ -128,9 +130,7 @@ const KsCart = {
 
 
 /*
-  The error alert below a buy form's buttons (data-cart-error,
-  catalog/_partials/product-add-to-cart.tpl): shows PrestaShop's message, or hides it when given
-  none.
+  Shows or clears the error below the buy buttons or a product card's Add to cart button.
 */
 function ksShowCartError(form, message = "") {
   const alert = form.querySelector("[data-cart-error]");
@@ -139,6 +139,22 @@ function ksShowCartError(form, message = "") {
 
   alert.textContent = message;
   alert.hidden = !message;
+}
+
+async function ksHandleCartAddError(form, error) {
+  if (error.name === "CartError" && error.message) {
+    ksShowCartError(form, error.message);
+    return;
+  }
+
+  const notice = form.querySelector("[data-cart-error]")?.dataset.cartUnconfirmedText;
+  const containingCart = form.closest("ks-cart-contents");
+
+  ksShowCartError(form, notice);
+  await Promise.all([...document.querySelectorAll("ks-cart-contents")].map((cart) => cart.refresh()));
+
+  // On the cart page, refreshing the recommendations can replace the form and its inline alert.
+  if (!form.isConnected) containingCart?.showAlert(notice);
 }
 
 
@@ -179,11 +195,11 @@ function ksProductRefreshed(form) {
 
 
 /*
-  Add to cart, for every form with data-cart-add (the product page and Quick View): its submit
-  button adds the product without leaving the page (KsCart), once options still loading have
-  loaded, and opens the cart drawer when it shows the product; Quick View closes first. When the
-  cart refuses it, PrestaShop's message shows below the buttons. When the request fails, the form
-  is sent as is, to the cart page. Buy it now handles its own button (ks-buy-now).
+  Add to cart for forms with data-cart-add (the product page, Quick View, and product cards):
+  the submit button waits for options to load, adds the product without leaving the page (KsCart),
+  and opens the cart drawer when it shows the product. Quick View closes first. When the
+  cart refuses it, PrestaShop's message shows below the buttons. If the result is uncertain, the
+  shopper sees a message and the cart refreshes. Buy it now handles its own button (ks-buy-now).
 */
 document.addEventListener("submit", async (event) => {
   const form = event.target;
@@ -200,6 +216,7 @@ document.addEventListener("submit", async (event) => {
 
   button?.setAttribute("aria-busy", "true");
   ksShowCartError(form);
+  form.closest("ks-cart-contents")?.hideAlert();
 
   try {
     // Options still loading (the product refresh, product.js) replace the button, and the new
@@ -211,8 +228,12 @@ document.addEventListener("submit", async (event) => {
       button.setAttribute("aria-busy", "true");
     }
 
-
-    await KsCart.add(form);
+    try {
+      await KsCart.add(form);
+    } catch (error) {
+      await ksHandleCartAddError(form, error);
+      return;
+    }
     if (!form.isConnected) return;
 
     // Return focus to the card when the cart closes. The dialog's buy button is removed on close.
@@ -220,12 +241,6 @@ document.addEventListener("submit", async (event) => {
 
     quickView?.close();
     await ksOpenCartDrawer(trigger);
-  } catch (error) {
-    if (error.name === "CartError" && error.message) {
-      ksShowCartError(form, error.message);
-    } else {
-      form.submit();
-    }
   } finally {
     button?.removeAttribute("aria-busy");
   }
@@ -235,9 +250,9 @@ document.addEventListener("submit", async (event) => {
 /*
   Buy it now (catalog/_partials/product-add-to-cart.tpl): adds the product (KsCart), then goes to
   checkout (data-checkout-url). When the cart refuses the product (out of stock, below the
-  minimum quantity), PrestaShop's message shows below the buttons; when the request fails, the
-  form is sent as is, to the cart page. Without the script, the button sends the form like Add to
-  cart.
+  minimum quantity), PrestaShop's message shows below the buttons. If the result is uncertain, the
+  shopper sees a message and the cart refreshes. Without the script, the button sends the form
+  like Add to cart.
 */
 class KsBuyNow extends HTMLElement {
   connectedCallback() {
@@ -266,16 +281,14 @@ class KsBuyNow extends HTMLElement {
 
     try {
       await KsCart.add(this.form, { source: this });
-      window.location.assign(this.dataset.checkoutUrl);
     } catch (error) {
+      await ksHandleCartAddError(this.form, error);
+      return;
+    } finally {
       this.button.removeAttribute("aria-busy");
-
-      if (error.name === "CartError" && error.message) {
-        ksShowCartError(this.form, error.message);
-      } else {
-        this.form.submit();
-      }
     }
+
+    window.location.assign(this.dataset.checkoutUrl);
   }
 }
 
@@ -432,10 +445,11 @@ class KsCartContents extends HTMLElement {
 
     try {
       const response = await fetch(this.dataset.refreshUrl, {
-        method: "POST",
+        cache: "no-store",
         headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" },
       });
 
+      if (!response.ok) return;
       data = await response.json();
     } catch {
       return;
@@ -450,7 +464,7 @@ class KsCartContents extends HTMLElement {
 
     Object.entries(KsCartContents.parts).forEach(([key, selector]) => {
       const current = this.querySelector(selector);
-      const next = typeof data[key] === "string" ? this.parse(data[key], selector) : null;
+      const next = typeof data?.[key] === "string" ? this.parse(data[key], selector) : null;
 
       if (!current || !next) return;
 
@@ -458,6 +472,7 @@ class KsCartContents extends HTMLElement {
       if (current.querySelector("details[open]")) next.querySelector("details")?.setAttribute("open", "");
 
       current.replaceWith(next);
+      if (key === "cart_detailed") KsCart.updateCount(next.dataset.cartCount);
     });
 
     if (this.footer) this.footer.hidden = Boolean(this.querySelector(".js-cart[data-cart-empty]"));

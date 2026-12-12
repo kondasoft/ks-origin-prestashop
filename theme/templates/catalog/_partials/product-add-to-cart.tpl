@@ -119,7 +119,13 @@
         {/block}
       {/if}
 
-      <p class="alert alert-with-icon alert-error product-cart-error" role="alert" data-cart-error hidden></p>
+      <p
+        class="alert alert-with-icon alert-error product-cart-error"
+        role="alert"
+        data-cart-error
+        data-cart-unconfirmed-text="{l s='We could not confirm the update. Check your cart before trying again.' d='Shop.Theme.Checkout'}"
+        hidden
+      ></p>
 
       {if !empty($modules.ks_origin.wishlist.product)}
         {include file='_partials/wishlist-button.tpl' placement='product' product=$product}
