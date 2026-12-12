@@ -5,7 +5,7 @@
  * info, the reassurance hook, the description, details, data sheet, attachments, and modules'
  * extra tabs in collapsible panels, and the Share button. Below them, the accessories (Catalog >
  * Products > Options > Related products) and the modules on displayFooterProduct (such as
- * products from the same category and recently viewed products), each a row of product cards
+ * products from the same category and recently viewed products), each a carousel of product cards
  * (product-list-section.tpl). From 1200px the images column stays in view while the details
  * scroll.
  *
@@ -237,6 +237,8 @@
       title={l s='You might also like' d='Shop.Theme.Catalog'}
       products=$accessories
       class='product-list-section-accessories'
+      layout='carousel'
+      id='product-accessories'
     }
   {/block}
 
