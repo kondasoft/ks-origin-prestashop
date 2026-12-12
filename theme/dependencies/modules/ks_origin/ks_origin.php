@@ -15,6 +15,7 @@
  * - KsOriginAssets: the page's assets reduced to the theme's allowlists, for
  *   _partials/stylesheets.tpl and _partials/javascript.tpl, and the My account files on module
  *   pages (actionFrontControllerSetMedia).
+ * - KsOriginCartCrossSelling: the Cross-selling module's product data for the cart carousel.
  * - KsOriginProductCard: what the product card needs and PrestaShop doesn't give it.
  * - KsOriginRichText: the HTML5 elements the theme's rich text styles, kept by PrestaShop's HTML
  *   Purifier (actionModifyHtmlPurifierConfig).
@@ -25,6 +26,7 @@ if (!defined('_PS_VERSION_')) {
 
 require_once __DIR__ . '/classes/KsOriginSettings.php';
 require_once __DIR__ . '/classes/KsOriginAssets.php';
+require_once __DIR__ . '/classes/KsOriginCartCrossSelling.php';
 require_once __DIR__ . '/classes/KsOriginColorSettings.php';
 require_once __DIR__ . '/classes/KsOriginTypographySettings.php';
 require_once __DIR__ . '/classes/KsOriginLayoutSettings.php';
@@ -130,13 +132,16 @@ class Ks_Origin extends Module implements WidgetInterface
     }
 
     /**
-     * The page's assets for the ksOriginAssets widget hook (see KsOriginAssets), otherwise the
-     * settings for the current language: footer (see KsOriginFooterSettings::getVariables()).
+     * The page's asset lists, cart recommendations, or footer settings for the current language.
      */
     public function getWidgetVariables($hookName, array $configuration)
     {
         if ($hookName === KsOriginAssets::WIDGET_HOOK) {
             return KsOriginAssets::getVariables($configuration);
+        }
+
+        if ($hookName === KsOriginCartCrossSelling::WIDGET_HOOK) {
+            return KsOriginCartCrossSelling::getVariables($this->context);
         }
 
         return [

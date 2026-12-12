@@ -4,7 +4,7 @@
  * the cart page (checkout/cart.tpl).
  * PrestaShop's cart refresh (index.php?controller=cart&action=refresh) renders it on its own
  * (cart_detailed) after each change, and <ks-cart-contents> in assets/js/cart.js swaps it in
- * (js-cart).
+ * (js-cart). On the cart page, this also refreshes the Cross-selling module's recommendations.
  *}
 {block name='cart_detailed_product'}
   <div class="cart-items js-cart" data-cart-items{if !$cart.products} data-cart-empty{/if}>
@@ -16,6 +16,21 @@
           {/block}
         {/foreach}
       </ul>
+      {if !empty($cart_page) || ($smarty.get.ks_cart_page|default:'') === '1'}
+        {widget_block name='ks_origin' hook='ksOriginCartCrossSelling'}
+          {if !empty($cart_crossselling_products)}
+            {include
+              file='catalog/_partials/product-list-section.tpl'
+              title={l s='Customers also bought' d='Shop.Theme.Catalog'}
+              products=$cart_crossselling_products
+              class='product-list-section-crossselling'
+              layout='carousel'
+              id='cart-crossselling'
+              desktop_columns=3
+            }
+          {/if}
+        {/widget_block}
+      {/if}
     {else}
       <div class="cart-empty">
         {include file='_partials/svg-icon.tpl' icon='bag' size=26}

@@ -10,9 +10,9 @@
  * removes promo codes without leaving the page, and after each change renders those parts again
  * with PrestaShop's cart refresh (data-refresh-url).
  *
- * Hooks for modules: displayShoppingCartFooter below the products, displayShoppingCart and
- * displayCartBelowSummary at the top and bottom of the summary, and displayReassurance after
- * the checkout button.
+ * Hooks for modules: displayShoppingCartFooter below the products (Cross-selling is rendered in
+ * the refreshed product partial), displayShoppingCart and displayCartBelowSummary at the top and
+ * bottom of the summary, and displayReassurance after the checkout button.
  *}
 {extends file='page.tpl'}
 
@@ -22,16 +22,18 @@
   {block name='cart_overview'}
     <ks-cart-contents
       class="cart-page"
-      data-refresh-url="{url entity='cart' params=['ajax' => 1, 'action' => 'refresh']}"
+      data-refresh-url="{url entity='cart' params=['ajax' => 1, 'action' => 'refresh', 'ks_cart_page' => 1]}"
       data-error-text="{l s='The cart could not be updated. Please try again.' d='Shop.Theme.Checkout'}"
     >
       {include file='checkout/_partials/cart-alert.tpl'}
 
       <div class="cart-page-products">
-        {include file='checkout/_partials/cart-detailed.tpl' cart=$cart}
+        {include file='checkout/_partials/cart-detailed.tpl' cart=$cart cart_page=true}
 
         {block name='hook_shopping_cart_footer'}
-          {hook h='displayShoppingCartFooter'}
+          {if Hook::getHookModuleExecList('displayShoppingCartFooter')}
+            {hook h='displayShoppingCartFooter' excl='ps_crossselling'}
+          {/if}
         {/block}
       </div>
 
