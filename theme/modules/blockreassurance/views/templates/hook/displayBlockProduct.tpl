@@ -1,8 +1,7 @@
 {**
- * Customer Reassurance module on the product page (displayReassurance): the module's active
- * items, such as delivery, returns, and secure payment, side by side in up to three columns, each
- * an icon over a title and an optional description. An item with a link (a CMS page or a URL)
- * links its title.
+ * Customer Reassurance (displayReassurance) on the product page, cart, and checkout: the module's
+ * active items, such as delivery, returns, and secure payment, each with an icon, title, and
+ * optional description. An item with a link (a CMS page or a URL) links its title.
  *
  * SVG icons, the module's own and uploaded ones, are drawn as a mask in the text color, so they
  * follow the theme's colors; the module's icon and text color settings aren't used. Uploaded

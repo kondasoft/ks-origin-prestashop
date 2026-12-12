@@ -2,16 +2,17 @@
  * Cart page: the title, then the cart's products (checkout/_partials/cart-detailed.tpl) and the
  * order summary, a box below them, beside them from 1200px: the totals
  * (cart-detailed-totals.tpl), the promo code (cart-voucher.tpl), and the checkout button
- * (cart-detailed-actions.tpl). While the cart is empty, the summary hides, and the products' part
- * shows a message and a Continue shopping link in place of the title. The layout leaves out the
- * cart drawer here.
+ * (cart-detailed-actions.tpl), followed by customer reassurance. While the cart is empty, the
+ * summary hides, and the products' part shows a message and a Continue shopping link in place of
+ * the title. The layout leaves out the cart drawer here.
  *
  * <ks-cart-contents> in assets/js/cart.js changes quantities, removes products, and applies and
  * removes promo codes without leaving the page, and after each change renders those parts again
  * with PrestaShop's cart refresh (data-refresh-url).
  *
  * Hooks for modules: displayShoppingCartFooter below the products, displayShoppingCart and
- * displayCartBelowSummary at the top and bottom of the summary.
+ * displayCartBelowSummary at the top and bottom of the summary, and displayReassurance after
+ * the checkout button.
  *}
 {extends file='page.tpl'}
 
@@ -40,6 +41,10 @@
         {include file='checkout/_partials/cart-detailed-totals.tpl' cart=$cart}
         {include file='checkout/_partials/cart-voucher.tpl' cart=$cart}
         {include file='checkout/_partials/cart-detailed-actions.tpl' cart=$cart}
+        {capture name='cart_reassurance'}{hook h='displayReassurance'}{/capture}
+        {if $smarty.capture.cart_reassurance|trim}
+          <div class="cart-reassurance">{$smarty.capture.cart_reassurance nofilter}</div>
+        {/if}
         {hook h='displayCartBelowSummary'}
       </div>
     </ks-cart-contents>

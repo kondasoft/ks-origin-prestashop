@@ -977,9 +977,8 @@ input[type="range"]::-moz-range-thumb {
 }
 
 
-/* Reassurance (modules/blockreassurance), on the product page and below the checkout's order
-   summary: up to three items side by side, each an icon over a title and a description. No
-   space below: what follows sets the space between. */
+/* Reassurance (modules/blockreassurance): up to three items side by side on the product page,
+   each an icon over a title and a description. */
 .reassurance-list {
   display: grid;
   grid-template-columns: repeat(var(--reassurance-columns, 3), minmax(0, 1fr));
@@ -1030,6 +1029,32 @@ input[type="range"]::-moz-range-thumb {
 
 .reassurance-description > * {
   margin: 0;
+}
+
+
+/* In the cart and checkout summaries, show one reassurance item per row after a divider. */
+.cart-reassurance,
+.checkout-reassurance {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px var(--divider-style) rgb(var(--color-text) / var(--border-opacity));
+}
+
+:is(.cart-reassurance, .checkout-reassurance) .reassurance-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.875rem;
+}
+
+:is(.cart-reassurance, .checkout-reassurance) .reassurance-item {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: start;
+}
+
+:is(.cart-reassurance, .checkout-reassurance) .reassurance-icon {
+  width: 24px;
+  height: 24px;
 }
 
 

@@ -265,32 +265,6 @@ body#order-confirmation {
 }
 
 
-/* Reassurance below the totals (displayReassurance, modules/blockreassurance): one item per row,
-   the icon beside the title and description, after a divider */
-.checkout-reassurance {
-  margin-top: 1.25rem;
-  padding-top: 1.25rem;
-  border-top: 1px var(--divider-style) rgb(var(--color-text) / var(--border-opacity));
-}
-
-.checkout-reassurance .reassurance-list {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.875rem;
-}
-
-.checkout-reassurance .reassurance-item {
-  flex-direction: row;
-  align-items: flex-start;
-  gap: 0.75rem;
-  text-align: start;
-}
-
-.checkout-reassurance .reassurance-icon {
-  width: 24px;
-  height: 24px;
-}
-
-
 /* Steps (checkout/_partials/steps/): each below the last, with its number, title, and Edit
    button; only the current step shows its content. A complete step shows a check mark for its
    number, and an unreachable one is muted. */
