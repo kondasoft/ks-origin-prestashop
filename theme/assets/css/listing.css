@@ -3,10 +3,9 @@
 
   The product listing pages: category, search, new products, best sellers, prices drop, brand,
   and supplier (config/theme.yml loads it there, before the page renders). The category header,
-  the toolbar with its sort menu, the active filters, and the loading and empty states. The
-  product grid and card are in product-card.css, as modules show them on other pages too; the Filters
-  drawer and the page links are in lazy.css. The brand and supplier controllers also show the list
-  of all brands or suppliers, so their cards are here too.
+  subcategory links, toolbar, active filters, and loading and empty states are styled here.
+  The shared product grid and cards are in product-card.css. The Filters drawer and pagination
+  links are in lazy.css. This file also styles the brand and supplier directories.
 */
 
 
@@ -71,6 +70,94 @@
   .category-header-with-image .category-header-image {
     grid-column: 2;
     grid-row: 1;
+  }
+}
+
+
+/* Subcategory links above the product listing (catalog/listing/category.tpl): a heading,
+   then rounded pills on the surface color, in one row that scrolls sideways to the screen's edges
+   on phones, wrapping from 600px. */
+.subcategory-nav {
+  margin-bottom: 1.5rem;
+}
+
+.subcategory-nav-title {
+  margin: 0 0 1rem;
+  font-size: var(--fs-lg);
+}
+
+.subcategory-nav-list {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.subcategory-nav-list > li {
+  flex: none;
+  max-width: 100%;
+}
+
+.subcategory-nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0.4em 1em;
+  color: rgb(var(--color-text));
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  background-color: rgb(var(--color-surface));
+  border-radius: 999px;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: background-color 200ms ease-out;
+}
+
+.subcategory-nav-link:hover {
+  background-color: color-mix(in srgb, rgb(var(--color-surface)), rgb(var(--color-text)) 6%);
+}
+
+.subcategory-nav-link:active {
+  background-color: color-mix(in srgb, rgb(var(--color-surface)), rgb(var(--color-text)) 12%);
+}
+
+.subcategory-nav-link:focus-visible {
+  outline-color: currentcolor;
+}
+
+/* The block padding keeps the focus outline inside the scrolling row. */
+@media (max-width: 599px) {
+  .subcategory-nav-list {
+    padding: 0.25rem 1rem;
+    margin: -0.25rem -1rem;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-padding-inline: 1rem;
+    scrollbar-width: none;
+  }
+
+  .subcategory-nav-list::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (min-width: 600px) {
+  .subcategory-nav-list {
+    flex-wrap: wrap;
+  }
+
+  .subcategory-nav-link {
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .subcategory-nav-link {
+    transition: none;
   }
 }
 
