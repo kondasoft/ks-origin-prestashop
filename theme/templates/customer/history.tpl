@@ -15,14 +15,13 @@
 
 {block name='page_content'}
   {if $orders}
-    <table class="account-table" aria-describedby="order-history-description">
+    <table class="account-table order-history-table" aria-describedby="order-history-description">
       <thead>
         <tr>
           <th scope="col">{l s='Order reference' d='Shop.Theme.Checkout'}</th>
           <th scope="col">{l s='Date' d='Shop.Theme.Checkout'}</th>
           <th scope="col">{l s='Status' d='Shop.Theme.Checkout'}</th>
           <th scope="col">{l s='Total price' d='Shop.Theme.Checkout'}</th>
-          <th scope="col">{l s='Invoice' d='Shop.Theme.Checkout'}</th>
           <th scope="col"><span class="visually-hidden">{l s='Actions' d='Shop.Theme.Checkout'}</span></th>
         </tr>
       </thead>
@@ -37,7 +36,7 @@
             </td>
             <td data-label="{l s='Status' d='Shop.Theme.Checkout'}">
               <span class="order-status" style="--order-status-color: {$order.history.current.color}">
-                {$order.history.current.ostate_name}
+                <span title="{$order.history.current.ostate_name}">{$order.history.current.ostate_name}</span>
               </span>
             </td>
             <td data-label="{l s='Total price' d='Shop.Theme.Checkout'}">
@@ -46,15 +45,18 @@
                 <span class="account-table-muted">{$order.details.payment}</span>
               </span>
             </td>
-            <td data-label="{l s='Invoice' d='Shop.Theme.Checkout'}">
-              {if $order.details.invoice_url}
-                <a href="{$order.details.invoice_url}">{l s='PDF' d='Shop.Theme.Actions'}</a>
-              {else}
-                <span class="account-table-muted">—</span>
-              {/if}
-            </td>
             <td data-label="{l s='Actions' d='Shop.Theme.Checkout'}">
               <div class="account-table-actions">
+                {if $order.details.invoice_url}
+                  <a
+                    class="icon-button"
+                    href="{$order.details.invoice_url}"
+                    title="{l s='Download invoice (PDF)' d='Shop.Theme.Customeraccount'}"
+                    aria-label="{l s='Download invoice (PDF)' d='Shop.Theme.Customeraccount'}"
+                  >
+                    {include file='_partials/svg-icon.tpl' icon='file-text' size=18}
+                  </a>
+                {/if}
                 <a class="btn btn-sm btn-surface" href="{$order.details.details_url}" data-link-action="view-order-details">
                   {l s='Details' d='Shop.Theme.Customeraccount'}
                 </a>

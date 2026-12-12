@@ -267,6 +267,15 @@
   padding: 0.375rem 0.75rem;
 }
 
+.order-history-table {
+  font-size: var(--fs-md);
+}
+
+.order-history-table .account-table-muted {
+  font-size: var(--fs-sm);
+  line-height: normal;
+}
+
 /* Order status: a pill tinted with the status's color (Orders > Statuses in the back office),
    with a dot in that color */
 .order-status {
@@ -290,6 +299,23 @@
   content: "";
   background-color: var(--order-status-color);
   border-radius: 50%;
+}
+
+/* Keep the dot beside the label and reserve up to two lines for long order states. */
+.order-history-table .order-status {
+  max-width: min(100%, 14rem);
+  line-height: 1;
+  text-align: left;
+  border-radius: 1rem;
+}
+
+.order-history-table .order-status > span {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 /* Order detail sections (customer/order-detail.tpl, customer/guest-tracking.tpl) */
@@ -548,7 +574,7 @@
     display: none;
   }
 
-  .account-table .order-status {
+  .account-table:not(.order-history-table) .order-status {
     white-space: nowrap;
   }
 
@@ -559,6 +585,20 @@
   .addresses-grid,
   .order-addresses-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The order columns share a narrower container before the desktop layout. */
+@media (min-width: 600px) and (max-width: 1199px) {
+  .order-history-table th,
+  .order-history-table td {
+    padding-inline: 0.5rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .order-history-table .account-table-actions {
+    flex-wrap: wrap;
   }
 }
 
