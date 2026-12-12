@@ -464,7 +464,7 @@ customElements.define("ks-mobile-menu", KsMobileMenu);
 
 
 /*
-  Header product search. Only suggestions use AJAX. Enter in the input and View all results
+  Header search. Only suggestions use AJAX. Enter in the input and View all products
   use the ordinary GET form, including when the suggestion request fails; a query of only
   spaces isn't submitted. Closing the drawer clears the query and suggestions.
 */
@@ -538,7 +538,7 @@ class KsPredictiveSearch extends HTMLElement {
     try {
       const response = await fetch(this.form.action, {
         method: "POST",
-        body: new URLSearchParams({ ajax: "1", ks_predictive: "1", s: query, resultsPerPage: "4" }),
+        body: new URLSearchParams({ ajax: "1", ks_predictive: "1", s: query, resultsPerPage: this.dataset.maxProducts }),
         signal,
       });
       if (!response.ok) throw new Error(response.status);
@@ -547,13 +547,13 @@ class KsPredictiveSearch extends HTMLElement {
       if (typeof data.rendered_products !== "string") throw new Error("Missing search results");
 
       this.results.innerHTML = data.rendered_products;
-      this.highlightMatches(query);
-      // View all results stays for a failed request, but not when nothing matches.
+      if (this.dataset.highlight === "1") this.highlightMatches(query);
+      // Category and page links are drawer-only. The full listing contains products.
       const found = Boolean(this.results.querySelector("a"));
-      this.footer.hidden = !found;
-      // The drawer only previews four products. Pagination counts the full result set.
+      this.footer.hidden = !this.results.querySelector(".search-suggestion");
+      // The drawer previews a limited number of products. Pagination counts the full result set.
       const total = Number(data.pagination?.total_items);
-      if (found && Number.isInteger(total) && total > 0) {
+      if (!this.footer.hidden && Number.isInteger(total) && total > 0) {
         const count = total.toLocaleString(document.documentElement.lang || undefined);
         this.viewAll.textContent = total === 1
           ? this.viewAll.dataset.labelOne
@@ -570,7 +570,7 @@ class KsPredictiveSearch extends HTMLElement {
     }
   }
 
-  // Match literal words, longest first, and keep both the query and product names as text.
+  // Match literal words, longest first, and keep both the query and titles as text.
   highlightMatches(query) {
     const words = query.split(/\s+/).sort((a, b) => b.length - a.length);
     const pattern = words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");

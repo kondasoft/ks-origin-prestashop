@@ -8,7 +8,9 @@
  * Usage: {include file='catalog/_partials/products.tpl' listing=$listing}
  *}
 {if $listing.js_enabled && ($smarty.post.ks_predictive|default:'') === '1'}
-  {include file='catalog/_partials/search-suggestions.tpl' products=$listing.products}
+  {widget_block name='ks_origin' hook='ksOriginSearch'}
+    {include file='catalog/_partials/search-suggestions.tpl' products=$listing.products}
+  {/widget_block}
 {elseif $listing.products}
   {include file='catalog/_partials/productlist.tpl' products=$listing.products}
   {include file='_partials/pagination.tpl' pagination=$listing.pagination}

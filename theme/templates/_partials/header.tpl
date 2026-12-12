@@ -40,7 +40,12 @@
 {capture name='header_logo'}{include file='_partials/header-logo.tpl'}{/capture}
 
 {capture name='header_search'}
-  <a class="icon-button header-icon-link" href="{$urls.pages.search}" data-toggle="search-dialog" aria-label="{l s='Search' d='Shop.Theme.Catalog'}">
+  <a
+    class="icon-button header-icon-link"
+    href="{$urls.pages.search}"
+    {if !empty($modules.ks_origin.search.enabled)}data-toggle="search-dialog"{/if}
+    aria-label="{l s='Search' d='Shop.Theme.Catalog'}"
+  >
     {include file='_partials/svg-icon.tpl' icon='search'}
   </a>
 {/capture}
@@ -191,7 +196,9 @@
   {/if}
 </header>
 
-{include file='_partials/search-dialog.tpl'}
+{if !empty($modules.ks_origin.search.enabled)}
+  {include file='_partials/search-dialog.tpl' search_settings=$modules.ks_origin.search}
+{/if}
 
 {if $smarty.capture.header_nav_full_width|trim}
   <div class="header-nav-full-width">

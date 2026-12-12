@@ -7,7 +7,7 @@
  *
  * Each part is a class in classes/:
  * - KsOriginColorSettings, KsOriginTypographySettings, KsOriginLayoutSettings,
- *   KsOriginHeaderSettings, KsOriginProductCardSettings, KsOriginProductListingSettings, and
+ *   KsOriginHeaderSettings, KsOriginSearchSettings, KsOriginProductCardSettings, KsOriginProductListingSettings, and
  *   KsOriginFooterSettings: the settings panels of Modules > KS Origin > Configure (built on
  *   KsOriginSettings). Every template gets css_vars, typography, header, product_card, and
  *   product_listing under $modules.ks_origin; the theme's footer
@@ -18,6 +18,7 @@
  *   pages (actionFrontControllerSetMedia), and the version of the files Quick View loads itself
  *   ($modules.ks_origin.quick_view_version).
  * - KsOriginCartCrossSelling: the Cross-selling module's product data for the cart carousel.
+ * - KsOriginSearch: category and CMS page suggestions for the header search drawer.
  * - KsOriginProductCard: what the product card needs and PrestaShop doesn't give it.
  * - KsOriginProductReviews: the Product Comments module's review posts checked for valid ratings
  *   (actionFrontControllerInitBefore), and Cross-selling's cached product rows cleared when
@@ -43,6 +44,8 @@ require_once __DIR__ . '/classes/KsOriginProductCardSettings.php';
 require_once __DIR__ . '/classes/KsOriginProductListingSettings.php';
 require_once __DIR__ . '/classes/KsOriginProductReviews.php';
 require_once __DIR__ . '/classes/KsOriginRichText.php';
+require_once __DIR__ . '/classes/KsOriginSearch.php';
+require_once __DIR__ . '/classes/KsOriginSearchSettings.php';
 
 use PrestaShop\PrestaShop\Core\Module\WidgetInterface;
 
@@ -56,6 +59,7 @@ class Ks_Origin extends Module implements WidgetInterface
         KsOriginTypographySettings::class,
         KsOriginLayoutSettings::class,
         KsOriginHeaderSettings::class,
+        KsOriginSearchSettings::class,
         KsOriginProductCardSettings::class,
         KsOriginProductListingSettings::class,
         KsOriginFooterSettings::class,
@@ -76,7 +80,7 @@ class Ks_Origin extends Module implements WidgetInterface
     {
         $this->name = 'ks_origin';
         $this->tab = 'front_office_features';
-        $this->version = '0.5.0';
+        $this->version = '0.6.0';
         $this->author = 'KondaSoft';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -153,12 +157,16 @@ class Ks_Origin extends Module implements WidgetInterface
     }
 
     /**
-     * The page's asset lists, cart recommendations, or footer settings for the current language.
+     * The page's asset lists, search suggestions, cart recommendations, or footer settings for the current language.
      */
     public function getWidgetVariables($hookName, array $configuration)
     {
         if ($hookName === KsOriginAssets::WIDGET_HOOK) {
             return KsOriginAssets::getVariables($configuration);
+        }
+
+        if ($hookName === KsOriginSearch::WIDGET_HOOK) {
+            return KsOriginSearch::getVariables($this->context);
         }
 
         if ($hookName === KsOriginCartCrossSelling::WIDGET_HOOK) {
@@ -172,7 +180,7 @@ class Ks_Origin extends Module implements WidgetInterface
 
     /**
      * Adds the global CSS variable overrides (colors, typography, layout & borders), font
-     * preloads/@font-face rules, header settings, product card settings, product listing
+     * preloads/@font-face rules, header and search settings, product card settings, product listing
      * settings, and the version of Quick View's files to every template under $modules.ks_origin:
      * PrestaShop gives each module's return value to templates as $modules.<module>.
      */
@@ -193,7 +201,7 @@ class Ks_Origin extends Module implements WidgetInterface
             'header' => KsOriginHeaderSettings::getVariables((int) $this->context->language->id),
             'product_card' => KsOriginProductCardSettings::getVariables(),
             'product_listing' => KsOriginProductListingSettings::getVariables(),
-            'search_min_length' => max(1, (int) Configuration::get('PS_SEARCH_MINWORDLEN')),
+            'search' => KsOriginSearchSettings::getVariables(),
             'quick_view_version' => KsOriginAssets::getQuickViewVersion(),
         ];
     }
