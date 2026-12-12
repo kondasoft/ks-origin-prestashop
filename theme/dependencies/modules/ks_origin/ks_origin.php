@@ -14,8 +14,9 @@
  *   reads the footer's with {widget_block name='ks_origin'}.
  * - KsOriginFooterDefaults: footer content it fills in other modules on install.
  * - KsOriginAssets: the page's assets reduced to the theme's allowlists, for
- *   _partials/stylesheets.tpl and _partials/javascript.tpl, and the My account files on module
- *   pages (actionFrontControllerSetMedia).
+ *   _partials/stylesheets.tpl and _partials/javascript.tpl, the My account files on module
+ *   pages (actionFrontControllerSetMedia), and the version of the files Quick View loads itself
+ *   ($modules.ks_origin.quick_view_version).
  * - KsOriginCartCrossSelling: the Cross-selling module's product data for the cart carousel.
  * - KsOriginProductCard: what the product card needs and PrestaShop doesn't give it.
  * - KsOriginProductReviews: the Product Comments module's review posts checked for valid ratings
@@ -75,7 +76,7 @@ class Ks_Origin extends Module implements WidgetInterface
     {
         $this->name = 'ks_origin';
         $this->tab = 'front_office_features';
-        $this->version = '0.4.0';
+        $this->version = '0.5.0';
         $this->author = 'KondaSoft';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -171,9 +172,9 @@ class Ks_Origin extends Module implements WidgetInterface
 
     /**
      * Adds the global CSS variable overrides (colors, typography, layout & borders), font
-     * preloads/@font-face rules, header settings, product card settings, and product listing
-     * settings to every template under $modules.ks_origin: PrestaShop gives each module's return
-     * value to templates as $modules.<module>.
+     * preloads/@font-face rules, header settings, product card settings, product listing
+     * settings, and the version of Quick View's files to every template under $modules.ks_origin:
+     * PrestaShop gives each module's return value to templates as $modules.<module>.
      */
     public function hookActionFrontControllerSetVariables(): array
     {
@@ -192,6 +193,7 @@ class Ks_Origin extends Module implements WidgetInterface
             'header' => KsOriginHeaderSettings::getVariables((int) $this->context->language->id),
             'product_card' => KsOriginProductCardSettings::getVariables(),
             'product_listing' => KsOriginProductListingSettings::getVariables(),
+            'quick_view_version' => KsOriginAssets::getQuickViewVersion(),
         ];
     }
 

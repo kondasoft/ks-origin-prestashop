@@ -157,11 +157,33 @@ async function ksOpenCartDrawer(trigger) {
 
 
 /*
-  Add to cart, for every form with data-cart-add (the product page's buy form,
-  catalog/product.tpl): its submit button adds the product without leaving the page (KsCart) and
-  opens the cart drawer once it shows the product. When the cart refuses it, PrestaShop's message
-  shows below the buttons. When the request fails, the form is sent as is, to the cart page. Buy
-  it now handles its own button (ks-buy-now).
+  Resolves once a buy form's product refresh (product.js), which marks the form aria-busy while
+  it runs, has finished or been dropped.
+*/
+function ksProductRefreshed(form) {
+  return new Promise((resolve) => {
+    const observer = new MutationObserver(() => {
+      if (form.hasAttribute("aria-busy")) return;
+
+      observer.disconnect();
+      resolve();
+    });
+
+    observer.observe(form, { attributes: true, attributeFilter: ["aria-busy"] });
+    if (!form.hasAttribute("aria-busy")) {
+      observer.disconnect();
+      resolve();
+    }
+  });
+}
+
+
+/*
+  Add to cart, for every form with data-cart-add (the product page and Quick View): its submit
+  button adds the product without leaving the page (KsCart), once options still loading have
+  loaded, and opens the cart drawer when it shows the product; Quick View closes first. When the
+  cart refuses it, PrestaShop's message shows below the buttons. When the request fails, the form
+  is sent as is, to the cart page. Buy it now handles its own button (ks-buy-now).
 */
 document.addEventListener("submit", async (event) => {
   const form = event.target;
@@ -169,7 +191,8 @@ document.addEventListener("submit", async (event) => {
   if (!(form instanceof HTMLFormElement) || !form.hasAttribute("data-cart-add")) return;
   if (event.submitter?.matches("[data-buy-now]")) return;
 
-  const button = event.submitter || form.querySelector('[data-button-action="add-to-cart"]');
+  let button = event.submitter || form.querySelector('[data-button-action="add-to-cart"]');
+  const quickView = form.closest("ks-quick-view");
 
   event.preventDefault();
 
@@ -179,8 +202,24 @@ document.addEventListener("submit", async (event) => {
   ksShowCartError(form);
 
   try {
+    // Options still loading (the product refresh, product.js) replace the button, and the new
+    // combination may not be available: wait for them, then add with the new button.
+    if (form.hasAttribute("aria-busy")) {
+      await ksProductRefreshed(form);
+      button = form.querySelector('[data-button-action="add-to-cart"]');
+      if (!form.isConnected || !button || button.disabled) return;
+      button.setAttribute("aria-busy", "true");
+    }
+
+
     await KsCart.add(form);
-    await ksOpenCartDrawer(button);
+    if (!form.isConnected) return;
+
+    // Return focus to the card when the cart closes. The dialog's buy button is removed on close.
+    const trigger = quickView?.trigger || button;
+
+    quickView?.close();
+    await ksOpenCartDrawer(trigger);
   } catch (error) {
     if (error.name === "CartError" && error.message) {
       ksShowCartError(form, error.message);

@@ -5,8 +5,8 @@
   image gallery next to the details (its full-screen viewer is in product-lazy.css), the
   breadcrumb and title, price, options, quantity and Add to cart, stock status, pack contents,
   quantity discounts, customization, the back-in-stock alert, reassurance, collapsible panels,
-  and the reviews and related products below. Loads on product pages (config/theme.yml). The
-  two-column layout starts at 1200px.
+  and the reviews and related products below. Loads on product pages (config/theme.yml) and
+  on demand for Quick View (theme.js).
 */
 
 
@@ -61,6 +61,61 @@
 @media (prefers-reduced-motion: reduce) {
   .product-media {
     transition: none;
+  }
+}
+
+
+/* Quick View: one scrollable body below the close button. Keep the image small on phones
+   so the shopper can reach the options without scrolling past a full gallery. */
+.dialog.quick-view {
+  --dialog-width: 64rem;
+}
+
+.quick-view-product {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.quick-view .product-gallery-wrapper {
+  width: min(100%, 36vh);
+  margin-inline: auto;
+}
+
+.quick-view .product-gallery-stage {
+  width: 100%;
+  margin: 0;
+  border-radius: var(--border-radius);
+}
+
+.quick-view-rating {
+  margin-bottom: 0.75rem;
+}
+
+.quick-view .product-buy-buttons {
+  flex-wrap: wrap;
+}
+
+.quick-view-link {
+  display: block;
+  width: fit-content;
+  margin: 1rem auto 0;
+  font-size: var(--fs-sm);
+}
+
+@media (min-width: 600px) {
+  .quick-view .dialog-body {
+    padding: 1.5rem;
+  }
+
+  .quick-view-product {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 1fr);
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .quick-view .product-gallery-wrapper {
+    width: 100%;
   }
 }
 

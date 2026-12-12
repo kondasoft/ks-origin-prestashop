@@ -25,6 +25,7 @@ class KsOriginProductCardSettings extends KsOriginSettings
         'KS_ORIGIN_PRODUCT_CARD_SHOW_SWATCHES' => 1,
         'KS_ORIGIN_PRODUCT_CARD_SWATCH_SIZE' => 20,
         'KS_ORIGIN_PRODUCT_CARD_SHOW_BUTTON' => 1,
+        'KS_ORIGIN_PRODUCT_CARD_QUICK_VIEW' => 1,
         'KS_ORIGIN_PRODUCT_CARD_BUTTON_STYLE' => 'btn-accent-solid',
         'KS_ORIGIN_PRODUCT_CARD_BUTTON_SIZE' => 'btn-sm',
     ];
@@ -45,6 +46,7 @@ class KsOriginProductCardSettings extends KsOriginSettings
         'KS_ORIGIN_PRODUCT_CARD_SHOW_RATING_COUNT',
         'KS_ORIGIN_PRODUCT_CARD_SHOW_SWATCHES',
         'KS_ORIGIN_PRODUCT_CARD_SHOW_BUTTON',
+        'KS_ORIGIN_PRODUCT_CARD_QUICK_VIEW',
     ];
 
     private const MIN_SWATCH_SIZE = 10;
@@ -53,7 +55,7 @@ class KsOriginProductCardSettings extends KsOriginSettings
 
     /**
      * image_ratio, text_alignment, border_opacity (0 to 100), show_box_shadow, show_brand,
-     * show_rating_count, show_swatches, swatch_size (px), show_button, button_style, and
+     * show_rating_count, show_swatches, swatch_size (px), show_button, quick_view, button_style, and
      * button_size. Each falls back to its default when the saved value isn't valid.
      */
     public static function getVariables(): array
@@ -68,6 +70,7 @@ class KsOriginProductCardSettings extends KsOriginSettings
             'show_swatches' => (bool) Configuration::get('KS_ORIGIN_PRODUCT_CARD_SHOW_SWATCHES'),
             'swatch_size' => self::getNumber('KS_ORIGIN_PRODUCT_CARD_SWATCH_SIZE', self::MIN_SWATCH_SIZE, self::MAX_SWATCH_SIZE),
             'show_button' => (bool) Configuration::get('KS_ORIGIN_PRODUCT_CARD_SHOW_BUTTON'),
+            'quick_view' => (bool) Configuration::get('KS_ORIGIN_PRODUCT_CARD_QUICK_VIEW', null, null, null, 1),
             'button_style' => self::getChoice('KS_ORIGIN_PRODUCT_CARD_BUTTON_STYLE', self::BUTTON_STYLES),
             'button_size' => self::getChoice('KS_ORIGIN_PRODUCT_CARD_BUTTON_SIZE', self::BUTTON_SIZES),
         ];
@@ -91,6 +94,12 @@ class KsOriginProductCardSettings extends KsOriginSettings
         foreach ($choices as $key => $values) {
             if (!in_array((string) Tools::getValue($key), $values, true)) {
                 $errors['choice'] = $this->trans('Choose each option from its list.', [], 'Modules.Ksorigin.Admin');
+            }
+        }
+
+        foreach (self::SWITCHES as $key) {
+            if (!in_array(Tools::getValue($key), ['0', '1'], true)) {
+                $errors['switch'] = $this->trans('Choose Yes or No for each switch.', [], 'Modules.Ksorigin.Admin');
             }
         }
 
@@ -223,6 +232,13 @@ class KsOriginProductCardSettings extends KsOriginSettings
                         'name' => 'KS_ORIGIN_PRODUCT_CARD_SHOW_BUTTON',
                         'values' => $switchValues,
                         'desc' => $this->trans('Add to cart, Choose options, or Sold out, at the bottom of the card.', [], 'Modules.Ksorigin.Admin'),
+                    ],
+                    [
+                        'type' => 'switch',
+                        'label' => $this->trans('Enable Quick View', [], 'Modules.Ksorigin.Admin'),
+                        'name' => 'KS_ORIGIN_PRODUCT_CARD_QUICK_VIEW',
+                        'values' => $switchValues,
+                        'desc' => $this->trans('Open Choose options in a dialog for products with combinations. Products that require customization still open on the product page.', [], 'Modules.Ksorigin.Admin'),
                     ],
                     [
                         'type' => 'select',

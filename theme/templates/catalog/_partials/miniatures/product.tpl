@@ -17,14 +17,14 @@
  *
  * The card's settings (Modules > KS Origin > Configure > Product cards) are
  * $modules.ks_origin.product_card: image_ratio, text_alignment, border_opacity, show_box_shadow,
- * show_swatches, swatch_size, show_button, button_style, and button_size. Each has a default here,
+ * show_swatches, swatch_size, show_button, quick_view, button_style, and button_size. Each has a default here,
  * so the card works without the module. The module adds the brand only when the card shows it,
  * and the rating template (modules/productcomments/) reads the review count's setting.
  *
  * The badge is "Sold out" or "Sale" only, not PrestaShop's other flags (New, Pack, Online only).
  *
- * The button: "Sold out", disabled; "Choose options", a link to the product page, for products
- * with combinations or required customization; or "Add to cart", a form that posts to the cart
+ * The button: "Sold out", disabled; "Choose options", a product link that opens Quick View for
+ * combinations unless customization is required; or "Add to cart", a form that posts to the cart
  * page, which adds the product and shows the cart. None in catalog mode, without prices, or when
  * the product isn't available for order.
  *
@@ -157,9 +157,15 @@
           {l s='Sold out' d='Shop.Theme.Catalog'}
         </button>
       {elseif $product.id_product_attribute || !$product.add_to_cart_url}
+        {* PrestaShop uses customizable = 2 for required customization and also checks the fields. *}
         <a
           class="{$button_class}"
           href="{$product.url}"
+          {if $settings.quick_view|default:true && $product.id_product_attribute && $product.customizable != 2 && !$product.customization_required}
+            data-quick-view
+            aria-haspopup="dialog"
+            aria-controls="quick-view"
+          {/if}
           aria-label="{l s='Choose options for %product%' d='Shop.Theme.Catalog' sprintf=['%product%' => $product.name]}"
         >
           {l s='Choose options' d='Shop.Theme.Catalog'}

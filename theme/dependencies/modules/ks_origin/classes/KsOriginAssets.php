@@ -19,6 +19,9 @@
  * extend customer/page.tpl) would get no account.css or account.js. They are registered on every
  * module page while a customer is signed in, the only time customer/page.tpl shows the account
  * menu.
+ *
+ * And it gives the version of product.css and product.js, which Quick View (theme.js) loads itself
+ * outside the product page.
  */
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -85,6 +88,24 @@ class KsOriginAssets
 
         $controller->registerStylesheet('theme-account', '/assets/css/account.css', ['media' => 'all', 'priority' => 60]);
         $controller->registerJavascript('theme-account', '/assets/js/account.js', ['position' => 'bottom', 'priority' => 60]);
+    }
+
+    /**
+     * The version of the files Quick View loads itself outside the product page (theme.js:
+     * product.css and product.js, which no controller registers there): their latest change time,
+     * so browsers fetch them again after an update. Empty when neither file is found.
+     */
+    public static function getQuickViewVersion(): string
+    {
+        $times = [];
+
+        foreach (['assets/css/product.css', 'assets/js/product.js'] as $file) {
+            if (is_file(_PS_THEME_DIR_ . $file)) {
+                $times[] = (int) filemtime(_PS_THEME_DIR_ . $file);
+            }
+        }
+
+        return $times ? (string) max($times) : '';
     }
 
     /**

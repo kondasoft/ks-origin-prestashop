@@ -87,6 +87,22 @@
       {include file='_partials/footer.tpl'}
     {/block}
 
+    {block name='quick_view'}
+      {if !$configuration.is_catalog && $page.page_name != 'checkout' && $modules.ks_origin.product_card.show_button|default:true && $modules.ks_origin.product_card.quick_view|default:true}
+        <ks-quick-view{if $page.page_name != 'product'} data-assets="{$urls.theme_assets}" data-assets-version="{$modules.ks_origin.quick_view_version|default:''}"{/if}>
+          <dialog id="quick-view" class="dialog dialog-modal quick-view" aria-labelledby="quick-view-title quick-view-product-name">
+            <div class="dialog-header">
+              <h2 id="quick-view-title" class="dialog-title">{l s='Quick view' d='Shop.Theme.Actions'}</h2>
+              <button class="icon-button dialog-close" type="button" data-dialog-close aria-label="{l s='Close' d='Shop.Theme.Global'}">
+                {include file='_partials/svg-icon.tpl' icon='close'}
+              </button>
+            </div>
+            <div class="dialog-body"></div>
+          </dialog>
+        </ks-quick-view>
+      {/if}
+    {/block}
+
     {block name='cart_drawer'}
       {if $show_cart_drawer}
         {include file='_partials/cart-drawer.tpl'}

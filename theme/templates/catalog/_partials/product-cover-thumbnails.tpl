@@ -13,7 +13,12 @@
  * Image types (config/theme.yml): medium_default, large_default, and xlarge_default in the frame,
  * small_default and home_default for the thumbnails. They are squares (fitment "fit"), so the frame
  * is square too.
+ *
+ * In Quick View (catalog/_partials/quickview.tpl) the frame is smaller and there are no
+ * thumbnails, full-screen viewer, or displayAfterProductThumbs.
  *}
+{* The initial dialog sets quick_view. PrestaShop renders this part alone on refresh. *}
+{$quick_view = !empty($quick_view) || ($smarty.get.quickview|default:'') === '1'}
 {$gallery_images = $product.images}
 {$gallery_count = count($gallery_images)}
 {$gallery_initial_index = 0}
@@ -62,7 +67,7 @@
                   {$image.bySize.large_default.url} {$image.bySize.large_default.width}w,
                   {$image.bySize.xlarge_default.url} {$image.bySize.xlarge_default.width}w
                 "
-                sizes="(min-width: 1200px) 50vw, 100vw"
+                sizes="{if $quick_view}(min-width: 1040px) 480px, (min-width: 600px) 45vw, 90vw{else}(min-width: 1200px) 50vw, 100vw{/if}"
                 width="{$image.bySize.xlarge_default.width}"
                 height="{$image.bySize.xlarge_default.height}"
                 alt="{if $image.legend}{$image.legend}{else}{$product.name}{/if}"
@@ -72,16 +77,18 @@
           {/foreach}
         </ul>
 
-        <button
-          class="icon-button product-gallery-expand"
-          type="button"
-          aria-controls="{$gallery_viewer_id}"
-          aria-haspopup="dialog"
-          aria-label="{l s='View full screen' d='Shop.Theme.Catalog'}"
-          data-viewer-open
-        >
-          {include file='_partials/svg-icon.tpl' icon='expand' size=18}
-        </button>
+        {if !$quick_view}
+          <button
+            class="icon-button product-gallery-expand"
+            type="button"
+            aria-controls="{$gallery_viewer_id}"
+            aria-haspopup="dialog"
+            aria-label="{l s='View full screen' d='Shop.Theme.Catalog'}"
+            data-viewer-open
+          >
+            {include file='_partials/svg-icon.tpl' icon='expand' size=18}
+          </button>
+        {/if}
 
         {if $gallery_count > 1}
           <div class="product-gallery-controls">
@@ -116,7 +123,7 @@
         data-template="{$gallery_status_template}"
       ></span>
 
-      {if $gallery_count > 1}
+      {if !$quick_view && $gallery_count > 1}
         <ul
           class="product-gallery-thumbnails"
           role="list"
@@ -152,12 +159,14 @@
         </ul>
       {/if}
 
-      {include
-        file='catalog/_partials/product-images-modal.tpl'
-        viewer_id=$gallery_viewer_id
-        initial_index=$gallery_initial_index
-        status_template=$gallery_status_template
-      }
+      {if !$quick_view}
+        {include
+          file='catalog/_partials/product-images-modal.tpl'
+          viewer_id=$gallery_viewer_id
+          initial_index=$gallery_initial_index
+          status_template=$gallery_status_template
+        }
+      {/if}
     </ks-product-gallery>
   {else}
     <div class="product-gallery">
@@ -169,7 +178,7 @@
             {$urls.no_picture_image.bySize.medium_default.url} {$urls.no_picture_image.bySize.medium_default.width}w,
             {$urls.no_picture_image.bySize.large_default.url} {$urls.no_picture_image.bySize.large_default.width}w
           "
-          sizes="(min-width: 1200px) 50vw, 100vw"
+          sizes="{if $quick_view}(min-width: 1040px) 480px, (min-width: 600px) 45vw, 90vw{else}(min-width: 1200px) 50vw, 100vw{/if}"
           width="{$urls.no_picture_image.bySize.large_default.width}"
           height="{$urls.no_picture_image.bySize.large_default.height}"
           alt="{l s='No image available' d='Shop.Theme.Catalog'}"
@@ -178,5 +187,7 @@
     </div>
   {/if}
 
-  {hook h='displayAfterProductThumbs' product=$product}
+  {if !$quick_view}
+    {hook h='displayAfterProductThumbs' product=$product}
+  {/if}
 </div>

@@ -15,7 +15,12 @@
  * cart. When PrestaShop refuses either (out of stock, below the minimum quantity), cart.js shows
  * its message in the alert below them (data-cart-error). displayProductActions (such as the
  * wishlist button) follows them.
+ *
+ * In Quick View (catalog/_partials/quickview.tpl) there is no Buy it now or displayProductActions,
+ * and the quantity field's id starts with quick-view-, apart from the product page's.
  *}
+{* The initial dialog sets quick_view. PrestaShop renders this part alone on refresh. *}
+{$quick_view = !empty($quick_view) || ($smarty.get.quickview|default:'') === '1'}
 {if !$configuration.is_catalog}
   <div class="product-add-to-cart js-product-add-to-cart">
     {* The stock status and delivery time, in one block when there is either *}
@@ -71,7 +76,7 @@
           </button>
           <input
             class="input js-quantity-wanted"
-            id="quantity_wanted"
+            id="{if $quick_view}quick-view-{/if}quantity_wanted"
             type="number"
             name="qty"
             value="{$product.quantity_wanted}"
@@ -99,22 +104,26 @@
         </button>
       </div>
 
-      {block name='product_buy_now'}
-        <ks-buy-now class="product-buy-now" data-checkout-url="{$urls.pages.order}">
-          <button
-            class="btn btn-text-outline product-buy-now-button"
-            type="submit"
-            data-buy-now
-            {if !$product.add_to_cart_url}disabled{/if}
-          >
-            {l s='Buy it now' d='Shop.Theme.Actions'}
-          </button>
-        </ks-buy-now>
-      {/block}
+      {if !$quick_view}
+        {block name='product_buy_now'}
+          <ks-buy-now class="product-buy-now" data-checkout-url="{$urls.pages.order}">
+            <button
+              class="btn btn-text-outline product-buy-now-button"
+              type="submit"
+              data-buy-now
+              {if !$product.add_to_cart_url}disabled{/if}
+            >
+              {l s='Buy it now' d='Shop.Theme.Actions'}
+            </button>
+          </ks-buy-now>
+        {/block}
+      {/if}
 
       <p class="alert alert-with-icon alert-error product-cart-error" role="alert" data-cart-error hidden></p>
 
-      {hook h='displayProductActions' product=$product}
+      {if !$quick_view}
+        {hook h='displayProductActions' product=$product}
+      {/if}
     {/block}
   </div>
 {/if}

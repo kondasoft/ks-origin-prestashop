@@ -6,9 +6,9 @@
   other scripts and templates build on: collapsible panels (also the <details> in rich text),
   dropdowns, dialogs, quantity inputs, password fields, address forms, and the share button.
   header.js adds the menus on every page, listing.js the filters on product listing pages, and
-  product.js the product page's script (config/theme.yml). The theme does not load PrestaShop's
-  themes/core.js, so these files use no jQuery, and the `prestashop` object only on the checkout
-  (checkout.js).
+  product.js the product page's script (also loaded on demand by Quick View). The theme does not
+  load PrestaShop's themes/core.js, so these files use no jQuery, and the `prestashop` object only
+  on the checkout (checkout.js).
 
   They are plain scripts, not ES modules: PrestaShop can't register modules, and "Combine,
   compress and cache" joins the files into one. Their top-level names share one global scope, so
@@ -316,6 +316,117 @@ class KsDialog extends HTMLElement {
 }
 
 customElements.define("ks-dialog", KsDialog);
+
+
+/*
+  Choose options opens the product controller's quickview_html in one shared dialog. The
+  product page already has the gallery and options. Elsewhere load their assets alongside the
+  first request, with the files' version (data-assets-version) so browsers don't keep an old copy;
+  a file that fails to load is tried again on the next click. The product link still works without
+  JavaScript or if either request fails.
+*/
+class KsQuickView extends KsDialog {
+  connectedCallback() {
+    super.connectedCallback();
+    this.body = this.querySelector(".dialog-body");
+
+    document.addEventListener("click", (event) => {
+      const link = event.target.closest("a[data-quick-view]");
+
+      if (!link || event.defaultPrevented || event.button !== 0
+        || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+      event.preventDefault();
+      this.showProduct(link);
+    }, { signal: this.controller.signal });
+  }
+
+  disconnectedCallback() {
+    this.request?.abort();
+    super.disconnectedCallback();
+  }
+
+  async showProduct(link) {
+    if (link.hasAttribute("aria-busy")) return;
+
+    this.request?.abort();
+    this.request = new AbortController();
+    const { signal } = this.request;
+    const url = new URL(link.href);
+
+    url.searchParams.set("ajax", "1");
+    url.searchParams.set("action", "quickview");
+    url.searchParams.set("quickview", "1");
+    link.setAttribute("aria-busy", "true");
+
+    try {
+      const [response] = await Promise.all([
+        fetch(url, { signal, headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" } }),
+        this.loadAssets(),
+      ]);
+      const data = await response.json();
+
+      if (signal.aborted || !link.isConnected) return;
+      if (!response.ok || !data.quickview_html?.trim()) throw new Error("No quick view");
+
+      this.body.innerHTML = data.quickview_html;
+      this.body.scrollTop = 0;
+      this.open(link);
+    } catch {
+      if (!signal.aborted && link.isConnected) window.location.assign(link.href);
+    } finally {
+      link.removeAttribute("aria-busy");
+    }
+  }
+
+  loadAssets() {
+    if (!this.dataset.assets) return Promise.resolve();
+
+    this.assets ??= new Map();
+
+    return Promise.all(["css/product.css", "js/product.js"].map((path) => {
+      if (!this.assets.has(path)) {
+        this.assets.set(path, this.loadAsset(path).catch((error) => {
+          this.assets.delete(path);
+          throw error;
+        }));
+      }
+
+      return this.assets.get(path);
+    }));
+  }
+
+  loadAsset(path) {
+    const url = new URL(path, new URL(this.dataset.assets, window.location.href));
+    const isStylesheet = path.endsWith(".css");
+    const asset = document.createElement(isStylesheet ? "link" : "script");
+
+    if (this.dataset.assetsVersion) url.searchParams.set("v", this.dataset.assetsVersion);
+
+    if (isStylesheet) {
+      asset.rel = "stylesheet";
+      asset.href = url;
+    } else {
+      asset.src = url;
+    }
+
+    return new Promise((resolve, reject) => {
+      asset.onload = resolve;
+      asset.onerror = () => {
+        asset.remove();
+        reject(new Error(`Could not load ${url}`));
+      };
+      document.head.append(asset);
+    });
+  }
+
+  onClose() {
+    this.body.replaceChildren();
+    super.onClose();
+  }
+}
+
+customElements.define("ks-quick-view", KsQuickView);
 
 
 /*

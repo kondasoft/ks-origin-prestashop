@@ -1,5 +1,5 @@
 /*
-  Product page script (catalog/product.tpl), loaded on product pages (config/theme.yml).
+  Product page script (catalog/product.tpl), also loaded on demand by Quick View (theme.js).
 
   - <ks-product-gallery> and <ks-product-gallery-viewer>: the images and their full-screen viewer
     (catalog/_partials/product-cover-thumbnails.tpl and product-images-modal.tpl).
@@ -605,7 +605,8 @@ customElements.define("ks-product-options", KsProductOptions);
   hidden text, which depend on the other groups' choices); they are replaced only when the new ones
   differ in shape. Open panels
   stay open. The address becomes the combination's URL, and document gets a ks:product-updated
-  event with the refresh's data.
+  event with the refresh's data. In Quick View only the full details link changes. Each form
+  has its own request so a dialog can update independently of the product behind it.
 
   A newer choice cancels the request in progress. When the refresh fails, the page loads the
   combination's URL when it has one.
@@ -622,19 +623,21 @@ const KsProductRefresh = {
     product_flags: ".js-product-flags",
   },
 
-  controller: null,
+  requests: new WeakMap(),
 
   async refresh(form) {
     const url = new URL(form.dataset.refreshUrl, window.location.href);
+    const quickView = form.closest("ks-quick-view");
 
     url.searchParams.set("id_product", form.elements.id_product.value);
     url.searchParams.set("action", "refresh");
     url.searchParams.set("ajax", "1");
+    if (quickView) url.searchParams.set("quickview", "1");
 
-    this.controller?.abort();
+    this.requests.get(form)?.abort();
     const controller = new AbortController();
 
-    this.controller = controller;
+    this.requests.set(form, controller);
     form.setAttribute("aria-busy", "true");
 
     let data = null;
@@ -649,17 +652,24 @@ const KsProductRefresh = {
 
       data = await response.json();
 
-      if (!data.product_url) throw new Error("No product_url");
+      if (!form.isConnected || controller.signal.aborted) return;
+      if (!response.ok || !data.product_url) throw new Error("No product_url");
 
       this.update(form.closest(".js-product-container") || document, data);
+      if (quickView) {
+        quickView.querySelector(".quick-view-link").href = data.product_url;
+        return;
+      }
       window.history.replaceState(window.history.state, "", data.product_url);
       document.dispatchEvent(new CustomEvent("ks:product-updated", { detail: data }));
     } catch (error) {
-      if (error.name === "AbortError") return;
-      if (data?.product_url) window.location.assign(data.product_url);
+      if (error.name === "AbortError" || !form.isConnected) return;
+      const fallback = data?.product_url || quickView?.querySelector(".quick-view-link")?.href;
+
+      if (fallback) window.location.assign(fallback);
     } finally {
-      if (this.controller === controller) {
-        this.controller = null;
+      if (this.requests.get(form) === controller) {
+        this.requests.delete(form);
         form.removeAttribute("aria-busy");
       }
     }
@@ -668,9 +678,11 @@ const KsProductRefresh = {
   update(container, data) {
     Object.entries(this.parts).forEach(([key, selector]) => {
       const current = container.querySelector(selector);
+
+      if (!current) return;
       const next = this.parse(data[key], selector);
 
-      if (!current || !next) return;
+      if (!next) return;
 
       // Keep the panels (such as the data sheet) the shopper opened.
       const openStates = Array.from(current.querySelectorAll("details"), (details) => details.open);

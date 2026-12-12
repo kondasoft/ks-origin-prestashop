@@ -18,6 +18,8 @@
  * selected, html_color_code, texture). $combinations: each combination's attribute ids
  * (attributes) and stock (quantity).
  *}
+{* The initial dialog sets quick_view. PrestaShop renders this part alone on refresh. *}
+{$quick_view = !empty($quick_view) || ($smarty.get.quickview|default:'') === '1'}
 {if !empty($groups)}
   {* The chosen value of each group *}
   {$selected_attributes = []}
@@ -31,6 +33,7 @@
     {foreach $groups as $id_attribute_group => $group}
       {if !empty($group.attributes)}
         {$legend_id = "product-variant-legend-{$id_attribute_group}"}
+        {if $quick_view}{$legend_id = "quick-view-{$legend_id}"}{/if}
         {$selected_name = ''}
         {foreach $group.attributes as $group_attribute}
           {if $group_attribute.selected}{$selected_name = $group_attribute.name}{/if}
