@@ -13,12 +13,20 @@
  * without reloading: PrestaShop returns each part rendered again (see products-top.tpl,
  * products.tpl, and the theme's ps_facetedsearch templates), and the [data-facets-*] containers
  * receive them.
+ *
+ * Modules show content above and below it on the displayHeaderCategory and displayFooterCategory
+ * positions. Page templates that extend this one put their own content before the first
+ * (product_list_header) and between the listing and the second (product_list_footer).
  *}
 {extends file='page.tpl'}
 
 {block name='page_title'}{$listing.label}{/block}
 
 {block name='page_content'}
+  {block name='product_list_header'}{/block}
+
+  {hook h='displayHeaderCategory'}
+
   {if $listing.products || $listing.rendered_active_filters|trim}
     <ks-facets class="listing">
       <div data-facets-top>
@@ -42,4 +50,8 @@
   {else}
     <p class="listing-empty">{l s='No products available at the moment' d='Shop.Theme.Catalog'}</p>
   {/if}
+
+  {block name='product_list_footer'}{/block}
+
+  {hook h='displayFooterCategory'}
 {/block}
