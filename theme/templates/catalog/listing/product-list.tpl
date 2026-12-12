@@ -8,7 +8,8 @@
  * rendered_active_filters.
  *
  * The toolbar (product count, Filters, and Sort), the active filters, the product grid with its
- * page links, and the Filters drawer. <ks-facets> in listing.js loads filters, sort orders, and pages
+ * page links, and the Filters drawer. The ks_origin module's product listing settings can hide
+ * each part of the toolbar; without Filters there is no Filters drawer either. <ks-facets> in listing.js loads filters, sort orders, and pages
  * without reloading: PrestaShop returns each part rendered again (see products-top.tpl,
  * products.tpl, and the theme's ps_facetedsearch templates), and the [data-facets-*] containers
  * receive them.
@@ -32,7 +33,7 @@
         {include file='catalog/_partials/products.tpl' listing=$listing}
       </div>
 
-      {if $listing.rendered_facets|trim}
+      {if $listing.rendered_facets|trim && ($modules.ks_origin.product_listing.show_filters|default:true)}
         {include file='catalog/_partials/facets-dialog.tpl' listing=$listing}
       {/if}
 

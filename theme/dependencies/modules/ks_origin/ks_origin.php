@@ -7,9 +7,10 @@
  *
  * Each part is a class in classes/:
  * - KsOriginColorSettings, KsOriginTypographySettings, KsOriginLayoutSettings,
- *   KsOriginHeaderSettings, KsOriginProductCardSettings, and KsOriginFooterSettings: the settings
- *   panels of Modules > KS Origin > Configure (built on KsOriginSettings). Every template gets
- *   css_vars, typography, header, and product_card under $modules.ks_origin; the theme's footer
+ *   KsOriginHeaderSettings, KsOriginProductCardSettings, KsOriginProductListingSettings, and
+ *   KsOriginFooterSettings: the settings panels of Modules > KS Origin > Configure (built on
+ *   KsOriginSettings). Every template gets css_vars, typography, header, product_card, and
+ *   product_listing under $modules.ks_origin; the theme's footer
  *   reads the footer's with {widget_block name='ks_origin'}.
  * - KsOriginFooterDefaults: footer content it fills in other modules on install.
  * - KsOriginAssets: the page's assets reduced to the theme's allowlists, for
@@ -38,6 +39,7 @@ require_once __DIR__ . '/classes/KsOriginFooterDefaults.php';
 require_once __DIR__ . '/classes/KsOriginFooterSettings.php';
 require_once __DIR__ . '/classes/KsOriginProductCard.php';
 require_once __DIR__ . '/classes/KsOriginProductCardSettings.php';
+require_once __DIR__ . '/classes/KsOriginProductListingSettings.php';
 require_once __DIR__ . '/classes/KsOriginProductReviews.php';
 require_once __DIR__ . '/classes/KsOriginRichText.php';
 
@@ -54,6 +56,7 @@ class Ks_Origin extends Module implements WidgetInterface
         KsOriginLayoutSettings::class,
         KsOriginHeaderSettings::class,
         KsOriginProductCardSettings::class,
+        KsOriginProductListingSettings::class,
         KsOriginFooterSettings::class,
     ];
 
@@ -72,7 +75,7 @@ class Ks_Origin extends Module implements WidgetInterface
     {
         $this->name = 'ks_origin';
         $this->tab = 'front_office_features';
-        $this->version = '0.2.0';
+        $this->version = '0.4.0';
         $this->author = 'KondaSoft';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -168,9 +171,9 @@ class Ks_Origin extends Module implements WidgetInterface
 
     /**
      * Adds the global CSS variable overrides (colors, typography, layout & borders), font
-     * preloads/@font-face rules, header settings, and product card settings to every template under
-     * $modules.ks_origin: PrestaShop gives each module's return value to templates as
-     * $modules.<module>.
+     * preloads/@font-face rules, header settings, product card settings, and product listing
+     * settings to every template under $modules.ks_origin: PrestaShop gives each module's return
+     * value to templates as $modules.<module>.
      */
     public function hookActionFrontControllerSetVariables(): array
     {
@@ -188,6 +191,7 @@ class Ks_Origin extends Module implements WidgetInterface
             ],
             'header' => KsOriginHeaderSettings::getVariables((int) $this->context->language->id),
             'product_card' => KsOriginProductCardSettings::getVariables(),
+            'product_listing' => KsOriginProductListingSettings::getVariables(),
         ];
     }
 
