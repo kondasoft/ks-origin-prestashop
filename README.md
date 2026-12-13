@@ -8,7 +8,8 @@ step.
 
 [![KS Origin storefront home page](.github/screenshot.png)](https://ks-origin-ps.kondasoft.com/)
 
-[View the live demo](https://ks-origin-ps.kondasoft.com/)
+[View the live demo](https://ks-origin-ps.kondasoft.com/) ·
+[Download free on kondasoft.com](https://www.kondasoft.com/themes/prestashop/ks-origin-prestashop/)
 
 ## Requirements
 
@@ -17,7 +18,10 @@ step.
 
 ## Install KS Origin
 
-1. Download `ks-origin.zip` from the latest [GitHub Release](https://github.com/kondasoft/ks-origin-prestashop/releases) (or build it from source with `npm run build`) and leave it zipped for upload.
+1. Download the free, ready-to-install theme ZIP from
+   [kondasoft.com](https://www.kondasoft.com/themes/prestashop/ks-origin-prestashop/) (free
+   KondaSoft account required), or build it from source with `npm run build`, and leave it zipped
+   for upload. Do not upload GitHub's Source code archives, which contain the whole repository.
 2. In the PrestaShop back office, open **Design → Theme & Logo → Add new theme**, upload the ZIP
    from your computer, and save.
 3. In **Design → Theme & Logo**, choose **Use this theme** on KS Origin. Activation enables the
