@@ -2,6 +2,7 @@
   "name": "ks-origin-prestashop",
   "private": true,
   "scripts": {
-    "dev": "./start.sh"
+    "dev": "./start.sh",
+    "build": "./scripts/package.sh"
   }
 }

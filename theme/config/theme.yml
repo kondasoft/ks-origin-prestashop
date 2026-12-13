@@ -2,7 +2,7 @@
 # The folder name in themes/ must match `name`.
 name: ks-origin
 display_name: KS Origin
-version: 0.1.0
+version: 1.0.0
 author:
   name: KondaSoft
   url: https://www.kondasoft.com

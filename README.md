@@ -10,10 +10,6 @@ step.
 
 [View the live demo](https://ks-origin-ps.kondasoft.com/)
 
-> [!NOTE]
-> **Download coming soon.** We are giving the theme its last touches, and a download will be
-> available here soon. Until then, you can run it from source (see [Local development](#local-development)).
-
 ## Requirements
 
 - PrestaShop 9.2
@@ -21,7 +17,7 @@ step.
 
 ## Install KS Origin
 
-1. Once the release ZIP is available, download `ks-origin.zip` and leave it zipped for upload.
+1. Download `ks-origin.zip` from the latest [GitHub Release](https://github.com/kondasoft/ks-origin-prestashop/releases) (or build it from source with `npm run build`) and leave it zipped for upload.
 2. In the PrestaShop back office, open **Design → Theme & Logo → Add new theme**, upload the ZIP
    from your computer, and save.
 3. In **Design → Theme & Logo**, choose **Use this theme** on KS Origin. Activation enables the
@@ -96,6 +92,12 @@ php bin/console prestashop:theme:enable ks-origin
 For theme work, set **Advanced Parameters → Performance** to recompile templates when files change,
 turn off the Smarty cache, and turn off **Combine, Compress and Cache** for CSS and JavaScript.
 That last setting writes bundled files into the active theme's `assets/cache/` folder.
+
+To build a clean installable archive (`build/ks-origin.zip`) from `theme/`:
+
+```sh
+npm run build
+```
 
 ### KondaSoft's local setup
 

@@ -239,12 +239,14 @@ class Ks_Origin extends Module implements WidgetInterface
     }
 
     /**
-     * Gives module pages the My account files (see KsOriginAssets::registerModuleAccountAssets())
+     * Restores parent theme assets on child themes (see KsOriginAssets::registerParentThemeAssets()),
+     * gives module pages the My account files (see KsOriginAssets::registerModuleAccountAssets()),
      * and, on product pages, clears Cross-selling's cached rows after reviews changed (see
      * KsOriginProductReviews::refreshCrossSellingCache()).
      */
     public function hookActionFrontControllerSetMedia(): void
     {
+        KsOriginAssets::registerParentThemeAssets($this->context);
         KsOriginAssets::registerModuleAccountAssets($this->context);
         KsOriginProductReviews::refreshCrossSellingCache($this->context);
     }
