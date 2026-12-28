@@ -4,6 +4,14 @@ All notable changes to KS Origin for PrestaShop are recorded here. The format fo
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-28
+
+### Fixed
+
+- With **Combine, compress and cache** on, the "Check out" and "View cart" buttons in the cart drawer
+  and the "Copy" button in the share dialog are full width again. The header's dropdown menus, the
+  cart alert's close icon, and product names in the cart also get their own styles back.
+
 ## [1.0.0] - 2026-12-13
 
 First public release of KS Origin for PrestaShop 9.2.

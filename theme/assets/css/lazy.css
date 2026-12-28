@@ -196,7 +196,7 @@
 /* Desktop menu panels (_partials/header-menu.tpl): dropdowns, mega menus, and the backdrop below
    the header while one is open */
 @media (min-width: 1200px) {
-  .header-dropdown-menu {
+  ul.header-dropdown-menu {
     position: absolute;
     top: calc(100% + 0.25em);
     left: 0;
@@ -757,7 +757,7 @@ ks-collapse.facet {
 
 /* Share dialog (_partials/share-button.tpl): the link and a full-width Copy link button */
 .share-dialog-input,
-.share-dialog-copy {
+.btn.share-dialog-copy {
   width: 100%;
 }
 

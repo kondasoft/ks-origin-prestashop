@@ -6,7 +6,9 @@
   summary. PrestaShop loads it on every page (config/theme.yml); outside the cart page, where it
   only styles the closed drawer, _partials/stylesheets.tpl loads it without holding up the first
   render. It uses the tokens and
-  components of theme.css and the dialogs and drawers of lazy.css.
+  components of theme.css and the dialogs and drawers of lazy.css. With "Combine, compress and
+  cache" on, theme.css comes after this file, so a rule that overrides one of its rules needs a more
+  specific selector (.btn.cart-summary-checkout).
 */
 
 
@@ -37,7 +39,7 @@ ks-cart-contents {
   min-width: 0;
 }
 
-.cart-alert-close {
+.icon-button.cart-alert-close {
   flex: 0 0 auto;
   margin: -0.5em -0.75em -0.5em auto;
   color: inherit;
@@ -57,7 +59,7 @@ ks-cart-contents[aria-busy="true"] .cart-summary-actions {
   opacity: 0.5;
 }
 
-.cart-view-cart {
+.btn.cart-view-cart {
   width: 100%;
   margin-top: 0.75rem;
 }
@@ -133,7 +135,7 @@ ks-cart-contents[aria-busy="true"] .cart-summary-actions {
   position: relative;
 }
 
-.cart-item-title {
+.cart-item .cart-item-title {
   min-width: 0;
   padding-right: 2rem;
   margin: 0;
@@ -326,7 +328,7 @@ ks-cart-contents[aria-busy="true"] .cart-summary-actions {
   margin: 0 0 0.75rem;
 }
 
-.cart-summary-checkout {
+.btn.cart-summary-checkout {
   width: 100%;
 }
 
